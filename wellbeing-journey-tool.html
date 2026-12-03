@@ -1,4 +1,4 @@
-<!-- EID Wellbeing Journey: Quick Check and Reset (upgraded v5). Paste into a WordPress Custom HTML block. -->
+<!-- EID Wellbeing Journey: Quick Check and Reset (upgraded v6). Paste into a WordPress Custom HTML block. -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 .eid-wj{
@@ -121,10 +121,23 @@
 .eid-wj .eid-foot-links a,.eid-wj .eid-credit a{font-size:13.5px;color:var(--brand);text-decoration:none}
 .eid-wj .eid-foot-links a:hover,.eid-wj .eid-credit a:hover{text-decoration:underline}
 .eid-wj .eid-share{justify-content:center;margin-top:20px}
-.eid-wj .eid-credit{font-size:12.5px;color:var(--hint);margin-top:16px}
+
 .eid-wj .eid-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--text);color:#fff;padding:11px 20px;border-radius:16px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:9999;white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box}
 .eid-wj .eid-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(max-width:520px){.eid-wj .eid-card{padding:22px 18px}.eid-wj .eid-progress{padding:18px}}
+
+.eid-wj .wj-listen{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#0f4a33;border:1.5px solid var(--brand-mid);border-radius:99px;padding:8px 16px;font-family:inherit;font-size:14px;font-weight:600;min-height:40px;cursor:pointer;margin:2px 0 10px;touch-action:manipulation}
+.eid-wj .wj-listen:hover{background:var(--brand-light)}
+.eid-wj .wj-mile{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--gold-light);border:1px solid var(--gold-mid);color:#4d4110;font-size:14.5px;font-weight:600;display:none}
+.eid-wj .wj-mile.show{display:block}
+.eid-wj .wj-src{margin:18px 0 6px;font-size:14px}
+.eid-wj .wj-src summary{cursor:pointer;font-weight:700;color:var(--text);padding:6px 0}
+.eid-wj .wj-src ul{margin:8px 0 0;padding-left:20px}
+.eid-wj .wj-src li{margin:0 0 8px;color:var(--muted);line-height:1.5}
+.eid-wj .wj-src a{color:var(--brand);word-break:break-word}
+.eid-wj .eid-foot-credit{font-size:12.5px;color:var(--hint);margin-top:16px}
+.eid-wj .eid-foot-credit a{font-size:13.5px;color:var(--brand);text-decoration:none}
+@media print{.eid-wj .wj-listen{display:none}}
 @media(prefers-reduced-motion:reduce){.eid-wj .eid-panel.show{animation:none}.eid-wj .eid-chart-fill{transition:none}}
 .eid-wj .eid-langbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 12px;font-size:14px;color:var(--muted)}
 .eid-wj .eid-langbar select{width:auto;appearance:auto;-webkit-appearance:menulist;background-color:#fff;padding:8px 14px;min-height:44px;border-radius:99px;border:1.5px solid var(--border);font-family:inherit;font-size:14px;color:var(--text);cursor:pointer}
@@ -235,8 +248,10 @@
     <div class="eid-step-num" id="eidWjQNum"></div>
     <div class="wj-fig wj-fig-sm" id="wjFigQ"></div>
     <h2 class="eid-q" id="eidWjQText"></h2>
+    <button type="button" class="wj-listen" id="wjLsQ"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg> <span data-i18n>Listen to this question</span></button>
     <div class="eid-opts" id="eidWjOpts"></div>
-    <div class="eid-fb" id="eidWjFb"><div class="eid-fb-t" id="eidWjFbT"></div><div id="eidWjFbB"></div></div>
+    <div class="eid-fb" id="eidWjFb"><div class="eid-fb-t" id="eidWjFbT"></div><div id="eidWjFbB"></div><button type="button" class="wj-listen" id="wjLsFb" style="margin-top:10px"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg> <span data-i18n>Listen to this lesson</span></button></div>
+    <p class="wj-mile" id="wjMile" role="status"></p>
     <div class="eid-nav">
       <button type="button" class="eid-btn eid-btn-outline" id="eidWjBack" data-i18n>Back</button>
       <button type="button" class="eid-btn eid-btn-primary" id="eidWjNext">Next</button>
@@ -256,6 +271,7 @@
     <div class="wj-card warm" id="wjThenNow" hidden></div>
     <div class="eid-sec"><div class="eid-sec-t" data-i18n>Your pattern at a glance</div><div class="eid-chart" id="eidWjChart"></div></div>
     <div class="wj-card" id="wjRecovery" hidden></div>
+    <button type="button" class="wj-listen" id="wjLsRes"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg> <span data-i18n>Listen to my result</span></button>
     <div class="eid-sec"><div class="eid-sec-t" data-i18n>What this pattern means for you</div><div class="eid-expl" id="eidWjExpl"></div></div>
     <div class="eid-sec"><div class="eid-sec-t" data-i18n>Understanding your pattern</div><div class="eid-insights" id="eidWjInsights"></div></div>
     <p class="wj-hint" data-i18n>This is a pattern from a short check-in, not a diagnosis. It can change from week to week.</p>
@@ -280,6 +296,7 @@
     </div>
     <div class="eid-sec">
       <div class="eid-sec-t" data-i18n>Your 7-day micro-plan</div>
+      <button type="button" class="wj-listen" id="wjLsPlan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg> <span data-i18n>Listen to my plan</span></button>
       <div class="wj-card" id="wjReady" hidden></div>
       <p class="wj-hint" style="margin:0 0 10px" data-i18n>Tick a day when you do it. Missed one? Just pick it up tomorrow.</p>
       <div class="eid-days" id="eidWjDays"></div>
@@ -303,6 +320,7 @@
       <button type="button" class="eid-btn eid-btn-outline" id="eidWjReset" data-i18n>Start again</button>
     </div>
     <div class="wj-next" id="wjNextBox" hidden></div>
+    <details class="wj-src"><summary data-i18n>Sources and further reading</summary><ul id="wjSrcList"></ul><p class="wj-hint" data-i18n>Books are listed as further reading only. Research on recovery, writing and habits is still developing, and results vary from person to person.</p></details>
     <div class="eid-nav">
       <button type="button" class="eid-btn eid-btn-outline" id="wjRes3Back" data-i18n>Back</button>
       <span></span>
@@ -332,8 +350,15 @@
       <a class="eid-btn eid-btn-share" id="eidWjTg" target="_blank" rel="noopener" data-i18n>Telegram</a>
       <a class="eid-btn eid-btn-share" id="eidWjEm" target="_blank" rel="noopener" data-i18n>Email</a>
     </div>
-    <p class="eid-credit"><span data-i18n>Created by</span> <a href="https://emotionalintelligencedeveloper.com/">Emotional Intelligence Developer</a> <span data-i18n>| Reflection support only, not professional care.</span></p>
+    <p class="eid-foot-credit"><span data-i18n>Created by</span> <a href="https://emotionalintelligencedeveloper.com/">Emotional Intelligence Developer</a></p>
   </footer>
+  <div class="eid-credit" style="max-width:720px;margin:24px auto 8px;padding:12px 16px;text-align:center;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;line-height:1.5;color:#5b6470;border-top:1px solid rgba(128,128,128,0.25);">
+    <span data-i18n>Created by Clive Ngwenya (M.C.N) for</span>
+    <a href="https://emotionalintelligencedeveloper.com" target="_blank" rel="noopener" style="color:inherit;font-weight:600;text-decoration:underline;">Emotional Intelligence Developer</a>.
+    <span data-i18n>Free to use under the MIT License.</span>
+    <br>
+    <span style="font-size:12px;opacity:0.85;" data-i18n>For reflection and self-support only. Not medical or crisis advice.</span>
+  </div>
 
 </div>
 <div class="eid-toast" id="eidWjToast" role="status" aria-live="polite"></div>
@@ -668,6 +693,27 @@ var WJ_ES = {
  "Page {p} of {n}": "Página {p} de {n}"
 };
 Object.assign(WJ_ES, {
+ "Listen to this question": "Escuchar esta pregunta",
+ "Listen to this lesson": "Escuchar esta explicación",
+ "Listen to my result": "Escuchar mi resultado",
+ "Listen to my plan": "Escuchar mi plan",
+ "Listening is not supported on this device.": "Este dispositivo no admite la lectura en voz alta.",
+ "A good start. There are no right or wrong answers.": "Un buen comienzo. No hay respuestas correctas ni incorrectas.",
+ "Halfway there. You are doing really well.": "Ya vas por la mitad. Lo estás haciendo muy bien.",
+ "Almost done. One more question after this.": "Casi terminas. Solo queda una pregunta más después de esta.",
+ "That was the last one. Well done for taking this time for yourself.": "Esa fue la última. Bien hecho por dedicarte este tiempo.",
+ "Books are listed as further reading only. Research on recovery, writing and habits is still developing, and results vary from person to person.": "Los libros se incluyen solo como lectura adicional. La investigación sobre recuperación, escritura y hábitos sigue desarrollándose y los resultados varían de una persona a otra.",
+ "Created by Clive Ngwenya (M.C.N) for": "Creado por Clive Ngwenya (M.C.N) para",
+ "Free to use under the MIT License.": "De uso gratuito bajo la licencia MIT.",
+ "For reflection and self-support only. Not medical or crisis advice.": "Solo para reflexión y autoayuda. No es consejo médico ni de crisis.",
+ "Lieberman, M.D. et al. (2007). Putting feelings into words: affect labeling disrupts amygdala activity in response to affective stimuli. Psychological Science.": "Lieberman, M.D. y colaboradores (2007). Putting feelings into words: affect labeling disrupts amygdala activity in response to affective stimuli. Psychological Science.",
+ "Sonnentag, S. and Fritz, C. (2007). The Recovery Experience Questionnaire: development and validation of a measure for assessing recuperation and unwinding from work. Journal of Occupational Health Psychology.": "Sonnentag, S. y Fritz, C. (2007). The Recovery Experience Questionnaire: development and validation of a measure for assessing recuperation and unwinding from work. Journal of Occupational Health Psychology.",
+ "Pennebaker, J.W. (1997). Writing about emotional experiences as a therapeutic process. Psychological Science, 8(3).": "Pennebaker, J.W. (1997). Writing about emotional experiences as a therapeutic process. Psychological Science, 8(3).",
+ "Gollwitzer, P.M. (1999). Implementation intentions: strong effects of simple plans. American Psychologist, 54(7).": "Gollwitzer, P.M. (1999). Implementation intentions: strong effects of simple plans. American Psychologist, 54(7).",
+ "Fogg, B.J. (2019). Tiny Habits: The Small Changes That Change Everything. (Book)": "Fogg, B.J. (2019). Tiny Habits: The Small Changes That Change Everything. (Libro)",
+ "Walker, M. (2017). Why We Sleep. (Popular book, further reading only)": "Walker, M. (2017). Why We Sleep. (Libro divulgativo, solo lectura adicional)"
+});
+Object.assign(WJ_ES, {
  "Quick exit": "Salida rápida",
  "A quick privacy check": "Una revisión rápida de privacidad",
  "Can anyone else see your screen or use this device?": "¿Alguien más puede ver tu pantalla o usar este dispositivo?",
@@ -736,7 +782,7 @@ Object.assign(WJ_ES, {
  "Last time: {x}": "La última vez: {x}",
  "Saved result cleared.": "Resultado guardado borrado."
 });
-var WJ_SOURCES = ["Sonnentag, S. (2001 onwards). Research on recovery from work and psychological detachment.", "Fogg, B.J. (2019). Tiny Habits: The Small Changes That Change Everything.", "Lieberman, M.D. et al. (2007). Putting feelings into words. Psychological Science, 18(5).", "Gollwitzer, P.M. (1999). Implementation intentions. American Psychologist, 54(7).", "Pennebaker, J.W. (1997). Writing about emotional experiences as a therapeutic process. Psychological Science, 8(3).", "Walker, M. (2017). Why We Sleep."];
+var WJ_SOURCES = [["Lieberman, M.D. et al. (2007). Putting feelings into words: affect labeling disrupts amygdala activity in response to affective stimuli. Psychological Science.", "https://pubmed.ncbi.nlm.nih.gov/17576282/"], ["Sonnentag, S. and Fritz, C. (2007). The Recovery Experience Questionnaire: development and validation of a measure for assessing recuperation and unwinding from work. Journal of Occupational Health Psychology.", "https://pubmed.ncbi.nlm.nih.gov/17638488/"], ["Pennebaker, J.W. (1997). Writing about emotional experiences as a therapeutic process. Psychological Science, 8(3).", "https://sanlab.psych.ucla.edu/wp-content/uploads/sites/31/2016/03/Pennebaker_Psychscience_1997.pdf"], ["Gollwitzer, P.M. (1999). Implementation intentions: strong effects of simple plans. American Psychologist, 54(7).", "https://www.socmot.uni-konstanz.de/publications/implementation-intentions-strong-effects-simple-plans"], ["Fogg, B.J. (2019). Tiny Habits: The Small Changes That Change Everything. (Book)", null], ["Walker, M. (2017). Why We Sleep. (Popular book, further reading only)", null]];
 function wjTr(s) { return (wjLang === 'es' && typeof s === 'string' && Object.prototype.hasOwnProperty.call(WJ_ES, s)) ? WJ_ES[s] : s; }
 function wjTp(s, v) { return wjTr(s).replace(/\{(\w+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(v, k) ? String(v[k]) : m; }); }
 function wjApplyStatic() {
@@ -760,7 +806,7 @@ function wjApplyLang(l) {
   var sel = document.getElementById("eidWjLang");
   if (sel) sel.value = wjLang;
   wjApplyStatic();
-  wjBreathStop(true);
+  wjBreathStop(true); wjSpeakStop();
   wjShareLinks();
   wjRender();
 }
@@ -911,6 +957,58 @@ function wjStoredUpdate(fn) {
   fn(d); wjWriteSaved(d); wjSavedRec = d;
 }
 
+
+/* ---- listen, milestones, sources (upgrade 6) ---- */
+function wjSpeak(text) {
+  if (!('speechSynthesis' in window)) { wjToast(wjTr('Listening is not supported on this device.')); return; }
+  try {
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.92; u.lang = wjLang === 'es' ? 'es-ES' : 'en-GB';
+    window.speechSynthesis.speak(u);
+  } catch (e) { wjToast(wjTr('Listening is not supported on this device.')); }
+}
+function wjSpeakStop() { try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {} }
+function wjListenQ() {
+  var qi = wjStep - 1; if (qi < 0 || qi > 5) return;
+  var q = WJ_QUESTIONS[qi];
+  wjSpeak(wjTr(q.text) + '. ' + q.options.map(function (o) { return wjTr(o.label); }).join('. '));
+}
+function wjListenFb() {
+  var qi = wjStep - 1; if (qi < 0 || qi > 5 || !wjIsAns(wjAnswers[qi])) return;
+  var fb = WJ_QUESTIONS[qi].feedback[wjAnswers[qi]];
+  wjSpeak(wjTr(fb.title) + '. ' + wjTr(fb.body));
+}
+function wjListenRes() {
+  wjSpeak(wjEl('eidWjResType').textContent + '. ' + wjEl('eidWjExpl').textContent);
+}
+function wjListenPlan() {
+  var t = []; document.querySelectorAll('#eidWjDays .eid-day').forEach(function (d, i) { t.push(wjTr('Day') + ' ' + (i + 1) + '. ' + d.querySelector('.wj-dt').textContent); });
+  wjSpeak(wjTr('Your 7-day micro-plan') + '. ' + t.join(' '));
+}
+function wjMilestone(qi) {
+  var m = wjEl('wjMile'); if (!m) return;
+  var txt = '';
+  if (wjIsAns(wjAnswers[qi])) {
+    if (qi === 0) txt = 'A good start. There are no right or wrong answers.';
+    else if (qi === 2) txt = 'Halfway there. You are doing really well.';
+    else if (qi === 4) txt = 'Almost done. One more question after this.';
+    else if (qi === 5) txt = 'That was the last one. Well done for taking this time for yourself.';
+  }
+  m.textContent = txt ? wjTr(txt) : '';
+  m.classList.toggle('show', !!txt);
+}
+function wjRenderSources() {
+  var ul = wjEl('wjSrcList'); if (!ul) return;
+  ul.innerHTML = '';
+  WJ_SOURCES.forEach(function (sr) {
+    var li = document.createElement('li');
+    if (sr[1]) { var a = document.createElement('a'); a.href = sr[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = wjTr(sr[0]); li.appendChild(a); }
+    else li.textContent = wjTr(sr[0]);
+    ul.appendChild(li);
+  });
+}
+
 /* ---- questions ---- */
 function wjRenderQuestion() {
   var qi = wjStep - 1, q = WJ_QUESTIONS[qi];
@@ -926,7 +1024,7 @@ function wjRenderQuestion() {
     b.addEventListener('click', function () { wjChoose(qi, opt.key); });
     opts.appendChild(b);
   });
-  wjFeedback(qi);
+  wjFeedback(qi); wjMilestone(qi);
   wjUpdateNext();
 }
 function wjUpdateNext() {
@@ -949,7 +1047,7 @@ function wjChoose(qi, key) {
   wjAnswers[qi] = key;
   var btns = wjEl('eidWjOpts').children;
   for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('sel', WJ_QUESTIONS[qi].options[i].key === key);
-  wjFeedback(qi); wjUpdateNext(); wjProgress();
+  wjFeedback(qi); wjMilestone(qi); wjUpdateNext(); wjProgress();
 }
 
 /* ---- results ---- */
@@ -1064,6 +1162,7 @@ function wjRenderResults() {
     r.querySelector('.eid-ans-a').textContent = wjIsAns(wjAnswers[i]) ? wjAnsLabel(i, wjAnswers[i]) : wjTr('Skipped');
     ans.appendChild(r);
   });
+  wjRenderSources();
   wjRenderNext();
 }
 
@@ -1082,7 +1181,7 @@ function wjScrollTop() {
   if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function wjGo(step) {
-  wjBreathStop(true);
+  wjBreathStop(true); wjSpeakStop();
   wjStep = step;
   wjRender();
   wjScrollTop();
@@ -1375,7 +1474,7 @@ async function wjDownloadPdf() {
   need(110); rule();
   heading(wjTr('Sources and further reading'));
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-  WJ_SOURCES.forEach(function (s) { doc.splitTextToSize(wjTr(s), cw).forEach(function (ln) { need(12); doc.text(ln, margin, y); y += 11.5; }); y += 2; });
+  WJ_SOURCES.forEach(function (sr) { doc.splitTextToSize(wjTr(sr[0]) + (sr[1] && !disc ? ' ' + sr[1].replace('https://', '') : ''), cw).forEach(function (ln) { need(12); doc.text(ln, margin, y); y += 11.5; }); y += 2; });
   y += 8;
 
   if (!disc) {
@@ -1426,6 +1525,7 @@ async function wjDownloadPdf() {
 function wjInit() {
   function on(id, ev, fn) { var e = wjEl(id); if (e) e.addEventListener(ev, fn); }
   on('wjQuickExit', 'click', wjQuickExit);
+  on('wjLsQ', 'click', wjListenQ); on('wjLsFb', 'click', wjListenFb); on('wjLsRes', 'click', wjListenRes); on('wjLsPlan', 'click', wjListenPlan);
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     wjEscN++; clearTimeout(wjEscT);
@@ -1503,9 +1603,10 @@ var CFG = {
     cat: '#3a7a58', tipBg: '#e8f5ee', tipBorder: '#a0c8b4', here: '#3a7a58', hereBg: '#e8f5ee',
     quietColor: '#3a7a58', line: '#ccddd5',
     supportBlock: false,
-    wrapSupport: '',  /* this tool's Support button already has a stick man on each side inside it, so none are added */
+    wrapSupport: '.eid-btn-support',
     figures: ['cheer', 'heart'], figColor: '#3a7a58', supColor: '#4a5e54',
     extraCss: '.eid-wj .eid-footer .eid-foot-text{margin:22px 0 16px;}'
+            + '.eidhub-sup-row .eid-btn-support{white-space:normal;flex:1 1 auto;width:auto;max-width:300px;line-height:1.3;text-align:center;}'
   };
 
   var BASE = 'https://emotionalintelligencedeveloper-glitch.github.io/mcn/';

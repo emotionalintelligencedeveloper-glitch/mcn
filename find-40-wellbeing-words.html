@@ -235,10 +235,6 @@ body.land .actions{grid-template-columns:repeat(2,1fr)}
 }
 
 /* ===== upgrades ===== */
-.qebar{position:sticky;top:0;z-index:20;display:flex;justify-content:flex-end;padding:6px 0 6px;margin:-6px 0 4px;background:linear-gradient(180deg,var(--bg1) 75%,transparent)}
-.btn.qe{border-color:#b3261e;color:#9b1c14}
-:root[data-theme=dark] .btn.qe{border-color:#ffb4ab;color:#ffb4ab}
-#btnExit{padding:4px 8px;min-width:36px}
 .privbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px auto 12px;max-width:460px;text-align:left;box-shadow:0 6px 20px rgba(18,67,117,.08)}
 .rad{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.92rem;padding:6px 4px;min-height:44px;cursor:pointer}
 .rad input{width:20px;height:20px;accent-color:var(--accent);flex:0 0 auto}
@@ -318,7 +314,6 @@ body.land .actions{grid-template-columns:repeat(2,1fr)}
 <!-- HOME -->
 <div id="home" class="screen">
   <div class="home-in">
-    <div class="qebar"><button class="btn small qe" id="qeHome" type="button" data-tl="aria-label"  aria-label="Quick exit. Leaves this page right away."><span aria-hidden="true">&#10005;</span> <span data-t>Quick exit</span></button></div>
     <div class="langbox"><label for="langSel">Language / Idioma</label><select id="langSel"><option value="en">English</option><option value="es">Español</option></select></div>
     <img class="logo" id="homeLogo" src="https://emotionalintelligencedeveloper.com/wp-content/uploads/2025/01/Lumii_20230622_095126214.jpg" alt="Emotional Intelligence Developer logo" width="64" height="64">
     <div class="title">Find 40 Wellbeing Words</div>
@@ -398,7 +393,6 @@ body.land .actions{grid-template-columns:repeat(2,1fr)}
     <button class="btn" id="btnTheme" type="button" aria-label="Change eye comfort mode" title="Eye comfort">Aa</button>
     <button class="btn" id="btnSound" type="button" aria-label="Turn sound on or off">&#128266;</button>
     <button class="btn" id="btnMore" type="button" aria-label="More options">&#8943;</button>
-    <button class="btn qe" id="btnExit" type="button" data-tl="aria-label" aria-label="Quick exit. Leaves this page right away." title="Quick exit">&#10005;</button>
   </div>
   <div class="progress" id="progress">
     <span class="pcount" id="pcount">0/40</span>
@@ -567,7 +561,6 @@ body.land .actions{grid-template-columns:repeat(2,1fr)}
       <a class="btn" href="https://emotionalintelligencedeveloper.com/recommended-books/" target="_blank" rel="noopener" aria-label="Recommended Audio Books">Recommended Audio Books</a>
       <a class="btn" href="https://emotionalintelligencedeveloper.com/wellbeing-and-self-help-tools/" target="_blank" rel="noopener" aria-label="Explore More Free Tools">Explore More Free Tools</a>
       <button class="btn" id="moHow" type="button">How to play</button>
-      <button class="btn qe" id="moExit" type="button"><span aria-hidden="true">&#10005;</span> <span data-t>Quick exit</span></button>
       <button class="btn hidden" id="moWipe" type="button" data-t>Clear what is saved on this device</button>
     </div>
     <div class="safety">
@@ -1335,8 +1328,6 @@ var ES_TITLE = "Encuentra 40 palabras de bienestar | Juego gratis de inteligenci
 var ES_DESC = "Un juego gratis que enseña inteligencia emocional. Encuentra 40 palabras de bienestar, aprende qué significa cada una y recibe un PDF con un plan de 7 días para usarlas en la vida real. Cuatro rondas para jugar.";
 
 Object.assign(ES, {
- "Quick exit": "Salida rápida",
- "Quick exit. Leaves this page right away.": "Salida rápida. Sale de esta página de inmediato.",
  "Is anyone else using this device?": "¿Alguien más usa este dispositivo?",
  "No, it is just me": "No, solo lo uso yo",
  "Yes, it is shared": "Sí, es compartido",
@@ -1671,17 +1662,13 @@ function closeModal(id){
   S.openModals = S.openModals.filter(function(x){ return x !== id; });
   updateRunning();
 }
-var escN = 0, escT = null;
 document.addEventListener("keydown", function(e){
   if (e.key !== "Escape") return;
   if (S.openModals.length){
-    escN = 0;
     var top = S.openModals[S.openModals.length - 1];
     if (top === "mMeaning") meaningNext(); else closeModal(top);
     return;
   }
-  escN++; clearTimeout(escT); escT = setTimeout(function(){ escN = 0; }, 1500);
-  if (escN >= 3){ escN = 0; upgQuickExit(); }
 });
 document.querySelectorAll(".modal").forEach(function(m){
   m.addEventListener("pointerdown", function(e){
@@ -2511,13 +2498,6 @@ function upgWipe(){
   if ($("mResults").classList.contains("open")) renderResults();
 }
 
-/* ---------- quick exit ---------- */
-function upgQuickExit(){
-  try { speechSynthesis.cancel(); } catch (e) {}
-  S.name = ""; S.reflection = "";
-  try { document.body.innerHTML = ""; } catch (e) {}
-  window.location.replace("https://www.google.com/");
-}
 
 /* ---------- continue where you left off ---------- */
 function upgSaveResume(){
@@ -2693,7 +2673,6 @@ function upgInit(){
   });
   $("privClear").addEventListener("click", upgWipe);
   $("moWipe").addEventListener("click", function(){ closeModal("mMore"); upgWipe(); });
-  ["qeHome", "btnExit", "moExit"].forEach(function(id){ $(id).addEventListener("click", upgQuickExit); });
   $("homeCards").addEventListener("click", function(e){
     var b = e.target.closest("[data-up]"); if (!b) return;
     var a = b.getAttribute("data-up");

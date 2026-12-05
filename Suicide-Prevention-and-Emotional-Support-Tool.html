@@ -18,7 +18,7 @@
       --field: #ffffff;
       --text: #1e2a35;
       --muted: #52626e;
-      --hint: #6b7b87;
+      --hint: #55677a;
       --border: #dde6eb;
       --radius-sm: 10px;
       --radius-md: 14px;
@@ -363,6 +363,50 @@
       textarea { border: 1px solid #999; background: #fff; color: #000; min-height: 60px; }
       .resource-item { background: #fff; border: 1px solid #999; }
     }
+
+/* ===== Upgrade: layout, new parts, footer ===== */
+.container { max-width: 960px; }
+@media (min-width: 760px) { .resource-grid { grid-template-columns: 1fr 1fr 1fr; } }
+.step-skip-end { display: none !important; }
+.step-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.step-fig svg { height: 78px; width: auto; display: block; }
+.btn-listen { background: var(--brand-light); color: var(--brand-text); border-color: var(--brand-mid); min-height: 40px; padding: 8px 16px; font-size: 14px; }
+.btn-listen.on { background: var(--field); border-color: var(--brand); }
+.save-opts { margin: 12px 0 4px; padding: 12px 14px; background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-md); }
+.save-opts .save-row { margin-bottom: 8px; }
+.save-opts .save-row:last-child { margin-bottom: 0; }
+.save-opts input[type=checkbox]:disabled + span { opacity: 0.6; }
+.linkbtn { background: none; border: none; color: var(--brand-text); text-decoration: underline; cursor: pointer; font-family: "Georgia", serif; font-size: 14px; padding: 10px 0; min-height: 40px; }
+.priv-note-line { font-size: 14px; color: var(--muted); font-style: italic; margin-top: 8px; }
+.welcome-card .btn-row { margin-top: 8px; }
+.wb-reply { margin-top: 12px; font-size: 15px; color: var(--text); }
+.wb-reply .scale { margin: 8px 0; }
+.tick-plan { border: 1px solid var(--border); border-radius: var(--radius-md); margin: 12px 0 18px; background: var(--field); }
+.tick-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer; }
+.tick-item:last-child { border-bottom: 0; }
+.tick-item input { width: 24px; height: 24px; margin-top: 2px; flex: 0 0 auto; accent-color: var(--brand); }
+.tick-item b { display: block; font-size: 15px; }
+.tick-item span { font-size: 14px; color: var(--muted); display: block; }
+.tick-item.done { background: var(--brand-light); }
+.msg-list { display: grid; gap: 10px; margin: 10px 0 18px; }
+.msg-item { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--pause-border); background: var(--pause-bg); border-radius: var(--radius-md); color: var(--pause-text); font-style: italic; }
+.msg-item .btn { width: auto; min-height: 40px; padding: 8px 16px; font-style: normal; }
+.why { margin: 16px 0; font-size: 14.5px; color: var(--text); }
+.why summary { cursor: pointer; font-weight: bold; min-height: 40px; padding: 8px 0; color: var(--brand-text); }
+.why li { margin: 0 0 8px 18px; }
+.why a { color: var(--brand-text); word-break: break-word; }
+.pdf-priv { margin: 8px 0 4px; }
+.footer { padding: 22px 20px 16px; }
+.footer-support-text { font-size: 15px; color: var(--muted); font-style: italic; margin: 6px 0 16px; }
+.btn-support { background: #b84a0c; color: #ffffff; border-color: #b84a0c; font-weight: bold; font-size: 16px; padding: 14px 24px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.btn-support svg { width: 22px; height: 28px; stroke: #ffffff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+@media (prefers-color-scheme: dark) { .btn-support { background: #e07428; border-color: #e07428; color: #10141a; } .btn-support svg { stroke: #10141a; } }
+.footer-links { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.hf-share { display: flex; flex-wrap: nowrap; gap: 6px; justify-content: center; margin-top: 12px; }
+.hf-share .btn { min-height: 38px; padding: 6px 10px; font-size: 13px; width: auto; flex: 0 1 auto; }
+@media (max-width: 520px) { .hf-share { flex-direction: column; } .hf-share .btn { width: 100%; } }
+.footer-disc { font-size: 12.5px; color: var(--hint); margin-top: 6px; }
+@media print { .step-tools, .tick-plan .tick-item input, .msg-list, .why { display: none !important; } }
   </style>
 </head>
 <body>
@@ -415,18 +459,31 @@
     </div>
 
     <div class="privacy-note" data-i18n-html="priv">
-      <strong>Private by design.</strong> What you type stays in your browser. It is not sent to us or anyone else. It is only saved on this device if you choose to tick the save box further down.
+      <strong>Private by design.</strong> What you type stays in your browser. It is not sent to us or anyone else. Nothing is saved on this device unless you choose it at the start.
     </div>
   </header>
 
   <!-- WELCOME BACK (only shown when a saved plan exists on this device) -->
   <div class="welcome-card" id="welcomeCard" role="region" aria-labelledby="welcomeTitle">
     <p class="welcome-title" id="welcomeTitle" data-i18n="wb.title">Welcome back</p>
-    <p class="welcome-sub" data-i18n="wb.sub">Your plan is saved on this device. It never left this browser.</p>
+    <p class="welcome-sub" data-i18n="wb.sub2">How did it go with your plan?</p>
     <p class="welcome-sub" id="welcomeSaved"></p>
     <div class="btn-row">
-      <button type="button" class="btn btn-primary" id="welcomeOpen" data-i18n="wb.open">Open my plan</button>
+      <button type="button" class="btn btn-primary" data-wb="1" data-i18n="wb.t1">I used my plan</button>
+      <button type="button" class="btn btn-safe" data-wb="2" data-i18n="wb.t2">I reached out to someone</button>
+      <button type="button" class="btn btn-outline" data-wb="3" data-i18n="wb.t3">Not yet</button>
+    </div>
+    <div class="wb-reply" id="wbReply" aria-live="polite"></div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-outline" id="welcomeOpen" data-i18n="wb.open" hidden>Open my plan</button>
       <button type="button" class="btn btn-outline" id="welcomeFresh" data-i18n="wb.fresh">Start fresh</button>
+    </div>
+  </div>
+  <div class="welcome-card" id="legacyCard" role="region">
+    <p class="welcome-sub" data-i18n="wb.legacy">Older notes from an earlier version are on this device. Bring them back, or forget them?</p>
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="legBack" data-i18n="wb.legBack">Bring them back</button>
+      <button type="button" class="btn btn-outline" id="legForget" data-i18n="wb.legForget">Forget them</button>
     </div>
   </div>
 
@@ -449,12 +506,13 @@
     <div class="breath-stage"><div class="breath-circle" id="breathCircle"></div></div>
     <div class="breath-label" id="breathLabel">Ready when you are</div>
     <button type="button" class="btn btn-primary" id="breathBtn">Start breathing</button>
-    <p class="pause-note" data-i18n="pause.note">Strong urges often rise and ease like waves. Waiting, even 10 minutes, can help. You do not have to decide anything right now.</p>
+    <p class="pause-note" data-i18n="pause.note">Intense urges often ease with time. Giving it a little time and a little distance can help. You do not have to decide anything right now.</p>
 
     <div class="ground-box">
       <p class="pause-title" data-i18n="ground.title">Grounding: 5-4-3-2-1</p>
       <div class="ground-text" id="groundText" aria-live="polite">A simple way to come back to the present moment.</div>
       <button type="button" class="btn btn-outline" id="groundBtn">Start grounding</button>
+      <button type="button" class="btn btn-listen" id="groundListen" hidden><span aria-hidden="true">&#128266;</span> <span data-i18n="ls.step">Listen to this step</span></button>
     </div>
   </div>
 
@@ -467,6 +525,24 @@
       <div class="dots" id="dots" aria-hidden="true"></div>
     </div>
 
+    <!-- STEP 0: PRIVACY -->
+    <div class="step" tabindex="-1">
+    <div class="question">
+      <span class="question-label" id="privLabel" data-i18n="pv0.label">Before we start: who is using this device?</span>
+      <p class="question-hint" data-i18n="pv0.hint">This takes a few seconds. It decides what is saved and what your PDF shows.</p>
+      <div role="radiogroup" aria-labelledby="privLabel">
+        <label class="radio-option"><input type="radio" name="priv" value="p" /><span data-i18n="pv0.a">Only me. It is my own device</span></label>
+        <label class="radio-option"><input type="radio" name="priv" value="s" /><span data-i18n="pv0.b">Shared, or someone might see it</span></label>
+        <label class="radio-option"><input type="radio" name="priv" value="u" /><span data-i18n="pv0.c">Not sure</span></label>
+      </div>
+      <p class="priv-note-line" id="privNote" aria-live="polite"></p>
+      <div class="save-opts" id="saveOpts" hidden>
+        <label class="save-row"><input type="checkbox" id="saveScores" /><span data-i18n="pv0.scores">Save my scores and my plan ticks on this device (not my words)</span></label>
+        <label class="save-row"><input type="checkbox" id="saveWords" disabled /><span data-i18n="pv0.words">Also save the words I type on this device</span></label>
+      </div>
+      <button type="button" class="linkbtn" id="wipeBtn" data-i18n="pv0.wipe">Clear everything saved on this device</button>
+    </div>
+    </div>
     <!-- STEP 1: SAFETY CHECK -->
     <div class="step" tabindex="-1">
     <div class="question">
@@ -627,8 +703,11 @@
         <div class="scale-ends"><span data-i18n="sc.low">0 = calm</span><span data-i18n="sc.high">10 = hardest</span></div>
       </div>
       <div id="shiftBox" aria-live="polite"></div>
+      <div id="urgentFinal"></div>
       <div class="plan-view" id="planView"></div>
-      <div class="next-block" id="nextBlock"></div>
+      <div id="tickPlan"></div>
+      <div id="msgBox"></div>
+      <details class="why"><summary data-i18n="why.sum">Why this helps</summary><ul><li><b data-i18n="why.1t">Why a written plan helps</b> <span data-i18n="why.1">A written safety plan, made with support and followed up with calls, was linked to about 45% fewer suicidal behaviours over six months in a study of 1,640 emergency department patients (Stanley et al., 2018). The study was not randomised, so it shows a link and not proof.</span></li><li><b data-i18n="why.2t">Why a safer space helps</b> <span data-i18n="why.2">Putting distance between a person and anything they could use to harm themselves is a widely used part of suicide prevention. The aim is to give time while the risk is high (Harvard Means Matter).</span></li><li><b data-i18n="why.3t">Why naming a feeling helps</b> <span data-i18n="why.3">Putting a feeling into words has been linked with calmer activity in the brain's alarm centre (Lieberman et al., 2007).</span></li><li><b data-i18n="why.4t">Why the someone-you-love question helps</b> <span data-i18n="why.4">Thinking about what you would say to someone you love can help people reason more wisely about their own problems (Grossmann and Kross, 2014).</span></li></ul><b data-i18n="why.src">Sources</b><ul><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6142908" target="_blank" rel="noopener">Stanley et al. (2018). Comparison of the Safety Planning Intervention with follow-up vs usual care of suicidal patients treated in the emergency department. JAMA Psychiatry, 75(9), 894-900.</a></li><li><a href="https://hsph.harvard.edu/research/means-matter/lethal-means-counseling" target="_blank" rel="noopener">Harvard T.H. Chan School of Public Health. Means Matter: lethal means counseling.</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/17576282/" target="_blank" rel="noopener">Lieberman et al. (2007). Putting feelings into words. Psychological Science, 18(5), 421-428.</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/24916084/" target="_blank" rel="noopener">Grossmann and Kross (2014). Exploring Solomon's paradox. Psychological Science.</a></li></ul></details>
     <!-- ERROR -->
     <div id="errorMsg" style="display:none; color:var(--danger-text); font-size:14px; font-style:italic; margin-bottom:14px;" role="alert" aria-live="polite"></div>
 
@@ -643,14 +722,18 @@
       <button type="button" class="btn btn-outline" id="jumpCrisisBtn" data-i18n="btn.jump">Jump to crisis support</button>
     </div>
 
+    <label class="save-row pdf-priv"><input type="checkbox" id="privPdf" /><span data-i18n="pp.label">Make my PDF private (no logo, no website)</span></label>
+    <p class="question-hint" data-i18n="pp.hint">It will be saved as my-notes.pdf.</p>
     <div class="btn-row" style="margin-bottom:18px;">
       <button type="button" class="btn btn-primary" id="pdfBtn" data-i18n="btn.pdf">Download PDF</button>
       <button type="button" class="btn btn-outline" id="printBtn" data-i18n="btn.print">Print my plan</button>
       <button type="button" class="btn btn-danger" id="resetBtn" data-i18n="btn.reset">Reset and delete saved answers</button>
     </div>
 
-    <!-- SHARE -->
-    <div id="shareSection">
+    <div class="next-block" id="nextBlock"></div>
+
+    <!-- SHARE (moved to footer) -->
+    <div id="shareSectionOld" hidden>
       <div class="section-label" data-i18n="share.label">Share this tool</div>
       <div class="btn-row">
         <button type="button" class="btn btn-share" id="copyLinkBtn" data-i18n="btn.link">Copy link</button>
@@ -665,28 +748,36 @@
       <button type="button" class="btn btn-outline" id="stepBack" data-i18n="nav.back">Back</button>
       <button type="button" class="btn btn-primary" id="stepNext">Next</button>
     </div>
-    <button type="button" class="step-skip-end" id="toEnd" data-i18n="nav.end" hidden>Go to my summary</button>
-
-    <div class="save-row">
-      <input type="checkbox" id="saveLocal" />
-      <label for="saveLocal" data-i18n="save.label">Save my answers on this device only, so they are here if I come back. They never leave this browser. The Reset button deletes them.</label>
-    </div>
 
   </section>
 
   <!-- FOOTER -->
   <footer class="footer" aria-label="Footer">
+    <p class="footer-support-text" data-i18n="f.supText">This platform is free for everyone. If it helped you, consider supporting it.</p>
+    <a class="btn btn-support" href="https://emotionalintelligencedeveloper.com/support-this-website/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 28 36" aria-hidden="true"><circle cx="14" cy="6" r="4"/><path d="M14 10v14M14 14l-8-5M14 14l8-5M14 24l-6 10M14 24l6 10"/></svg>
+      <span data-i18n="f.supBtn">Support this website</span>
+      <svg viewBox="0 0 28 36" aria-hidden="true"><circle cx="14" cy="6" r="4"/><path d="M14 10l-7 15h14zM14 14l-8-5M14 14l8-5M11 25v9M17 25v9"/></svg>
+    </a>
     <div class="footer-links">
       <a class="footer-link" href="https://emotionalintelligencedeveloper.com/wellbeing-and-self-help-tools/" target="_blank" rel="noopener" data-i18n="f.tools">More free tools</a>
       <a class="footer-link" href="https://emotionalintelligencedeveloper.com/recommended-books/" target="_blank" rel="noopener" data-i18n="f.books">Recommended audio books</a>
       <a class="footer-link" href="https://emotionalintelligencedeveloper.com/help-page/" target="_blank" rel="noopener" data-i18n="f.help">Help</a>
       <a class="footer-link" href="https://findahelpline.com/" target="_blank" rel="noopener" data-i18n="f.finder">Find a helpline</a>
-      <a class="footer-link" href="https://emotionalintelligencedeveloper.com/support-this-website/" target="_blank" rel="noopener" data-i18n="f.support">Support this website</a>
+    </div>
+    <div class="hf-share" id="shareSection">
+      <button type="button" class="btn btn-share" id="copyLinkBtn" data-i18n="sh.copy">Copy link</button>
+      <a class="btn btn-share" id="waShare" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="btn btn-share" id="fbShare" target="_blank" rel="noopener">Facebook</a>
+      <a class="btn btn-share" id="xShare" target="_blank" rel="noopener">X</a>
+      <a class="btn btn-share" id="liShare" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn btn-share" id="tgShare" target="_blank" rel="noopener">Telegram</a>
+      <a class="btn btn-share" id="emShare" target="_blank" rel="noopener" data-i18n="sh.email">Email</a>
     </div>
     <p class="footer-credit">
       <span data-i18n="f.by">Created by</span> <a class="footer-link" href="https://emotionalintelligencedeveloper.com/">Emotional Intelligence Developer</a>
-      &nbsp;&middot;&nbsp; <span data-i18n="f.disc">This tool supports reflection only and is not a substitute for professional help. If you are in danger, please seek urgent help now.</span>
     </p>
+    <p class="footer-disc" data-i18n="f.disc">This tool supports reflection only and is not a substitute for professional help. If you are in danger, please seek urgent help now.</p>
   </footer>
 
 </div>
@@ -1180,6 +1271,165 @@
       "New Zealand": "Nueva Zelanda",
       "Other country": "Otro país"
 };
+  extend(I18N.en, {
+ "pv0.label": "Before we start: who is using this device?",
+ "pv0.hint": "This takes a few seconds. It decides what is saved and what your PDF shows.",
+ "pv0.a": "Only me. It is my own device",
+ "pv0.b": "Shared, or someone might see it",
+ "pv0.c": "Not sure",
+ "pv0.noteP": "Only me: nothing is saved unless you choose it below. You decide what to keep.",
+ "pv0.noteS": "Nothing will be saved on this device. At the end you can make a private PDF with no logo or website on it. Anything saved here before was cleared.",
+ "pv0.scores": "Save my scores and my plan ticks on this device (not my words)",
+ "pv0.words": "Also save the words I type on this device",
+ "pv0.wipe": "Clear everything saved on this device",
+ "toast.wiped": "Cleared. Nothing is saved on this device.",
+ "toast.scoresOn": "Saved on this device. Your words are not saved.",
+ "toast.wordsOn": "Your words will also be saved on this device.",
+ "priv": "<strong>Private by design.</strong> What you type stays in your browser. It is not sent to us or anyone else. Nothing is saved on this device unless you choose it at the start.",
+ "pause.note": "Intense urges often ease with time. Giving it a little time and a little distance can help. You do not have to decide anything right now.",
+ "pdf.t2": "Why time can help",
+ "pdf.b2": "Intense urges often ease with time. Putting some time and distance between yourself and the urge can give it room to ease. You do not have to feel better right away. You only have to get through the next few minutes.",
+ "wb.sub2": "How did it go with your plan?",
+ "wb.t1": "I used my plan",
+ "wb.t2": "I reached out to someone",
+ "wb.t3": "Not yet",
+ "wb.r1": "Thank you for telling me. Using your plan took real strength. Notice what helped, and keep it close.",
+ "wb.r2": "Reaching out is one of the bravest things a person can do. I am glad you did.",
+ "wb.r3": "That is okay. You are here, and that counts. One small step is still enough: you could reach out to one person or a crisis line. The numbers are at the top of this page.",
+ "wb.nowq": "How heavy does it feel now?",
+ "wb.legacy": "Older notes from an earlier version are on this device. Bring them back, or forget them?",
+ "wb.legBack": "Bring them back",
+ "wb.legForget": "Forget them",
+ "toast.legBack": "Older notes brought back.",
+ "toast.legForget": "Older notes forgotten.",
+ "ls.q": "Listen to this question",
+ "ls.plan": "Listen to my plan",
+ "ls.step": "Listen to this step",
+ "tk.title": "My plan, one tick at a time",
+ "tk.sub": "Tick each one when it is done. Small steps count.",
+ "tk.1t": "Right now: reach out",
+ "tk.1d": "Message or call one person you trust, or a crisis line from the top of this page.",
+ "tk.2t": "Today: make my space safer",
+ "tk.2d": "Put distance between me and anything I could use to harm myself. Ask someone to help if I can.",
+ "tk.3t": "In 3 days: get real support",
+ "tk.3d": "Talk to a doctor, counsellor or someone I trust, and read this plan again.",
+ "ms.title": "Words I can send",
+ "ms.sub": "Tap Copy, then paste it into a message to someone you trust.",
+ "ms.1": "I am not safe by myself right now. Can you call me or come over?",
+ "ms.2": "Please stay with me right now.",
+ "ms.3": "I am not okay and I need support. Can we talk today?",
+ "ms.copy": "Copy",
+ "toast.msgCopied": "Copied. Paste it into a message.",
+ "pp.label": "Make my PDF private (no logo, no website)",
+ "pp.hint": "It will be saved as my-notes.pdf.",
+ "next.after": "Your PDF is ready. When you feel a little steadier, these free tools fit what you shared. They open in a new tab.",
+ "why.sum": "Why this helps",
+ "why.1t": "Why a written plan helps",
+ "why.1": "A written safety plan, made with support and followed up with calls, was linked to about 45% fewer suicidal behaviours over six months in a study of 1,640 emergency department patients (Stanley et al., 2018). The study was not randomised, so it shows a link and not proof.",
+ "why.2t": "Why a safer space helps",
+ "why.2": "Putting distance between a person and anything they could use to harm themselves is a widely used part of suicide prevention. The aim is to give time while the risk is high (Harvard Means Matter).",
+ "why.3t": "Why naming a feeling helps",
+ "why.3": "Putting a feeling into words has been linked with calmer activity in the brain's alarm centre (Lieberman et al., 2007).",
+ "why.4t": "Why the someone-you-love question helps",
+ "why.4": "Thinking about what you would say to someone you love can help people reason more wisely about their own problems (Grossmann and Kross, 2014).",
+ "why.src": "Sources",
+ "pdf.titlePriv": "My notes",
+ "pdf.privSub": "Just for me",
+ "pdf.whyH": "Why this helps",
+ "pdf.srcH": "Sources",
+ "f.supText": "This platform is free for everyone. If it helped you, consider supporting it.",
+ "f.supBtn": "Support this website",
+ "sh.copy": "Copy link",
+ "sh.email": "Email",
+ "f.credit": "Created by"
+});
+  extend(I18N.es, {
+ "pv0.label": "Antes de empezar: ¿quién usa este dispositivo?",
+ "pv0.hint": "Esto lleva unos segundos. Decide qué se guarda y qué muestra tu PDF.",
+ "pv0.a": "Solo yo. Es mi propio dispositivo",
+ "pv0.b": "Es compartido, o alguien podría verlo",
+ "pv0.c": "No estoy seguro o segura",
+ "pv0.noteP": "Solo yo: no se guarda nada a menos que lo elijas abajo. Tú decides qué conservar.",
+ "pv0.noteS": "No se guardará nada en este dispositivo. Al final puedes hacer un PDF privado sin logotipo ni sitio web. Lo que se hubiera guardado aquí antes se borró.",
+ "pv0.scores": "Guardar mis puntuaciones y las marcas de mi plan en este dispositivo (no mis palabras)",
+ "pv0.words": "Guardar también las palabras que escribo en este dispositivo",
+ "pv0.wipe": "Borrar todo lo guardado en este dispositivo",
+ "toast.wiped": "Borrado. No hay nada guardado en este dispositivo.",
+ "toast.scoresOn": "Guardado en este dispositivo. Tus palabras no se guardan.",
+ "toast.wordsOn": "Tus palabras también se guardarán en este dispositivo.",
+ "priv": "<strong>Privacidad por diseño.</strong> Lo que escribes se queda en tu navegador. No se envía a nosotros ni a nadie más. No se guarda nada en este dispositivo a menos que lo elijas al empezar.",
+ "pause.note": "Los impulsos intensos suelen aliviarse con el tiempo. Darte un poco de tiempo y de distancia puede ayudar. No tienes que decidir nada ahora mismo.",
+ "pdf.t2": "Por qué el tiempo puede ayudar",
+ "pdf.b2": "Los impulsos intensos suelen aliviarse con el tiempo. Poner algo de tiempo y distancia entre tú y el impulso le da espacio para aliviarse. No tienes que sentirte mejor enseguida. Solo tienes que pasar los próximos minutos.",
+ "wb.sub2": "¿Cómo te fue con tu plan?",
+ "wb.t1": "Usé mi plan",
+ "wb.t2": "Hablé con alguien",
+ "wb.t3": "Todavía no",
+ "wb.r1": "Gracias por contármelo. Usar tu plan requirió fuerza de verdad. Fíjate en lo que ayudó y tenlo a mano.",
+ "wb.r2": "Pedir ayuda es una de las cosas más valientes que puede hacer una persona. Me alegra que lo hicieras.",
+ "wb.r3": "No pasa nada. Estás aquí, y eso cuenta. Un paso pequeño sigue siendo suficiente: podrías hablar con una persona o con una línea de crisis. Los números están al inicio de esta página.",
+ "wb.nowq": "¿Cuánto pesa ahora?",
+ "wb.legacy": "Hay notas de una versión anterior en este dispositivo. ¿Quieres recuperarlas u olvidarlas?",
+ "wb.legBack": "Recuperarlas",
+ "wb.legForget": "Olvidarlas",
+ "toast.legBack": "Notas anteriores recuperadas.",
+ "toast.legForget": "Notas anteriores olvidadas.",
+ "ls.q": "Escuchar esta pregunta",
+ "ls.plan": "Escuchar mi plan",
+ "ls.step": "Escuchar este paso",
+ "tk.title": "Mi plan, una marca a la vez",
+ "tk.sub": "Marca cada uno cuando lo hagas. Los pasos pequeños cuentan.",
+ "tk.1t": "Ahora mismo: pedir ayuda",
+ "tk.1d": "Escribir o llamar a una persona de confianza, o a una línea de crisis de la parte de arriba de esta página.",
+ "tk.2t": "Hoy: hacer mi espacio más seguro",
+ "tk.2d": "Poner distancia entre yo y cualquier cosa con la que podría hacerme daño. Pedir ayuda a alguien si puedo.",
+ "tk.3t": "En 3 días: buscar apoyo de verdad",
+ "tk.3d": "Hablar con un médico, un consejero o alguien de confianza, y leer este plan otra vez.",
+ "ms.title": "Palabras que puedo enviar",
+ "ms.sub": "Toca Copiar y pégalo en un mensaje a alguien de confianza.",
+ "ms.1": "No estoy a salvo estando solo o sola ahora mismo. ¿Puedes llamarme o venir?",
+ "ms.2": "Por favor, quédate conmigo ahora mismo.",
+ "ms.3": "No estoy bien y necesito apoyo. ¿Podemos hablar hoy?",
+ "ms.copy": "Copiar",
+ "toast.msgCopied": "Copiado. Pégalo en un mensaje.",
+ "pp.label": "Hacer mi PDF privado (sin logotipo ni sitio web)",
+ "pp.hint": "Se guardará como my-notes.pdf.",
+ "next.after": "Tu PDF está listo. Cuando te sientas un poco más estable, estas herramientas gratuitas encajan con lo que compartiste. Se abren en una pestaña nueva.",
+ "why.sum": "Por qué esto ayuda",
+ "why.1t": "Por qué ayuda un plan escrito",
+ "why.1": "Un plan de seguridad escrito, hecho con apoyo y seguido de llamadas, se asoció con alrededor de un 45% menos de conductas suicidas durante seis meses en un estudio con 1640 personas atendidas en urgencias (Stanley y cols., 2018). El estudio no fue aleatorizado, así que muestra una asociación y no una prueba.",
+ "why.2t": "Por qué ayuda un espacio más seguro",
+ "why.2": "Poner distancia entre una persona y cualquier cosa con la que podría hacerse daño es una parte muy usada de la prevención del suicidio. El objetivo es dar tiempo mientras el riesgo es alto (Harvard Means Matter).",
+ "why.3t": "Por qué ayuda ponerle nombre a un sentimiento",
+ "why.3": "Poner un sentimiento en palabras se ha relacionado con una actividad más tranquila en el centro de alarma del cerebro (Lieberman y cols., 2007).",
+ "why.4t": "Por qué ayuda la pregunta sobre alguien querido",
+ "why.4": "Pensar en lo que le dirías a alguien que quieres puede ayudar a razonar con más sabiduría sobre los propios problemas (Grossmann y Kross, 2014).",
+ "why.src": "Fuentes",
+ "pdf.titlePriv": "Mis notas",
+ "pdf.privSub": "Solo para mí",
+ "pdf.whyH": "Por qué esto ayuda",
+ "pdf.srcH": "Fuentes",
+ "f.supText": "Esta plataforma es gratis para todos. Si te ayudó, considera apoyarla.",
+ "f.supBtn": "Apoya este sitio web",
+ "sh.copy": "Copiar enlace",
+ "sh.email": "Correo",
+ "f.credit": "Creado por"
+});
+  extend(I18N.es.hl, {
+ "Lifeline text line": "Línea de texto de Lifeline",
+ "Text 0477 13 11 14": "Envía un mensaje al 0477 13 11 14",
+ "112 from a mobile phone": "112 desde un teléfono móvil",
+ "Línea 024, free and open 24 hours": "Línea 024, gratuita y abierta las 24 horas",
+ "Línea de la Vida, open 24 hours": "Línea de la Vida, abierta las 24 horas",
+ "*4141 suicide prevention line, free and open 24 hours (from a mobile phone)": "*4141 línea de prevención del suicidio, gratuita y abierta las 24 horas (desde un celular)",
+ "Dispositivo 0800, national mental health emergency line, free and open 24 hours": "Dispositivo 0800, línea nacional de urgencias de salud mental, gratuita y abierta las 24 horas",
+ "If you are in immediate danger, call your local emergency number.": "Si estás en peligro inmediato, llama a tu número local de emergencias.",
+ "Spain": "España",
+ "Mexico": "México",
+ "Chile": "Chile",
+ "Argentina": "Argentina"
+});
+
 
   function t(key) {
     var d = I18N[lang];
@@ -1216,7 +1466,7 @@
         { label: 'SADAG suicide crisis line', display: '0800 567 567', tel: '0800567567', url: 'https://www.sadag.org' },
         { label: 'Lifeline Southern Africa', display: '0861 322 322', tel: '0861322322', url: 'https://lifelinesa.co.za' }
       ],
-      emergency: { display: '112 from a mobile phone, or 10177 for an ambulance', tel: '112' }
+      emergency: { display: '112 from a mobile phone', tel: '112' }
     },
     ZW: {
       name: 'Zimbabwe',
@@ -1256,7 +1506,8 @@
     AU: {
       name: 'Australia',
       lines: [
-        { label: 'Lifeline', display: '13 11 14', tel: '131114', url: 'https://www.lifeline.org.au' }
+        { label: 'Lifeline', display: '13 11 14', tel: '131114', url: 'https://www.lifeline.org.au' },
+        { label: 'Lifeline text line', display: 'Text 0477 13 11 14' }
       ],
       emergency: { display: '000', tel: '000' }
     },
@@ -1267,6 +1518,35 @@
       ],
       emergency: { display: '111', tel: '111' }
     },
+    ES: {
+      name: 'Spain',
+      lines: [
+        { label: 'L\u00ednea 024, free and open 24 hours', display: '024', tel: '024', url: 'https://www.sanidad.gob.es/linea024/home.htm' }
+      ],
+      emergency: { display: '112', tel: '112' }
+    },
+    MX: {
+      name: 'Mexico',
+      lines: [
+        { label: 'L\u00ednea de la Vida, open 24 hours', display: '800 911 2000', tel: '8009112000' }
+      ],
+      emergency: null,
+      note: 'If you are in immediate danger, call your local emergency number.'
+    },
+    CL: {
+      name: 'Chile',
+      lines: [
+        { label: '*4141 suicide prevention line, free and open 24 hours (from a mobile phone)', display: '*4141', tel: '%2A4141' }
+      ],
+      emergency: { display: '131', tel: '131' }
+    },
+    AR: {
+      name: 'Argentina',
+      lines: [
+        { label: 'Dispositivo 0800, national mental health emergency line, free and open 24 hours', display: '0800 999 0091', tel: '08009990091', url: 'https://www.argentina.gob.ar/dispositivo-0800' }
+      ],
+      emergency: { display: '911', tel: '911' }
+    },
     OTHER: {
       name: 'Other country',
       lines: [],
@@ -1275,7 +1555,7 @@
     }
   };
 
-  var COUNTRY_ORDER = ['ZA', 'ZW', 'US', 'CA', 'GB', 'IE', 'AU', 'NZ', 'OTHER'];
+  var COUNTRY_ORDER = ['ZA', 'ZW', 'US', 'CA', 'GB', 'IE', 'AU', 'NZ', 'ES', 'MX', 'CL', 'AR', 'OTHER'];
   var currentCountry = 'OTHER';
 
   /* ------------------------------------------------------------
@@ -1568,61 +1848,309 @@
   }
 
   /* ------------------------------------------------------------
-     SAVE ON THIS DEVICE (only if the person chooses)
+     SAVE ON THIS DEVICE (opt-in, privacy first)
+     Scores and ticks can be saved on their own. The words you type
+     are saved only with a second, separate choice. The safety answer
+     is never saved.
   ------------------------------------------------------------ */
+  var STORAGE_KEY_V2 = 'eid_you_matter_v2';
   var FIELD_IDS = ['feelingNow', 'thoughtLoop', 'q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'sp1', 'sp2', 'sp3', 'sp4', 'sp5', 'sp6'];
+  var TICKS = [0, 0, 0];
+  var pdfDone = false;
+  var pdfPrivTouched = false;
+  var savedData = null;
+  var legacyData = null;
+  var wbState = { n: 0, v: null };
+  var speaking = false;
+
+  function getPriv() {
+    var c = document.querySelector('input[name="priv"]:checked');
+    return c ? c.value : '';
+  }
+  function canSaveScores() { return getPriv() === 'p' && $('saveScores').checked; }
+  function canSaveWords() { return canSaveScores() && $('saveWords').checked; }
 
   function saveIfOn() {
-    if (!$('saveLocal').checked) return;
+    if (!canSaveScores()) return;
     try {
-      var data = { safety: getSafety(), savedAt: Date.now() };
-      FIELD_IDS.forEach(function (id) { data[id] = $(id).value; });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      var data = {
+        v: 2,
+        savedAt: Date.now(),
+        opt: { w: canSaveWords() ? 1 : 0 },
+        scores: { hb: getScale('heavyBefore'), ha: getScale('heavyAfter'), ticks: TICKS.slice() }
+      };
+      if (canSaveWords()) {
+        data.words = {};
+        FIELD_IDS.forEach(function (id) { data.words[id] = $(id).value; });
+      }
+      localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(data));
     } catch (e) {}
+  }
+
+  function clearSaved() {
+    try { localStorage.removeItem(STORAGE_KEY_V2); localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    savedData = null;
+    legacyData = null;
+  }
+
+  function updatePrivUi(user) {
+    var p = getPriv();
+    $('saveOpts').hidden = p !== 'p';
+    if (p !== 'p') {
+      $('saveScores').checked = false;
+      $('saveWords').checked = false;
+      if (user) {
+        try { localStorage.removeItem(STORAGE_KEY_V2); } catch (e) {}
+        savedData = null;
+        $('welcomeCard').classList.remove('show');
+      }
+    }
+    if (!$('saveScores').checked) $('saveWords').checked = false;
+    $('saveWords').disabled = !$('saveScores').checked;
+    $('privNote').textContent = p === 'p' ? t('pv0.noteP') : (p ? t('pv0.noteS') : '');
+    if (!pdfPrivTouched) $('privPdf').checked = p !== 'p';
   }
 
   function loadSaved() {
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      var data = JSON.parse(raw);
-      FIELD_IDS.forEach(function (id) { if (typeof data[id] === 'string') $(id).value = data[id]; });
-      if (data.safety) {
-        var radio = document.querySelector('input[name="safetyNow"][value="' + data.safety + '"]');
-        if (radio) { radio.checked = true; updateHighRiskState(); }
+      var raw = localStorage.getItem(STORAGE_KEY_V2);
+      if (raw) {
+        var data = JSON.parse(raw);
+        if (data && data.scores) {
+          savedData = data;
+          document.querySelector('input[name="priv"][value="p"]').checked = true;
+          $('saveScores').checked = true;
+          $('saveWords').checked = !!(data.opt && data.opt.w && data.words);
+          if (data.scores.ticks && data.scores.ticks.length === 3) TICKS = data.scores.ticks.slice();
+          updatePrivUi(false);
+          showWelcome(data);
+          $('welcomeOpen').hidden = !data.words;
+        }
       }
-      $('saveLocal').checked = true;
-      var hasContent = !!data.safety || FIELD_IDS.some(function (id) { return typeof data[id] === 'string' && data[id].trim(); });
-      if (hasContent) showWelcome(data);
+    } catch (e) {}
+    try {
+      var old = localStorage.getItem(STORAGE_KEY);
+      if (old) { legacyData = JSON.parse(old); $('legacyCard').classList.add('show'); }
     } catch (e) {}
   }
 
-  $('saveLocal').addEventListener('change', function () {
-    if ($('saveLocal').checked) {
+  function loadWords() {
+    if (!savedData || !savedData.words) return;
+    FIELD_IDS.forEach(function (id) {
+      if (typeof savedData.words[id] === 'string') $(id).value = savedData.words[id];
+    });
+    updateNav();
+  }
+
+  function bringBackLegacy() {
+    try {
+      FIELD_IDS.forEach(function (id) {
+        if (legacyData && typeof legacyData[id] === 'string') $(id).value = legacyData[id];
+      });
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
+    legacyData = null;
+    $('legacyCard').classList.remove('show');
+    showToast(t('toast.legBack'));
+    updateNav();
+  }
+
+  function forgetLegacy() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    legacyData = null;
+    $('legacyCard').classList.remove('show');
+    showToast(t('toast.legForget'));
+  }
+
+  function wipeAll() {
+    clearSaved();
+    $('saveScores').checked = false;
+    $('saveWords').checked = false;
+    $('welcomeCard').classList.remove('show');
+    $('legacyCard').classList.remove('show');
+    updatePrivUi(false);
+    showToast(t('toast.wiped'));
+  }
+
+  function initPrivacy() {
+    document.querySelectorAll('input[name="priv"]').forEach(function (r) {
+      r.addEventListener('change', function () { updatePrivUi(true); });
+    });
+    $('saveScores').addEventListener('change', function () {
+      if ($('saveScores').checked) { saveIfOn(); showToast(t('toast.scoresOn')); }
+      else { try { localStorage.removeItem(STORAGE_KEY_V2); } catch (e) {} }
+      updatePrivUi(false);
+    });
+    $('saveWords').addEventListener('change', function () {
       saveIfOn();
-      showToast(t('toast.saveOn'));
-    } else {
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      showToast(t('toast.saveDel'));
+      if ($('saveWords').checked) showToast(t('toast.wordsOn'));
+    });
+    $('privPdf').addEventListener('change', function () { pdfPrivTouched = true; });
+    $('wipeBtn').addEventListener('click', wipeAll);
+    $('checkinCard').addEventListener('input', saveIfOn);
+    $('checkinCard').addEventListener('change', saveIfOn);
+    updatePrivUi(false);
+  }
+
+  /* Welcome back: three taps, a kind reply, then and now */
+  function wbBase() {
+    if (!savedData || !savedData.scores) return null;
+    var s = savedData.scores;
+    return s.ha != null ? s.ha : (s.hb != null ? s.hb : null);
+  }
+
+  function wbCompare() {
+    var cmp = $('wbCmp');
+    if (!cmp) return;
+    cmp.innerHTML = '';
+    var v = wbState.v;
+    if (v === null) return;
+    var b = wbBase();
+    var msg;
+    var calls = false;
+    if (b === null) msg = t('shift.only').replace('{a}', v);
+    else if (v < b) msg = t('shift.down').replace('{a}', v).replace('{b}', b);
+    else if (v === b) msg = t('shift.same').replace('{a}', v);
+    else { msg = t('shift.up').replace('{a}', v).replace('{b}', b); calls = true; }
+    if (v >= 9) calls = true;
+    cmp.appendChild(make('p', '', msg));
+    if (calls) {
+      var d = document.createElement('div');
+      d.innerHTML = callButtonsHtml();
+      cmp.appendChild(d);
     }
-  });
-  document.querySelector('.card').addEventListener('input', saveIfOn);
-  document.querySelector('.card').addEventListener('change', function (e) {
-    if (e.target && e.target.id !== 'saveLocal') saveIfOn();
-  });
+  }
+
+  function renderWb() {
+    var box = $('wbReply');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!wbState.n) return;
+    box.appendChild(make('p', '', t('wb.r' + wbState.n)));
+    box.appendChild(make('div', 'question-label', t('wb.nowq')));
+    var sc = make('div', 'scale');
+    sc.id = 'scaleNow';
+    sc.setAttribute('role', 'radiogroup');
+    box.appendChild(sc);
+    buildScale('scaleNow', 'wbNow');
+    if (wbState.v !== null) {
+      var r = sc.querySelector('input[value="' + wbState.v + '"]');
+      if (r) r.checked = true;
+    }
+    var cmp = make('div', '');
+    cmp.id = 'wbCmp';
+    box.appendChild(cmp);
+    sc.addEventListener('change', function (e) { wbState.v = parseInt(e.target.value, 10); wbCompare(); });
+    wbCompare();
+  }
+
+  function initWelcome() {
+    document.querySelectorAll('[data-wb]').forEach(function (b) {
+      b.addEventListener('click', function () { wbState.n = parseInt(b.getAttribute('data-wb'), 10); wbState.v = null; renderWb(); });
+    });
+    $('welcomeOpen').addEventListener('click', function () {
+      loadWords();
+      $('welcomeCard').classList.remove('show');
+      showStep(steps.length - 1, { focus: true });
+    });
+    $('welcomeFresh').addEventListener('click', function () {
+      if (window.confirm(t('wb.confirm'))) resetTool();
+    });
+    $('legBack').addEventListener('click', bringBackLegacy);
+    $('legForget').addEventListener('click', forgetLegacy);
+  }
+
+  /* Stick men and Listen buttons on each step */
+  var FIGS = {
+    stand: '<circle cx="30" cy="12" r="8"/><path d="M30 20v28M30 28l-14 10M30 28l14 10M30 48l-11 26M30 48l11 26"/>',
+    think: '<circle cx="30" cy="12" r="8"/><path d="M30 20v28M30 28l-14 10M30 28l12-14M30 48l-11 26M30 48l11 26"/><path d="M44 6c0-3 5-3 5 0s-5 3-5 7"/>',
+    heart: '<circle cx="30" cy="14" r="8"/><path d="M30 22v26M30 30l-12 8M30 30l12 8M30 48l-11 26M30 48l11 26"/><path d="M30 44c-8-6-8-12-3-12 2 0 3 1 3 3 0-2 1-3 3-3 5 0 5 6-3 12z" transform="translate(0,-10) scale(.9) translate(3,3)"/>',
+    sit: '<circle cx="24" cy="18" r="8"/><path d="M24 26v22M24 48h24M48 48v22M24 34l-12 10M24 34l16 6"/>',
+    walk: '<circle cx="30" cy="12" r="8"/><path d="M30 20v28M30 28l-12 12M30 28l12 8M30 48l-14 24M30 48l12 24"/>'
+  };
+  var POSES = ['stand', 'heart', 'stand', 'think', 'think', 'sit', 'heart', 'think', 'heart', 'stand', 'walk', 'walk', 'think', 'stand', 'heart', 'walk', 'stand', 'heart', 'walk'];
+
+  function canSpeak() { return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'; }
+
+  function speakText(text, btn) {
+    if (!canSpeak()) return;
+    if (speaking) {
+      speechSynthesis.cancel();
+      speaking = false;
+      document.querySelectorAll('.btn-listen').forEach(function (b) { b.classList.remove('on'); });
+      return;
+    }
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === 'es' ? 'es-ES' : 'en-GB';
+    u.rate = 0.9;
+    u.onend = u.onerror = function () { speaking = false; if (btn) btn.classList.remove('on'); };
+    speaking = true;
+    if (btn) btn.classList.add('on');
+    speechSynthesis.speak(u);
+  }
+
+  function stepSpeech(stepEl) {
+    var parts = [];
+    stepEl.querySelectorAll('.card-title, .question-label, .question-hint, .radio-option span, .priv-note-line').forEach(function (e) {
+      var tx = e.textContent.trim();
+      if (tx) parts.push(tx);
+    });
+    return parts.join('. ');
+  }
+
+  function planSpeech() {
+    var parts = [];
+    getPlanSections().forEach(function (sec) { if (sec[1]) parts.push(sec[0] + '. ' + sec[1]); });
+    ['tk.1t', 'tk.2t', 'tk.3t'].forEach(function (k) { parts.push(t(k)); });
+    return parts.join('. ');
+  }
+
+  function injectStepTools() {
+    steps.forEach(function (stepEl, i) {
+      var final = stepEl.hasAttribute('data-final');
+      var tools = make('div', 'step-tools');
+      var fig = make('div', 'step-fig');
+      fig.setAttribute('aria-hidden', 'true');
+      fig.style.color = 'var(--brand-text)';
+      fig.innerHTML = '<svg viewBox="0 0 60 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + FIGS[POSES[i] || 'stand'] + '</svg>';
+      tools.appendChild(fig);
+      if (canSpeak()) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-listen';
+        b.innerHTML = '<span aria-hidden="true">&#128266;</span> <span data-i18n="' + (final ? 'ls.plan' : 'ls.q') + '">' + (final ? 'Listen to my plan' : 'Listen to this question') + '</span>';
+        b.addEventListener('click', function () { speakText(final ? planSpeech() : stepSpeech(stepEl), b); });
+        tools.appendChild(b);
+      }
+      stepEl.insertBefore(tools, stepEl.firstChild);
+    });
+    if (canSpeak()) {
+      var gl = $('groundListen');
+      gl.hidden = false;
+      gl.addEventListener('click', function () { speakText($('groundText').textContent, gl); });
+    }
+  }
 
   /* ------------------------------------------------------------
      RESET
   ------------------------------------------------------------ */
   function resetTool() {
     FIELD_IDS.forEach(function (id) { $(id).value = ''; });
-    document.querySelectorAll('input[name="safetyNow"]').forEach(function (r) { r.checked = false; });
+    document.querySelectorAll('input[name="safetyNow"], input[name="priv"]').forEach(function (r) { r.checked = false; });
+    TICKS = [0, 0, 0];
+    pdfDone = false;
+    pdfPrivTouched = false;
+    wbState = { n: 0, v: null };
+    $('saveScores').checked = false;
+    $('saveWords').checked = false;
     $('resultBox').style.display = 'none';
     $('urgentNotice').style.display = 'none';
     $('errorMsg').style.display = 'none';
     $('shareSection').hidden = false;
-    $('saveLocal').checked = false;
-    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    $('legacyCard').classList.remove('show');
+    clearSaved();
+    updatePrivUi(false);
+    renderWb();
     resetStepsUi();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     showToast(t('toast.cleared'));
@@ -1637,8 +2165,12 @@
     $('waShare').href = 'https://wa.me/?text=' + msg + url;
     $('fbShare').href = 'https://www.facebook.com/sharer/sharer.php?u=' + url;
     $('xShare').href = 'https://twitter.com/intent/tweet?text=' + msg + url;
+    $('liShare').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + url;
+    $('tgShare').href = 'https://t.me/share/url?url=' + url + '&text=' + msg;
+    $('emShare').href = 'mailto:?subject=' + encodeURIComponent(document.title) + '&body=' + msg + url;
   }
 
+  /* ------------------------------------------------------------
   /* ------------------------------------------------------------
      BREATHING CIRCLE
   ------------------------------------------------------------ */
@@ -1721,6 +2253,8 @@
     });
   }
 
+  var PDF_SOURCES = ["Stanley et al. (2018). Comparison of the Safety Planning Intervention with follow-up vs usual care of suicidal patients treated in the emergency department. JAMA Psychiatry, 75(9), 894-900.", "Harvard T.H. Chan School of Public Health. Means Matter: lethal means counseling.", "Lieberman et al. (2007). Putting feelings into words. Psychological Science, 18(5), 421-428.", "Grossmann and Kross (2014). Exploring Solomon's paradox. Psychological Science."];
+
   async function downloadPDF() {
     var jsPDF = window.jspdf && window.jspdf.jsPDF;
     if (!jsPDF) {
@@ -1729,6 +2263,7 @@
       return;
     }
     showToast(t('toast.pdfPrep'));
+    var pdfPriv = !!($('privPdf') && $('privPdf').checked);
 
     try {
       var doc = new jsPDF({ unit: 'pt', format: 'a4' });
@@ -1794,6 +2329,7 @@
       doc.roundedRect(margin, y, maxW, 70, 6, 6, 'F');
       var hasLogo = false;
       try {
+        if (pdfPriv) throw new Error('private');
         var logoData = await imageToDataUrl(logoUrl);
         doc.addImage(logoData, 'JPEG', margin + 10, y + 8, 54, 54);
         hasLogo = true;
@@ -1802,12 +2338,14 @@
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(15);
       doc.setTextColor(30, 42, 53);
-      doc.text(t('pdf.title'), tx, y + 26);
+      doc.text(pdfPriv ? t('pdf.titlePriv') : t('pdf.title'), tx, y + 26);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
       doc.setTextColor(90, 106, 118);
-      doc.text('Emotional Intelligence Developer', tx, y + 41);
-      doc.text('emotionalintelligencedeveloper.com', tx, y + 56);
+      if (pdfPriv) { doc.text(t('pdf.privSub'), tx, y + 41); } else {
+        doc.text('Emotional Intelligence Developer', tx, y + 41);
+        doc.text('emotionalintelligencedeveloper.com', tx, y + 56);
+      }
       y += 90;
 
       // Opening message
@@ -1920,17 +2458,6 @@
       });
       y += 8;
 
-      // Reflection
-      heading(t('pdf.h1'));
-      block(t('sup.lblSafety'), getSafetyLabel(), t('pdf.ns'));
-      block(t('sup.lblFeel'), selLabel('feelingNow'), t('pdf.ns'));
-      block(t('pdf.loop'), selLabel('thoughtLoop', true), t('pdf.ns'));
-      block(t('pdf.q1'), $('q1').value);
-      block(t('pdf.q2'), $('q2').value);
-      block(t('pdf.q3'), $('q3').value);
-      block(t('pdf.q4'), $('q4').value);
-      block(t('plan.q5'), $('q5').value);
-
       // Plan
       y += 4;
       heading(t('pdf.h2'));
@@ -1942,6 +2469,17 @@
       block(t('plan.sp6'), $('sp6').value);
       block(t('plan.q6'), $('q6').value);
       block(t('plan.q7'), $('q7').value);
+
+      // Reflection
+      heading(t('pdf.h1'));
+      block(t('sup.lblSafety'), getSafetyLabel(), t('pdf.ns'));
+      block(t('sup.lblFeel'), selLabel('feelingNow'), t('pdf.ns'));
+      block(t('pdf.loop'), selLabel('thoughtLoop', true), t('pdf.ns'));
+      block(t('pdf.q1'), $('q1').value);
+      block(t('pdf.q2'), $('q2').value);
+      block(t('pdf.q3'), $('q3').value);
+      block(t('pdf.q4'), $('q4').value);
+      block(t('plan.q5'), $('q5').value);
 
       // A message to send
       y += 4;
@@ -1969,7 +2507,8 @@
       textLines(t('pdf.shareNote'), 'normal', 9, [90, 106, 118], 12, 0);
       y += 10;
 
-      // Next tools
+      // Next tools (not in the private PDF)
+      if (!pdfPriv) {
       heading(t('pdf.nextH'));
       textLines(getSafety() === 'mightact' ? t('pdf.nextFirst') : t('pdf.nextSub'), 'italic', 9.5, [90, 106, 118], 12.5, 0);
       y += 4;
@@ -1989,6 +2528,8 @@
       });
       y += 4;
 
+      }
+
       // First 7 days
       heading(t('pdf.weekH'));
       textLines(t('pdf.weekSub'), 'italic', 9.5, [90, 106, 118], 12.5, 0);
@@ -2007,6 +2548,19 @@
       paragraph(t('pdf.t5'), t('pdf.b5'));
       paragraph(t('pdf.t6'), t('pdf.b6'));
 
+      // Why this helps, with sources
+      y += 4;
+      heading(t('pdf.whyH'));
+      for (var wi = 1; wi <= 4; wi++) { paragraph(t('why.' + wi + 't'), t('why.' + wi)); }
+      ensure(40);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(45, 106, 79);
+      doc.text(clean(t('pdf.srcH')), margin, y); y += 11;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(85, 98, 110);
+      PDF_SOURCES.forEach(function (src) {
+        doc.splitTextToSize(clean(src), maxW).forEach(function (l) { ensure(11); doc.text(l, margin, y); y += 10; });
+      });
+      y += 6;
+
       // Crisis lines
       y += 4;
       heading(t('pdf.crisis') + hl(HELPLINES[currentCountry].name));
@@ -2022,7 +2576,7 @@
       });
       y += 6;
       ensure(14);
-      doc.text(t('pdf.more') + 'emotionalintelligencedeveloper.com/wellbeing-and-self-help-tools/', margin, y);
+      if (!pdfPriv) doc.text(t('pdf.more') + 'emotionalintelligencedeveloper.com/wellbeing-and-self-help-tools/', margin, y);
 
       // Footer on every page
       var pages = doc.getNumberOfPages();
@@ -2032,14 +2586,16 @@
         doc.line(margin, pageH - 40, pageW - margin, pageH - 40);
         doc.setFont('helvetica', 'italic');
         doc.setFontSize(8.5);
-        doc.setTextColor(110, 124, 135);
+        doc.setTextColor(85, 98, 110);
         doc.text(t('pdf.foot'), margin, pageH - 26);
         doc.text(t('pdf.page') + i + t('pdf.of') + pages, pageW - margin - (lang === 'en' ? 50 : 75), pageH - 26);
-        doc.text(t('pdf.web'), margin, pageH - 14);
+        if (!pdfPriv) doc.text(t('pdf.web'), margin, pageH - 14);
       }
 
-      doc.save(t('pdf.file'));
+      doc.save(pdfPriv ? 'my-notes.pdf' : t('pdf.file'));
       showToast(t('toast.pdfDone'));
+      pdfDone = true;
+      renderNextTools();
     } catch (err) {
       showToast(t('toast.pdfFail'));
       window.print();
@@ -2111,6 +2667,7 @@
   var stepIdx = 0;
   var welcomeTs = 0;
   var lastEsc = 0;
+  var escTimes = [];
   var TOOL_BASE = 'https://emotionalintelligencedeveloper-glitch.github.io/mcn/';
 
   var NEXT_TOOLS = {
@@ -2168,7 +2725,6 @@
     var last = stepIdx === steps.length - 1;
     $('stepBack').style.visibility = stepIdx === 0 ? 'hidden' : 'visible';
     $('stepNext').hidden = last;
-    $('toEnd').hidden = last;
     if (!last) {
       var has = stepHasAnswer(steps[stepIdx]);
       $('stepNext').textContent = has ? t('nav.next') : t('nav.skip');
@@ -2221,21 +2777,73 @@
     if (!any) box.appendChild(make('p', 'question-hint', t('pv.empty')));
   }
 
+  function renderUrgentFinal() {
+    var box = $('urgentFinal');
+    box.innerHTML = '';
+    if (getSafety() !== 'mightact') return;
+    var urgent = make('div', 'urgent-inline');
+    urgent.innerHTML = '<div style="font-weight:bold;margin-bottom:8px;">' + t('sup.reach') + '</div>'
+      + '<div style="font-size:14px;">' + t('sup.reachBody') + '</div>' + callButtonsHtml();
+    box.appendChild(urgent);
+  }
+
+  function renderTicks() {
+    var box = $('tickPlan');
+    box.innerHTML = '';
+    box.appendChild(make('div', 'section-label', t('tk.title')));
+    box.appendChild(make('p', 'question-hint', t('tk.sub')));
+    var wrap = make('div', 'tick-plan');
+    [['tk.1t', 'tk.1d', val('q6')], ['tk.2t', 'tk.2d', val('sp6') || val('q7')], ['tk.3t', 'tk.3d', val('sp5')]].forEach(function (it, i) {
+      var lab = make('label', 'tick-item' + (TICKS[i] ? ' done' : ''));
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!TICKS[i];
+      cb.addEventListener('change', function () {
+        TICKS[i] = cb.checked ? 1 : 0;
+        lab.classList.toggle('done', cb.checked);
+        saveIfOn();
+      });
+      var d = make('div', '');
+      d.appendChild(make('b', '', t(it[0])));
+      d.appendChild(make('span', '', it[2] || t(it[1])));
+      lab.appendChild(cb);
+      lab.appendChild(d);
+      wrap.appendChild(lab);
+    });
+    box.appendChild(wrap);
+  }
+
+  function renderMsgs() {
+    var box = $('msgBox');
+    box.innerHTML = '';
+    box.appendChild(make('div', 'section-label', t('ms.title')));
+    box.appendChild(make('p', 'question-hint', t('ms.sub')));
+    var list = make('div', 'msg-list');
+    ['ms.1', 'ms.2', 'ms.3'].forEach(function (k) {
+      var item = make('div', 'msg-item');
+      item.appendChild(make('span', '', '"' + t(k) + '"'));
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn btn-outline';
+      b.textContent = t('ms.copy');
+      b.addEventListener('click', function () {
+        copyText(t(k)).then(function () { showToast(t('toast.msgCopied')); }).catch(function () { showToast(t('toast.copyFail')); });
+      });
+      item.appendChild(b);
+      list.appendChild(item);
+    });
+    box.appendChild(list);
+  }
+
+  /* Next tools are shown only after the PDF is downloaded */
   function renderNextTools() {
     var box = $('nextBlock');
     box.innerHTML = '';
+    if (!pdfDone) return;
     var high = getSafety() === 'mightact';
     var keys = NEXT_BY_FEELING[$('feelingNow').value] || ['distress', 'grounding'];
     box.appendChild(make('div', 'section-label', t('next.title')));
-    if (high) {
-      var urgent = make('div', 'urgent-inline');
-      urgent.innerHTML = '<div style="font-weight:bold;margin-bottom:8px;">' + t('sup.reach') + '</div>'
-        + '<div style="font-size:14px;">' + t('sup.reachBody') + '</div>' + callButtonsHtml();
-      box.appendChild(urgent);
-      box.appendChild(make('p', 'question-hint', t('next.later')));
-    } else {
-      box.appendChild(make('p', 'question-hint', t('next.sub')));
-    }
+    box.appendChild(make('p', 'question-hint', high ? t('next.later') : t('next.after')));
     var grid = make('div', 'next-tools');
     keys.forEach(function (k) {
       var tl = NEXT_TOOLS[k];
@@ -2245,8 +2853,11 @@
   }
 
   function renderFinal() {
+    renderUrgentFinal();
     renderPlanView();
     updateShift();
+    renderTicks();
+    renderMsgs();
     renderNextTools();
   }
 
@@ -2268,6 +2879,8 @@
     updateNav();
     if (isFinal(stepIdx)) renderFinal();
     updateWelcomeDate();
+    renderWb();
+    updatePrivUi(false);
   }
 
   function showStep(i, o) {
@@ -2319,7 +2932,6 @@
 
     $('stepBack').addEventListener('click', function () { showStep(stepIdx - 1, { focus: true }); });
     $('stepNext').addEventListener('click', function () { showStep(stepIdx + 1, { focus: true }); });
-    $('toEnd').addEventListener('click', function () { showStep(steps.length - 1, { focus: true }); });
 
     var card = $('checkinCard');
     card.addEventListener('input', updateNav);
@@ -2328,23 +2940,20 @@
       if (e.target && e.target.name === 'heavyAfter') updateShift();
     });
 
-    $('welcomeOpen').addEventListener('click', function () {
-      $('welcomeCard').classList.remove('show');
-      showStep(steps.length - 1, { focus: true });
-    });
-    $('welcomeFresh').addEventListener('click', function () {
-      if (window.confirm(t('wb.confirm'))) resetTool();
-    });
+    initWelcome();
 
     $('quickExit').addEventListener('click', quickExit);
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' && e.key !== 'Esc') return;
       if (document.querySelector('.eidhub-ov.eidhub-show')) return;
       var now = Date.now();
-      if (now - lastEsc < 1500) quickExit();
-      lastEsc = now;
+      escTimes = escTimes.filter(function (x) { return now - x < 2000; });
+      escTimes.push(now);
+      if (escTimes.length >= 3) quickExit();
     });
 
+    injectStepTools();
+    initPrivacy();
     showStep(0, { noScroll: true });
   }
 
@@ -2374,10 +2983,10 @@
   initLang();
 }());
 </script>
-<!-- ===== EID "Explore All 26 Tools" button and popup (add-on) =====
+<!-- ===== EID "Explore All 27 Tools" button and popup (add-on) =====
      Place this whole block at the very end of the tool, just before the closing body line or the end-of-tool comment line.
      It does not touch any existing tool code. It finds the footer, adds one button above the support area,
-     and opens a popup of all 26 tools grouped by category. English and Spanish follow the tool's own language switcher. =====
+     and opens a popup of all 27 tools grouped by category. English and Spanish follow the tool's own language switcher. =====
 -->
 <script>
 (function(){
@@ -2386,20 +2995,26 @@
 
   /* ---------- Settings for this tool ---------- */
 var CFG = {
-    quiet: true,             /* crisis tool: quiet text link instead of a filled button */
-    spots: ['.footer-links'], /* the button goes before the footer links */
-    accent: '#3d7088', light: '#e8f4f9', ink: '#1e2a35',
-    cat: '#3d7088', tipBg: '#e8f4f9', tipBorder: '#c5dfe9', here: '#3d7088', hereBg: '#e8f4f9',
+    quiet: false,
+    spots: ['.footer-support-text'],
+    accent: 'var(--brand-text,#3d7088)', light: 'var(--brand-light,#e8f4f9)', ink: 'var(--text,#1e2a35)',
+    cat: 'var(--brand-text,#3d7088)', tipBg: 'var(--brand-light,#e8f4f9)', tipBorder: 'var(--brand-mid,#c5dfe9)', here: '#3d7088', hereBg: 'var(--brand-light,#e8f4f9)',
     quietColor: 'var(--brand-text,#3d7088)', line: 'var(--border,#dde6eb)',
-    supportBlock: true,      /* this tool only had a plain Support text link, so a Support button with stick men is added */
+    supportBlock: false,
+    wrapSupport: '.btn-support',
+    theme: {
+      font: 'Georgia,serif', btnBg: 'var(--card,#fff)', boxBg: 'var(--warm,#f7f3ee)', boxInk: 'var(--text,#1e2a35)', boxBorder: 'var(--border,#dde6eb)',
+      linkBg: 'var(--card,#fff)', linkBorder: 'var(--border,#dde6eb)', noteBg: 'var(--pause-bg,#f0eef8)', noteBorder: 'var(--pause-border,#c9c0e8)',
+      noteInk: 'var(--pause-text,#4a3f7a)', headBg: '#3d7088'
+    },
     figures: ['hopeful', 'heart'], figColor: 'var(--brand-text,#3d7088)', supColor: 'var(--muted,#52626e)',
-    extraCss: ''
+    extraCss: '.eidhub-sup-row .btn-support{white-space:normal;flex:1 1 auto;width:auto;max-width:300px;line-height:1.3;text-align:center;}'
   };
 
   var BASE = 'https://emotionalintelligencedeveloper-glitch.github.io/mcn/';
   var SUPPORT_URL = 'https://emotionalintelligencedeveloper.com/support-this-website/';
 
-  /* ---------- The 26 tools, by category ---------- */
+  /* ---------- The 27 tools, by category ---------- */
   var CATS = [
     {en:'Crisis and Safety', es:'Crisis y seguridad', tools:[
       ['Suicide Prevention and Emotional Support','Prevención del suicidio y apoyo emocional', BASE+'Suicide-Prevention-and-Emotional-Support-Tool.html'],
@@ -2423,7 +3038,8 @@ var CFG = {
       ['Emotional Trigger Mapping','Mapa de desencadenantes emocionales', BASE+'emotional-trigger-mapping-tool.html'],
       ['Inner vs Outer Alignment Reflection','Reflexión: alineación interior y exterior', BASE+'inner-outer-alignment-tool.html'],
       ['Values Quiz and Growth Report','Test de valores e informe de crecimiento', BASE+'values-quiz-widget.html'],
-      ['Finding Yourself (Identity Reflection)','Encontrarte a ti (reflexión sobre identidad)', BASE+'Finding-Yourself-Gender-Identity-Reflection-Tool.html']
+      ['Finding Yourself (Identity Reflection)','Encontrarte a ti (reflexión sobre identidad)', BASE+'Finding-Yourself-Gender-Identity-Reflection-Tool.html'],
+      ['I\'m Stuck: Decision Support','Tengo un bloqueo: apoyo para decidir', BASE+'decision-support-tool.html']
     ]},
     {en:'Strength and Courage', es:'Fortaleza y valentía', tools:[
       ['Courage in the Face of Fear','Valentía ante el miedo', BASE+'courage-in-the-face-of-fear-tool.html'],
@@ -2444,14 +3060,14 @@ var CFG = {
   ];
 
   var UI = {
-    en:{btn:'Explore All 26 Tools', title:'26 Free Wellbeing Tools', sub:'No app and no sign-up needed. Works on your phone and computer.',
+    en:{btn:'Explore All 27 Tools', title:'27 Free Wellbeing Tools', sub:'No app and no sign-up needed. Works on your phone and computer.',
         note:'Your support keeps these tools free and means they keep being updated and upgraded. It is our free way of fighting back against a world that harms our wellbeing, from the pressure on young people to social media addiction and more. If these tools help you, please use the support button at the bottom of the page.',
-        tip:'Tip: bookmark the tool you like most. You can open this menu from it any time to find all 26.',
+        tip:'Tip: bookmark the tool you like most. You can open this menu from it any time to find all 27.',
         close:'Close', here:'You are here', open:'Opens in a new tab',
         supText:'This platform is free for everyone. If it helped you, consider supporting it.', supBtn:'♥ Support this website'},
-    es:{btn:'Explorar las 26 herramientas', title:'26 herramientas gratuitas de bienestar', sub:'Sin app y sin registro. Funcionan en tu teléfono y en tu computadora.',
+    es:{btn:'Explorar las 27 herramientas', title:'27 herramientas gratuitas de bienestar', sub:'Sin app y sin registro. Funcionan en tu teléfono y en tu computadora.',
         note:'Tu apoyo mantiene estas herramientas gratis y hace que se sigan actualizando y mejorando. Es nuestra forma gratuita de hacer frente a un mundo que daña nuestro bienestar, desde la presión sobre los jóvenes hasta la adicción a las redes sociales y más. Si estas herramientas te ayudan, usa el botón de apoyo al final de la página.',
-        tip:'Consejo: guarda en favoritos la herramienta que más te guste. Desde ella puedes abrir este menú cuando quieras para encontrar las 26.',
+        tip:'Consejo: guarda en favoritos la herramienta que más te guste. Desde ella puedes abrir este menú cuando quieras para encontrar las 27.',
         close:'Cerrar', here:'Estás aquí', open:'Se abre en una pestaña nueva',
         supText:'Esta plataforma es gratis para todos. Si te ayudó, considera apoyarla.', supBtn:'♥ Apoya este sitio web'}
   };
@@ -2468,46 +3084,55 @@ var CFG = {
   }
 
   /* ---------- Styles ---------- */
-  var FF = 'Georgia,"Times New Roman",serif';
+  var TH = CFG.theme || {};
+  var FF = TH.font || 'Georgia,"Times New Roman",serif';
+  var T = {btnBg: TH.btnBg || '#fff', boxBg: TH.boxBg || '#f2f4f8', boxInk: TH.boxInk || '#1a1e2a', boxBorder: TH.boxBorder || '#d0d8e8',
+           linkBg: TH.linkBg || '#fff', linkBorder: TH.linkBorder || '#d0d8e8', noteBg: TH.noteBg || '#fff4ea', noteBorder: TH.noteBorder || '#f0c8a0',
+           noteInk: TH.noteInk || '#5a3a1a', headBg: TH.headBg || CFG.accent};
   var css = ''
   + '.eidhub-wrap{text-align:center;margin:6px 0 0;padding-bottom:22px;border-bottom:1px solid ' + CFG.line + ';}'
-  + '.eidhub-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:' + FF + ';font-size:15px;line-height:1.3;cursor:pointer;min-height:46px;padding:10px 20px;border-radius:99px;background:#fff;color:' + CFG.ink + ';border:1.5px solid ' + CFG.accent + ';-webkit-tap-highlight-color:transparent;transition:background .15s,transform .1s;max-width:100%;}'
+  + '.eidhub-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:' + FF + ';font-size:15px;line-height:1.3;cursor:pointer;min-height:46px;padding:10px 20px;border-radius:99px;background:' + T.btnBg + ';color:' + CFG.ink + ';border:1.5px solid ' + CFG.accent + ';-webkit-tap-highlight-color:transparent;transition:background .15s,transform .1s;max-width:100%;}'
+  + '.eidhub-wrap.eidhub-bare{margin:4px 0;padding:0;border-bottom:none;}'
   + '.eidhub-btn:hover{background:' + CFG.light + ';}'
   + '.eidhub-btn:active{transform:scale(.97);}'
   + '.eidhub-btn:focus-visible,.eidhub-x:focus-visible,.eidhub-link:focus-visible,.eidhub-sup-btn:focus-visible{outline:3px solid ' + CFG.here + ';outline-offset:2px;}'
   + '.eidhub-btn svg{flex-shrink:0;}'
   + '.eidhub-quiet .eidhub-btn{background:none;border:none;min-height:40px;padding:6px 8px;font-size:13px;text-decoration:underline;color:' + CFG.quietColor + ';}'
   + '.eidhub-quiet .eidhub-btn:hover{background:none;}'
-  + '.eidhub-ov{display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:rgba(26,30,42,.6);align-items:center;justify-content:center;padding:12px;font-family:' + FF + ';}'
+  + '.eidhub-ov{display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:' + (CFG.zIndex || 99999) + ';background:rgba(26,30,42,.6);align-items:center;justify-content:center;padding:12px 12px ' + (12 + (CFG.bottomGap || 0)) + 'px;font-family:' + FF + ';}'
   + '.eidhub-ov.eidhub-show{display:flex;}'
-  + '.eidhub-box{background:#f2f4f8;color:#1a1e2a;width:100%;max-width:680px;max-height:92vh;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:16px;border:1px solid #d0d8e8;box-shadow:0 10px 40px rgba(0,0,0,.3);line-height:1.6;font-size:15px;}'
-  + '.eidhub-head{position:sticky;top:0;background:' + CFG.accent + ';color:#fff;padding:14px 16px;display:flex;align-items:flex-start;gap:10px;border-radius:16px 16px 0 0;z-index:1;}'
+  + '.eidhub-box{background:' + T.boxBg + ';color:' + T.boxInk + ';width:100%;max-width:680px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:16px;border:1px solid ' + T.boxBorder + ';box-shadow:0 10px 40px rgba(0,0,0,.3);line-height:1.6;font-size:15px;}'
+  + '.eidhub-head{position:sticky;top:0;background:' + T.headBg + ';color:#fff;padding:14px 16px;display:flex;align-items:flex-start;gap:10px;border-radius:16px 16px 0 0;z-index:1;}'
   + '.eidhub-head-t{flex:1;}'
   + '.eidhub-title{font-size:1.2rem;line-height:1.3;margin:0;font-weight:normal;color:#fff;}'
   + '.eidhub-sub{font-size:13px;opacity:.92;margin:2px 0 0;color:#fff;}'
   + '.eidhub-x{flex-shrink:0;min-width:44px;min-height:44px;border-radius:99px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;font-size:22px;line-height:1;cursor:pointer;font-family:Arial,sans-serif;}'
   + '.eidhub-x:hover{background:rgba(255,255,255,.15);}'
   + '.eidhub-body{padding:14px 14px 18px;}'
-  + '.eidhub-note{background:#fff4ea;border:1px solid #f0c8a0;border-radius:12px;padding:12px 14px;font-size:14px;color:#5a3a1a;margin-bottom:10px;}'
+  + '.eidhub-note{background:' + T.noteBg + ';border:1px solid ' + T.noteBorder + ';border-radius:12px;padding:12px 14px;font-size:14px;color:' + T.noteInk + ';margin-bottom:10px;}'
   + '.eidhub-tip{background:' + CFG.tipBg + ';border:1px solid ' + CFG.tipBorder + ';border-radius:12px;padding:10px 14px;font-size:13px;color:' + CFG.ink + ';font-style:italic;margin-bottom:14px;}'
   + '.eidhub-cat{font-size:12px;font-weight:bold;color:' + CFG.cat + ';text-transform:uppercase;letter-spacing:.07em;margin:16px 0 8px;}'
   + '.eidhub-grid{display:grid;grid-template-columns:1fr;gap:8px;}'
-  + '.eidhub-link{display:flex;align-items:center;min-height:48px;padding:10px 14px;background:#fff;border:1.5px solid #d0d8e8;border-radius:12px;color:#1a1e2a;text-decoration:none;font-size:14px;line-height:1.4;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s;}'
+  + '.eidhub-link{display:flex;align-items:center;min-height:48px;padding:10px 14px;background:' + T.linkBg + ';border:1.5px solid ' + T.linkBorder + ';border-radius:12px;color:' + T.boxInk + ';text-decoration:none;font-size:14px;line-height:1.4;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s;}'
   + '.eidhub-link:hover{border-color:' + CFG.accent + ';background:' + CFG.light + ';}'
   + '.eidhub-link.eidhub-here{border-color:' + CFG.here + ';background:' + CFG.hereBg + ';}'
   + '.eidhub-badge{margin-left:auto;padding-left:10px;font-size:11px;color:' + CFG.cat + ';white-space:nowrap;font-style:italic;}'
   + '@media(min-width:560px){.eidhub-grid{grid-template-columns:1fr 1fr;}.eidhub-body{padding:16px 18px 22px;}}'
   + '@media(prefers-reduced-motion:no-preference){.eidhub-box{animation:eidhubIn .2s ease-out;}@keyframes eidhubIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}}'
   + '@media print{.eidhub-ov,.eidhub-wrap,.eidhub-sup{display:none !important;}}';
+  if(CFG.supportBlock || CFG.wrapSupport){
+    css += '.eidhub-sup-row{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:10px 0;}'
+        + '.eidhub-sup-fig{flex-shrink:0;line-height:0;color:' + CFG.figColor + ';}'
+        + '@media(max-width:400px){.eidhub-sup-fig svg{width:44px;height:51px;}}';
+  }
   if(CFG.supportBlock){
     css += '.eidhub-sup{text-align:center;padding-bottom:18px;margin-bottom:16px;border-bottom:1px solid ' + CFG.line + ';}'
         + '.eidhub-sup-t{font-family:' + FF + ';font-size:14px;font-style:italic;line-height:1.6;color:' + CFG.supColor + ';margin:22px 0 16px;}'
-        + '.eidhub-sup-row{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:10px 0;}'
-        + '.eidhub-sup-fig{flex-shrink:0;line-height:0;color:' + CFG.figColor + ';}'
         + '.eidhub-sup-btn{display:flex;align-items:center;justify-content:center;flex:1 1 auto;max-width:300px;min-height:52px;padding:16px 24px;border-radius:99px;background:#e8702a;color:#fff;border:1.5px solid #e8702a;font-family:' + FF + ';font-size:16px;line-height:1.3;text-decoration:none;text-align:center;-webkit-tap-highlight-color:transparent;transition:opacity .15s,transform .1s;}'
         + '.eidhub-sup-btn:hover{opacity:.88;}'
         + '.eidhub-sup-btn:active{transform:scale(.97);}';
   }
+  css += '.eidhub-ov,.eidhub-ov *,.eidhub-wrap,.eidhub-wrap *,.eidhub-sup,.eidhub-sup-t,.eidhub-sup-btn{box-sizing:border-box;}'; /* keeps the popup sized right even when a tool only resets its own inner area */
   css += CFG.extraCss || '';
   var st = document.createElement('style'); st.id = 'eidhub-style'; st.appendChild(document.createTextNode(css));
   document.head.appendChild(st);
@@ -2515,6 +3140,7 @@ var CFG = {
   /* ---------- Button ---------- */
   var wrap = document.createElement('div');
   wrap.className = 'eidhub-wrap' + (CFG.quiet ? ' eidhub-quiet' : '');
+  wrap.setAttribute('data-noi18n', '');
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'eidhub-btn';
   btn.setAttribute('aria-haspopup', 'dialog');
@@ -2527,6 +3153,15 @@ var CFG = {
     if(spot && spot.parentNode){ spot.parentNode.insertBefore(wrap, spot); placed = true; }
   }
   if(!placed) document.body.appendChild(wrap);
+  var btns = [btn];
+  (CFG.extraSpots || []).forEach(function(sel){
+    var el = document.querySelector(sel);
+    if(!el || !el.parentNode) return;
+    var c = wrap.cloneNode(true);
+    c.className += ' eidhub-bare';
+    el.parentNode.insertBefore(c, el);
+    btns.push(c.querySelector('.eidhub-btn'));
+  });
 
   /* ---------- Support block (only for tools that have no orange Support button of their own) ---------- */
   var supT = null, supB = null;
@@ -2555,6 +3190,7 @@ var CFG = {
   if(CFG.supportBlock){
     var sup = document.createElement('div');
     sup.className = 'eidhub-sup';
+    sup.setAttribute('data-noi18n', '');
     sup.innerHTML = '<p class="eidhub-sup-t"></p><div class="eidhub-sup-row"><span class="eidhub-sup-fig">' + fig(CFG.figures[0]) + '</span>'
       + '<a class="eidhub-sup-btn" target="_blank" rel="noopener"></a><span class="eidhub-sup-fig">' + fig(CFG.figures[1]) + '</span></div>';
     supT = sup.querySelector('.eidhub-sup-t'); supB = sup.querySelector('.eidhub-sup-btn');
@@ -2562,9 +3198,26 @@ var CFG = {
     wrap.parentNode.insertBefore(sup, wrap.nextSibling);
   }
 
+  /* ---------- Stick men around the tool's own Support button (button itself is only moved into a row, never changed) ---------- */
+  function figEl(kind){
+    var f = document.createElement('span');
+    f.className = 'eidhub-sup-fig'; f.setAttribute('data-noi18n', ''); f.innerHTML = fig(kind);
+    return f;
+  }
+  if(CFG.wrapSupport){
+    var ex = document.querySelector(CFG.wrapSupport);
+    if(ex && ex.parentNode){
+      var row = document.createElement('div');
+      row.className = 'eidhub-sup-row';
+      ex.parentNode.insertBefore(row, ex);
+      row.appendChild(figEl(CFG.figures[0])); row.appendChild(ex); row.appendChild(figEl(CFG.figures[1]));
+    }
+  }
+
   /* ---------- Popup ---------- */
   var ov = document.createElement('div');
   ov.className = 'eidhub-ov';
+  ov.setAttribute('data-noi18n', '');
   ov.innerHTML = '<div class="eidhub-box" role="dialog" aria-modal="true" aria-labelledby="eidhubTitle">'
     + '<div class="eidhub-head"><div class="eidhub-head-t"><h2 class="eidhub-title" id="eidhubTitle"></h2><p class="eidhub-sub"></p></div>'
     + '<button type="button" class="eidhub-x"></button></div><div class="eidhub-body"></div></div>';
@@ -2573,11 +3226,12 @@ var CFG = {
 
   function here(url){
     var f = url.split('/').pop();
+    if(f === 'index.html') return /\/mcn\/(index\.html)?([?#].*)?$/.test(location.href);
     return f && location.href.indexOf(f) > -1 && f.length > 12;
   }
   function labelButton(){
     var U = UI[lang()];
-    btn.querySelector('.eidhub-btn-t').textContent = U.btn;
+    Array.prototype.forEach.call(document.querySelectorAll('.eidhub-btn-t'), function(t){ t.textContent = U.btn; });
     if(supT){ supT.textContent = U.supText; supB.textContent = U.supBtn; }
   }
   function render(){
@@ -2618,12 +3272,12 @@ var CFG = {
     document.documentElement.style.overflow = '';
     if(lastFocus && lastFocus.focus) lastFocus.focus(); else btn.focus();
   }
-  btn.addEventListener('click', openHub);
+  btns.forEach(function(b){ b.addEventListener('click', openHub); });
   xBtn.addEventListener('click', closeHub);
   ov.addEventListener('click', function(e){ if(e.target === ov) closeHub(); });
   document.addEventListener('keydown', function(e){
     if(ov.className.indexOf('eidhub-show') < 0) return;
-    if(e.key === 'Escape' || e.key === 'Esc'){ e.preventDefault(); closeHub(); return; }
+    if(e.key === 'Escape' || e.key === 'Esc'){ e.preventDefault(); if(CFG.escStops) e.stopPropagation(); closeHub(); return; }
     if(e.key === 'Tab'){
       var f = box.querySelectorAll('a[href],button');
       if(!f.length) return;
@@ -2631,15 +3285,18 @@ var CFG = {
       if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
       else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
     }
-  });
+  }, !!CFG.escStops);
 
   /* keep the button text in step with the tool's language switcher */
   document.addEventListener('change', function(){ setTimeout(function(){ labelButton(); if(ov.className.indexOf('eidhub-show') > -1) render(); }, 60); });
   labelButton();
   setTimeout(labelButton, 400); /* in case the tool restores a saved language just after load */
+  window.addEventListener('load', function(){ setTimeout(labelButton, 100); });
+  document.addEventListener('eid:langchange', function(){ setTimeout(function(){ labelButton(); if(ov.className.indexOf('eidhub-show') > -1) render(); }, 30); });
+  try{ new MutationObserver(function(){ labelButton(); if(ov.className.indexOf('eidhub-show') > -1) render(); }).observe(document.documentElement, {attributes:true, attributeFilter:['lang']}); }catch(e){}
 })();
 </script>
-<!-- ===== End "Explore All 26 Tools" add-on ===== -->
+<!-- ===== End "Explore All 27 Tools" add-on ===== -->
 
 </body>
 </html>

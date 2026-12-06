@@ -407,6 +407,12 @@
 @media (max-width: 520px) { .hf-share { flex-direction: column; } .hf-share .btn { width: 100%; } }
 .footer-disc { font-size: 12.5px; color: var(--hint); margin-top: 6px; }
 @media print { .step-tools, .tick-plan .tick-item input, .msg-list, .why { display: none !important; } }
+@media (max-width: 600px) {
+  .crisis-bar { padding: 6px 10px; row-gap: 2px; column-gap: 10px; font-size: 12px; }
+  .crisis-bar > strong { font-size: 12px; line-height: 1.3; }
+  .crisis-bar a { font-size: 12px; }
+  .quick-exit { padding: 4px 12px; min-height: 30px; font-size: 12px; }
+}
   </style>
 </head>
 <body>
@@ -732,16 +738,6 @@
 
     <div class="next-block" id="nextBlock"></div>
 
-    <!-- SHARE (moved to footer) -->
-    <div id="shareSectionOld" hidden>
-      <div class="section-label" data-i18n="share.label">Share this tool</div>
-      <div class="btn-row">
-        <button type="button" class="btn btn-share" id="copyLinkBtn" data-i18n="btn.link">Copy link</button>
-        <a class="btn btn-share" id="waShare" target="_blank" rel="noopener">WhatsApp</a>
-        <a class="btn btn-share" id="fbShare" target="_blank" rel="noopener">Facebook</a>
-        <a class="btn btn-share" id="xShare" target="_blank" rel="noopener">X</a>
-      </div>
-    </div>
     </div>
 
     <div class="step-nav" id="stepNav" hidden>
@@ -1587,9 +1583,12 @@
   }
 
   function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text);
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
     }
+    return legacyCopy(text);
+  }
+  function legacyCopy(text) {
     return new Promise(function (resolve, reject) {
       try {
         var ta = document.createElement('textarea');
@@ -2159,12 +2158,13 @@
   /* ------------------------------------------------------------
      SHARE
   ------------------------------------------------------------ */
+  var SHARE_URL = 'https://emotionalintelligencedeveloper-glitch.github.io/mcn/Suicide-Prevention-and-Emotional-Support-Tool.html';
   function updateShareLinks() {
-    var url = encodeURIComponent(window.location.href);
+    var url = encodeURIComponent(SHARE_URL);
     var msg = encodeURIComponent(t('share.msg'));
     $('waShare').href = 'https://wa.me/?text=' + msg + url;
     $('fbShare').href = 'https://www.facebook.com/sharer/sharer.php?u=' + url;
-    $('xShare').href = 'https://twitter.com/intent/tweet?text=' + msg + url;
+    $('xShare').href = 'https://x.com/intent/post?text=' + msg + '&url=' + url;
     $('liShare').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + url;
     $('tgShare').href = 'https://t.me/share/url?url=' + url + '&text=' + msg;
     $('emShare').href = 'mailto:?subject=' + encodeURIComponent(document.title) + '&body=' + msg + url;
@@ -2971,7 +2971,7 @@
     $('crisisSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('copyLinkBtn').addEventListener('click', function () {
-    copyText(window.location.href)
+    copyText(SHARE_URL)
       .then(function () { showToast(t('toast.linkOk')); })
       .catch(function () { showToast(t('toast.linkFail')); });
   });

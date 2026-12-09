@@ -300,6 +300,19 @@
     .btn-exit { background: #8a2a2a; color: #fff; border-color: #8a2a2a; }
     .btn-help { background: #fff; color: #1f2d36; border-color: #fff; }
     @media (max-width: 480px) { .qbar .btn { width: auto; } .qbar { flex-direction: row; } }
+    .settle { background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 14px 16px; margin: 0 0 16px; text-align: center; }
+    .settle[hidden] { display: none; }
+    .settle p { margin: 0 0 10px; font-size: 15px; }
+    .settle-stage { display: flex; align-items: center; justify-content: center; height: 120px; }
+    .settle-circle { width: 90px; height: 90px; border-radius: 50%; background: var(--brand-mid); border: 3px solid var(--brand); transform: scale(0.6); }
+    .settle-label { min-height: 26px; color: var(--brand); font-size: 16px; margin: 2px 0 10px; }
+    .borrow { display: grid; gap: 8px; margin-bottom: 14px; }
+    .borrow-item { background: var(--card); border: 1px solid var(--brand-mid); border-radius: var(--radius-sm); padding: 11px 13px; font-size: 15px; }
+    .borrow-item b { display: block; color: var(--brand); font-size: 13px; letter-spacing: .02em; margin-bottom: 4px; }
+    .borrow-item .btn { margin-top: 8px; min-height: 40px; padding: 6px 14px; font-size: 14px; }
+    .report-box { background: var(--amber-light); border: 1px solid var(--amber-mid); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 15px; margin-bottom: 14px; }
+    .report-box ul { margin: 6px 0 0 18px; }
+    .report-box a { color: var(--amber); font-weight: bold; }
     .reward { margin: 16px auto 0; max-width: 440px; background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 14px 16px; text-align: center; }
     .reward .fig { width: 80px; height: 54px; margin: 0 auto 6px; }
     .reward h3 { font-weight: normal; color: var(--brand); font-size: 1.05rem; margin-bottom: 6px; }
@@ -466,6 +479,8 @@
       </div>
     </div>
 
+    <div class="settle" id="settleBox" data-noi18n hidden></div>
+
     <div class="chips-card blue">
       <span class="chips-label">Is it showing up in your body or daily life?</span>
       <p class="chips-hint">Tick any that apply. This is only for you.</p>
@@ -579,6 +594,17 @@
       <p class="question-hint">Something true and gentle, the way you would speak to a friend.</p>
       <input type="text" id="kindness" maxlength="200" placeholder="e.g. I am allowed to learn at a human pace" />
     </div>
+    <div class="question">
+      <label class="question-label" for="worryWindow">A daily worry window</label>
+      <p class="question-hint">When an AI worry pops up, jot it down and promise to look at it later, for 10 minutes only. It helps worry stay in its place. Pick a time that is not close to bedtime.</p>
+      <select id="worryWindow">
+        <option value="">Select a time</option>
+        <option>In the morning</option>
+        <option>At lunchtime</option>
+        <option>Late afternoon</option>
+        <option>Early evening</option>
+      </select>
+    </div>
     <div class="btn-row nav"><button type="button" class="btn btn-outline" data-back>Back</button><button type="button" class="btn btn-amber" data-next>Skip this one</button></div>
   </section>
 
@@ -654,14 +680,19 @@
     <div class="section-label first">Your week plan (tick each one as you do it)</div>
     <div id="planBox" class="plan" data-noi18n></div>
     <button type="button" class="listen" id="listenPlan"><span aria-hidden="true">&#128266;</span> <span>Listen to my plan</span></button>
+    <div class="btn-row" style="margin:6px 0 14px;"><button type="button" class="btn btn-outline" id="remindBtn" data-noi18n>Remind me to check in</button></div>
 
     <div class="section-label">Your scam safety card</div>
     <div id="scamBox" class="plan" data-noi18n></div>
+    <div class="report-box" id="reportBox" data-noi18n></div>
+
+    <div class="section-label">Words you can borrow</div>
+    <div id="borrowBox" class="borrow" data-noi18n></div>
 
     <details class="srcbox">
       <summary>Where this comes from (sources)</summary>
       <ul id="srcList" data-noi18n></ul>
-      <p class="note">Reviewed December 2026. These are short summaries of research ideas, not medical or financial advice.</p>
+      <p class="note">Reviewed December 2026. These are short summaries of research ideas, not medical, career or financial advice.</p>
     </details>
 
     <div class="section-label">Save your PDF</div>
@@ -940,7 +971,9 @@
     'This tool supports reflection and self-awareness. It is not medical or financial advice. If you feel unsafe, please seek urgent help.': 'Esta herramienta apoya la reflexión y el autoconocimiento. No es consejo médico ni financiero. Si no estás a salvo, busca ayuda urgente.'
   };
 
-  Object.assign(ES, {"Before we start": "Antes de empezar", "This takes a few minutes. You can skip any question, and nothing is sent anywhere. You choose what is saved.": "Lleva unos minutos. Puedes saltar cualquier pregunta y no se envía nada a ningún sitio. Tú decides qué se guarda.", "Welcome back": "Te damos la bienvenida otra vez", "Bring back my written answers": "Recuperar mis respuestas escritas", "Forget what is saved": "Olvidar lo guardado", "Is this device private to you?": "¿Este dispositivo es solo tuyo?", "If someone else could see your screen or downloads, choose the second option. We will keep things safer: nothing is saved and the PDF is made private.": "Si otra persona pudiera ver tu pantalla o tus descargas, elige la segunda opción. Lo haremos más seguro: no se guarda nada y el PDF será privado.", "Yes, only I use it": "Sí, solo lo uso yo", "Others may see it": "Otras personas pueden verlo", "Keep my choices and scores on this device (so I can see how I change). Your written words are not kept.": "Guardar mis elecciones y puntuaciones en este dispositivo (para ver cómo cambio). Tus palabras escritas no se guardan.", "Also keep my written answers on this device": "Guardar también mis respuestas escritas en este dispositivo", "Skip this one": "Saltar esta", "Next": "Siguiente", "Back": "Atrás", "Move the slider to where you are today. There is no wrong answer. You can skip it.": "Mueve la barra hasta donde estás hoy. No hay respuestas equivocadas. Puedes saltarla.", "How strong does the fear feel now?": "¿Qué tan fuerte se siente el miedo ahora?", "Look back at what you wrote. Move the slider to where you are now. You can skip it.": "Mira lo que escribiste. Mueve la barra hasta donde estás ahora. Puedes saltarla.", "Fear now 0 to 10": "Miedo ahora de 0 a 10", "Scam safety card: which of these will you set up?": "Tarjeta de seguridad contra estafas: ¿cuáles vas a poner en marcha?", "AI can copy voices and faces, so simple habits protect you and your family. Tick the ones you will do.": "La IA puede copiar voces y rostros, así que unos hábitos sencillos te protegen a ti y a tu familia. Marca los que harás.", "Pause before acting on any urgent request for money or codes": "Hacer una pausa antes de actuar ante cualquier petición urgente de dinero o de códigos", "Check through a second channel I already trust, like a number I saved myself": "Verificar por un segundo medio en el que ya confío, como un número que guardé yo", "Agree a family code word for urgent requests": "Acordar una palabra clave familiar para peticiones urgentes", "Review privacy settings on my main apps": "Revisar la privacidad de mis apps principales", "Next: your reflection": "Siguiente: tu reflexión", "Next: your week and your PDF": "Siguiente: tu semana y tu PDF", "Your week plan (tick each one as you do it)": "Tu plan de la semana (marca cada una al hacerla)", "Listen to my plan": "Escuchar mi plan", "Listen to this question": "Escuchar esta pregunta", "Your scam safety card": "Tu tarjeta de seguridad contra estafas", "Where this comes from (sources)": "De dónde viene esto (fuentes)", "Reviewed December 2026. These are short summaries of research ideas, not medical or financial advice.": "Revisado en diciembre de 2026. Son resúmenes breves de ideas de investigación, no consejo médico ni financiero.", "Save your PDF": "Guarda tu PDF", "Make my PDF private (no logo, website or name, and a plain file name)": "Hacer mi PDF privado (sin logotipo, sitio web ni nombre, y con un nombre de archivo sencillo)", "This tool is for reflection, not a diagnosis or financial advice. If life feels heavy right now, you do not have to carry it alone. You can find a helpline in your country with the Find a helpline link below.": "Esta herramienta es para reflexionar, no es un diagnóstico ni consejo financiero. Si la vida se siente pesada ahora mismo, no tienes que cargarla a solas. Puedes encontrar una línea de ayuda en tu país con el enlace \"Encuentra una línea de ayuda\" de abajo.", "Email": "Correo", "Part {n} of 6": "Parte {n} de 6", "Nice start. Take your time.": "Buen comienzo. Tómate tu tiempo.", "Honest answers help most here.": "Aquí ayudan más las respuestas sinceras.", "Halfway there. Putting facts next to the fear is the heart of this tool.": "Vas por la mitad. Poner los hechos junto al miedo es el corazón de esta herramienta.", "Small, practical steps. Nearly there.": "Pasos pequeños y prácticos. Ya casi llegas.", "Care and boundaries matter too.": "El cuidado y los límites también importan.", "Last part. Then your reflection.": "Última parte. Luego, tu reflexión.", "Not chosen yet. Move the slider, or skip this.": "Aún sin elegir. Mueve la barra o salta esta.", "Thank you. Noticing how strong it feels is a good habit.": "Gracias. Notar qué tan fuerte se siente es un buen hábito.", "It feels lighter than when you started. Writing it down and looking at the facts seems to be helping.": "Se siente más ligero que al empezar. Escribirlo y mirar los hechos parece estar ayudando.", "It feels stronger now. That can happen when we look straight at a worry. Please be gentle with yourself, and think about talking with someone you trust.": "Ahora se siente más fuerte. Puede pasar cuando miramos una preocupación de frente. Sé amable contigo y piensa en hablar con alguien de confianza.", "About the same, and that is okay. Some fears need more than one sit-down. Your plan is the next step.": "Casi igual, y está bien. Algunos miedos necesitan más de una sentada. Tu plan es el siguiente paso.", "Last time ({d}) your fear felt like {a} out of 10.": "La última vez ({d}) tu miedo se sentía como un {a} de 10.", "You chose {n} actions for that week and ticked {k}.": "Elegiste {n} acciones para esa semana y marcaste {k}.", "Do the reflection again to see your then and now.": "Haz la reflexión otra vez para ver tu antes y ahora.", "You saved a reflection on this device with the earlier version of this tool. You can bring your written answers back, or remove them.": "Guardaste una reflexión en este dispositivo con la versión anterior de esta herramienta. Puedes recuperar tus respuestas escritas o eliminarlas.", "Your written answers are back. Edit them as you like.": "Tus respuestas escritas están de vuelta. Edítalas como quieras.", "Your fear, before and after": "Tu miedo, antes y después", "At the start": "Al empezar", "After looking at the facts": "Después de mirar los hechos", "Fear now, after looking at the facts": "Miedo ahora, tras mirar los hechos", "Then and now": "Antes y ahora", "Compared with {d}: your fear at the start was {a} out of 10 then and is {b} now.": "En comparación con el {d}: al empezar tu miedo era {a} de 10 entonces y ahora es {b}.", "Last time you ticked {k} of {n} actions. Every tick counts.": "La última vez marcaste {k} de {n} acciones. Cada marca cuenta.", "Worry moves with news, sleep and stress, so this is a snapshot and not a ranking. Coming back to check in again is a skill in itself. Well done.": "La preocupación cambia con las noticias, el sueño y el estrés, así que esto es una foto y no una clasificación. Volver a revisarte ya es una habilidad en sí. Bien hecho.", "If you ever want to talk to someone, free help is available in most countries.": "Si alguna vez quieres hablar con alguien, hay ayuda gratuita en la mayoría de los países.", "Your reflection in your own words": "Tu reflexión con tus propias palabras", "Check in with myself": "Revisar cómo estoy", "You did not pick any scam safety habits. You can go back to Part 6 and tick the ones you want.": "No elegiste ningún hábito contra estafas. Puedes volver a la Parte 6 y marcar los que quieras.", "Where to go next": "A dónde ir después", "Your PDF is ready. Here are some free things to try next.": "Tu PDF está listo. Aquí tienes algunas cosas gratuitas para probar después.", "Listening is not supported on this device.": "Este dispositivo no admite la lectura en voz alta.", "Saved results removed from this device.": "Lo guardado se ha eliminado de este dispositivo.", "This free AI, work and life reflection tool helped me feel less alone and find a next step: ": "Esta herramienta gratuita de reflexión sobre la IA, el trabajo y la vida me ayudó a sentirme menos sola o solo y a encontrar un siguiente paso: ", "Need to talk to someone right now?": "¿Necesitas hablar con alguien ahora mismo?", "If you feel overwhelmed or unsafe, please reach out to someone you trust or a helpline in your country. Free help in most countries: findahelpline.com. If you are in immediate danger, call your local emergency number.": "Si te sientes desbordado o en peligro, acude a alguien de confianza o a una línea de ayuda de tu país. Ayuda gratuita en la mayoría de los países: findahelpline.com. Si estás en peligro inmediato, llama al número de emergencias de tu zona.", "Page {p} of {n}": "Página {p} de {n}", "Sources": "Fuentes"});
+  Object.assign(ES, {"Before we start": "Antes de empezar", "This takes a few minutes. You can skip any question, and nothing is sent anywhere. You choose what is saved.": "Lleva unos minutos. Puedes saltar cualquier pregunta y no se envía nada a ningún sitio. Tú decides qué se guarda.", "Welcome back": "Te damos la bienvenida otra vez", "Bring back my written answers": "Recuperar mis respuestas escritas", "Forget what is saved": "Olvidar lo guardado", "Is this device private to you?": "¿Este dispositivo es solo tuyo?", "If someone else could see your screen or downloads, choose the second option. We will keep things safer: nothing is saved and the PDF is made private.": "Si otra persona pudiera ver tu pantalla o tus descargas, elige la segunda opción. Lo haremos más seguro: no se guarda nada y el PDF será privado.", "Yes, only I use it": "Sí, solo lo uso yo", "Others may see it": "Otras personas pueden verlo", "Keep my choices and scores on this device (so I can see how I change). Your written words are not kept.": "Guardar mis elecciones y puntuaciones en este dispositivo (para ver cómo cambio). Tus palabras escritas no se guardan.", "Also keep my written answers on this device": "Guardar también mis respuestas escritas en este dispositivo", "Skip this one": "Saltar esta", "Next": "Siguiente", "Back": "Atrás", "Move the slider to where you are today. There is no wrong answer. You can skip it.": "Mueve la barra hasta donde estás hoy. No hay respuestas equivocadas. Puedes saltarla.", "How strong does the fear feel now?": "¿Qué tan fuerte se siente el miedo ahora?", "Look back at what you wrote. Move the slider to where you are now. You can skip it.": "Mira lo que escribiste. Mueve la barra hasta donde estás ahora. Puedes saltarla.", "Fear now 0 to 10": "Miedo ahora de 0 a 10", "Scam safety card: which of these will you set up?": "Tarjeta de seguridad contra estafas: ¿cuáles vas a poner en marcha?", "AI can copy voices and faces, so simple habits protect you and your family. Tick the ones you will do.": "La IA puede copiar voces y rostros, así que unos hábitos sencillos te protegen a ti y a tu familia. Marca los que harás.", "Pause before acting on any urgent request for money or codes": "Hacer una pausa antes de actuar ante cualquier petición urgente de dinero o de códigos", "Check through a second channel I already trust, like a number I saved myself": "Verificar por un segundo medio en el que ya confío, como un número que guardé yo", "Agree a family code word for urgent requests": "Acordar una palabra clave familiar para peticiones urgentes", "Review privacy settings on my main apps": "Revisar la privacidad de mis apps principales", "Next: your reflection": "Siguiente: tu reflexión", "Next: your week and your PDF": "Siguiente: tu semana y tu PDF", "Your week plan (tick each one as you do it)": "Tu plan de la semana (marca cada una al hacerla)", "Listen to my plan": "Escuchar mi plan", "Listen to this question": "Escuchar esta pregunta", "Your scam safety card": "Tu tarjeta de seguridad contra estafas", "Where this comes from (sources)": "De dónde viene esto (fuentes)", "Reviewed December 2026. These are short summaries of research ideas, not medical, career or financial advice.": "Revisado en diciembre de 2026. Son resúmenes breves de ideas de investigación, no consejo médico, laboral ni financiero.", "Save your PDF": "Guarda tu PDF", "Make my PDF private (no logo, website or name, and a plain file name)": "Hacer mi PDF privado (sin logotipo, sitio web ni nombre, y con un nombre de archivo sencillo)", "This tool is for reflection, not a diagnosis or financial advice. If life feels heavy right now, you do not have to carry it alone. You can find a helpline in your country with the Find a helpline link below.": "Esta herramienta es para reflexionar, no es un diagnóstico ni consejo financiero. Si la vida se siente pesada ahora mismo, no tienes que cargarla a solas. Puedes encontrar una línea de ayuda en tu país con el enlace \"Encuentra una línea de ayuda\" de abajo.", "Email": "Correo", "Part {n} of 6": "Parte {n} de 6", "Nice start. Take your time.": "Buen comienzo. Tómate tu tiempo.", "Honest answers help most here.": "Aquí ayudan más las respuestas sinceras.", "Halfway there. Putting facts next to the fear is the heart of this tool.": "Vas por la mitad. Poner los hechos junto al miedo es el corazón de esta herramienta.", "Small, practical steps. Nearly there.": "Pasos pequeños y prácticos. Ya casi llegas.", "Care and boundaries matter too.": "El cuidado y los límites también importan.", "Last part. Then your reflection.": "Última parte. Luego, tu reflexión.", "Not chosen yet. Move the slider, or skip this.": "Aún sin elegir. Mueve la barra o salta esta.", "Thank you. Noticing how strong it feels is a good habit.": "Gracias. Notar qué tan fuerte se siente es un buen hábito.", "It feels lighter than when you started. Writing it down and looking at the facts seems to be helping.": "Se siente más ligero que al empezar. Escribirlo y mirar los hechos parece estar ayudando.", "It feels stronger now. That can happen when we look straight at a worry. Please be gentle with yourself, and think about talking with someone you trust.": "Ahora se siente más fuerte. Puede pasar cuando miramos una preocupación de frente. Sé amable contigo y piensa en hablar con alguien de confianza.", "About the same, and that is okay. Some fears need more than one sit-down. Your plan is the next step.": "Casi igual, y está bien. Algunos miedos necesitan más de una sentada. Tu plan es el siguiente paso.", "Last time ({d}) your fear felt like {a} out of 10.": "La última vez ({d}) tu miedo se sentía como un {a} de 10.", "You chose {n} actions for that week and ticked {k}.": "Elegiste {n} acciones para esa semana y marcaste {k}.", "Do the reflection again to see your then and now.": "Haz la reflexión otra vez para ver tu antes y ahora.", "You saved a reflection on this device with the earlier version of this tool. You can bring your written answers back, or remove them.": "Guardaste una reflexión en este dispositivo con la versión anterior de esta herramienta. Puedes recuperar tus respuestas escritas o eliminarlas.", "Your written answers are back. Edit them as you like.": "Tus respuestas escritas están de vuelta. Edítalas como quieras.", "Your fear, before and after": "Tu miedo, antes y después", "At the start": "Al empezar", "After looking at the facts": "Después de mirar los hechos", "Fear now, after looking at the facts": "Miedo ahora, tras mirar los hechos", "Then and now": "Antes y ahora", "Compared with {d}: your fear at the start was {a} out of 10 then and is {b} now.": "En comparación con el {d}: al empezar tu miedo era {a} de 10 entonces y ahora es {b}.", "Last time you ticked {k} of {n} actions. Every tick counts.": "La última vez marcaste {k} de {n} acciones. Cada marca cuenta.", "Worry moves with news, sleep and stress, so this is a snapshot and not a ranking. Coming back to check in again is a skill in itself. Well done.": "La preocupación cambia con las noticias, el sueño y el estrés, así que esto es una foto y no una clasificación. Volver a revisarte ya es una habilidad en sí. Bien hecho.", "If you ever want to talk to someone, free help is available in most countries.": "Si alguna vez quieres hablar con alguien, hay ayuda gratuita en la mayoría de los países.", "Your reflection in your own words": "Tu reflexión con tus propias palabras", "Check in with myself": "Revisar cómo estoy", "You did not pick any scam safety habits. You can go back to Part 6 and tick the ones you want.": "No elegiste ningún hábito contra estafas. Puedes volver a la Parte 6 y marcar los que quieras.", "Where to go next": "A dónde ir después", "Your PDF is ready. Here are some free things to try next.": "Tu PDF está listo. Aquí tienes algunas cosas gratuitas para probar después.", "Listening is not supported on this device.": "Este dispositivo no admite la lectura en voz alta.", "Saved results removed from this device.": "Lo guardado se ha eliminado de este dispositivo.", "This free AI, work and life reflection tool helped me feel less alone and find a next step: ": "Esta herramienta gratuita de reflexión sobre la IA, el trabajo y la vida me ayudó a sentirme menos sola o solo y a encontrar un siguiente paso: ", "Need to talk to someone right now?": "¿Necesitas hablar con alguien ahora mismo?", "If you feel overwhelmed or unsafe, please reach out to someone you trust or a helpline in your country. Free help in most countries: findahelpline.com. If you are in immediate danger, call your local emergency number.": "Si te sientes desbordado o en peligro, acude a alguien de confianza o a una línea de ayuda de tu país. Ayuda gratuita en la mayoría de los países: findahelpline.com. Si estás en peligro inmediato, llama al número de emergencias de tu zona.", "Page {p} of {n}": "Página {p} de {n}", "Sources": "Fuentes"});
+
+  Object.assign(ES, {"A daily worry window": "Una ventana diaria para la preocupación", "When an AI worry pops up, jot it down and promise to look at it later, for 10 minutes only. It helps worry stay in its place. Pick a time that is not close to bedtime.": "Cuando aparezca una preocupación sobre la IA, anótala y prométete revisarla más tarde, solo 10 minutos. Ayuda a que la preocupación se quede en su sitio. Elige una hora que no esté cerca de dormir.", "Select a time": "Elige una hora", "In the morning": "Por la mañana", "At lunchtime": "A la hora de comer", "Late afternoon": "Al final de la tarde", "Early evening": "Al comienzo de la noche", "Words you can borrow": "Palabras que puedes tomar prestadas", "Remind me to check in": "Recuérdame volver a revisar cómo estoy", "It feels strong right now. If you like, take one calm minute before you write anything.": "Se siente fuerte ahora mismo. Si quieres, tómate un minuto de calma antes de escribir nada.", "Start one calm minute": "Empezar un minuto de calma", "Stop": "Parar", "Ready when you are": "Cuando quieras", "Breathe in slowly (4)": "Inhala despacio (4)", "Breathe out slowly (6)": "Exhala despacio (6)", "Well done. Notice how your shoulders feel, then carry on when you are ready.": "Bien hecho. Fíjate en cómo sientes los hombros y sigue cuando quieras.", "A worry window": "Mi ventana de preocupación", "Copy": "Copiar", "Copied. Paste it into a message.": "Copiado. Pégalo en un mensaje.", "Could not copy. Select the text and copy it yourself.": "No se pudo copiar. Selecciona el texto y cópialo tú.", "My manager": "Mi jefe o jefa", "My family": "Mi familia", "A friend": "Una amistad", "Hi, could we find ten minutes to talk about how AI might change my role? I would like to understand what is planned and where I can build skills.": "Hola, ¿podemos buscar diez minutos para hablar de cómo podría cambiar la IA mi puesto? Me gustaría entender qué está previsto y dónde puedo desarrollar habilidades.", "I have been worried about AI and money lately. Can we talk about it together and make a simple plan?": "Últimamente me preocupan la IA y el dinero. ¿Podemos hablarlo juntos y hacer un plan sencillo?", "I am feeling anxious about the future with AI. Can I talk it through with you this week?": "Me siento ansioso o ansiosa por el futuro con la IA. ¿Puedo hablarlo contigo esta semana?", "Calendar reminder saved. Open the file to add it.": "Recordatorio guardado. Abre el archivo para añadirlo al calendario.", "Took a calm look at how I am doing with the AI worry. Open the tool again if you like: ": "Un momento para ver cómo voy con la preocupación por la IA. Puedes volver a abrir la herramienta si quieres: ", "Took a calm look at how I am doing with the worry.": "Un momento para ver cómo voy con la preocupación.", "If you were targeted by an AI scam, a fake voice or a fake video": "Si te ha llegado una estafa con IA, una voz falsa o un vídeo falso", "Contact your bank or card provider straight away, then report it:": "Habla de inmediato con tu banco o proveedor de tarjeta y después denúncialo:", "United States: reportfraud.ftc.gov": "Estados Unidos: reportfraud.ftc.gov", "England, Wales and Northern Ireland: Report Fraud, reportfraud.police.uk or 0300 123 2040. Scotland: call Police Scotland on 101": "Inglaterra, Gales e Irlanda del Norte: Report Fraud, reportfraud.police.uk o 0300 123 2040. Escocia: llama a Police Scotland al 101", "Canada: Canadian Anti-Fraud Centre, 1-888-495-8501": "Canadá: Canadian Anti-Fraud Centre, 1-888-495-8501", "Australia: Scamwatch, scamwatch.gov.au/report-a-scam": "Australia: Scamwatch, scamwatch.gov.au/report-a-scam", "Elsewhere: report it to your local police and keep screenshots of the message or call.": "En otros lugares: denúncialo a la policía local y guarda capturas del mensaje o de la llamada."});
 
   Object.assign(ES, {"Quick Exit": "Salida rápida", "Helpline": "Línea de ayuda", "This tool is free because people like you keep it going.": "Esta herramienta es gratuita porque personas como tú la mantienen viva.", "If it helped, you can support it.": "Si te ayudó, puedes apoyarla.", "Copy this link:": "Copia este enlace:", "Thank you for sharing": "Gracias por compartir", "Your gift": "Tu regalo", "A calm line": "Una frase de calma", "You do not have to solve everything today. One small step is enough.": "No tienes que resolverlo todo hoy. Un pequeño paso es suficiente.", "A breathing tip": "Un consejo para respirar", "Breathe out a little slower than you breathe in. Try it three times.": "Suelta el aire un poco más despacio de lo que lo tomas. Prueba tres veces.", "A kind reminder": "Un recordatorio amable", "Worry about the future shows that you care. It does not mean you are failing.": "Preocuparte por el futuro muestra que te importa. No significa que estés fallando.", "A small win": "Un pequeño logro", "Name one thing you can control before bed tonight.": "Nombra una cosa que sí puedes controlar antes de dormir esta noche.", "A grounding trick": "Un truco para anclarte", "Look around the room and find five blue things.": "Mira a tu alrededor y encuentra cinco cosas azules.", "A gentle question": "Una pregunta suave", "Who would you like to feel less alone today?": "¿A quién te gustaría ayudar a sentirse menos solo hoy?", "A tiny act": "Un gesto pequeño", "Send one kind message to someone, even a single word.": "Envía un mensaje amable a alguien, aunque sea una sola palabra.", "A thank you": "Un agradecimiento", "Because of you, someone else may find support today.": "Gracias a ti, otra persona puede encontrar apoyo hoy.", "Your first share. You are helping this tool, and the people you share it with, to grow and find support.": "Tu primer envío. Estás ayudando a esta herramienta, y a las personas con quienes la compartes, a crecer y encontrar apoyo.", "Three shares. You are helping more people feel less alone.": "Tres envíos. Estás ayudando a que más personas se sientan menos solas.", "Five shares. You are one of the people keeping this free help moving.": "Cinco envíos. Eres una de las personas que mantienen en marcha esta ayuda gratuita.", "Ten shares. Thank you. You are helping real people find a next step.": "Diez envíos. Gracias. Estás ayudando a personas reales a encontrar un siguiente paso.", "Twenty five shares. You are a true helper of this community.": "Veinticinco envíos. Eres una persona clave de esta comunidad.", "Every share helps this free tool reach someone who needs it.": "Cada envío ayuda a que esta herramienta gratuita llegue a quien la necesita.", "You have shared this tool {n} time(s) on this device.": "Has compartido esta herramienta {n} vez(es) en este dispositivo.", "{n} shares across the free tools.": "{n} envíos en total entre las herramientas gratuitas.", "Want another free tool? Tap Explore All 27 Tools above.": "¿Quieres otra herramienta gratuita? Toca Explorar las 27 herramientas, arriba."});
 
@@ -1092,7 +1125,7 @@
   /* ===================== Upgrade: guided flow, saving, results, PDF ===================== */
   var HIST_KEY = 'eidAiFearV7_2027';
   var OLD_KEY = STORAGE_KEY;
-  var TEXT_IDS = ['pdfName','situation','fearTheme','fearText','worst','likely','factCheck','control','letGo','skillStep','moneyStep','homeStep','grounding','boundary','kindness','customAction','checkin'];
+  var TEXT_IDS = ['worryWindow','pdfName','situation','fearTheme','fearText','worst','likely','factCheck','control','letGo','skillStep','moneyStep','homeStep','grounding','boundary','kindness','customAction','checkin'];
   var WORD_IDS = ['fearText','worst','likely','factCheck','control','letGo','skillStep','moneyStep','homeStep','grounding','boundary','kindness','customAction'];
   var STEPS = ['step0','step1','step2','step3','step4','step5','step6'];
   var step = 0;
@@ -1163,7 +1196,7 @@
     s.addEventListener('input', function () {
       s.classList.remove('unset');
       if (which === 0) i0 = parseInt(s.value, 10); else i1 = parseInt(s.value, 10);
-      show(); afterMsg(); autosave();
+      show(); afterMsg(); autosave(); renderSettle();
     });
     s._show = show;
     show();
@@ -1281,12 +1314,13 @@
     if (n === 2) return !(d.fearTheme || d.i0 !== null || d.impacts.length || d.fearText);
     if (n === 3) return !(d.worst || d.likely || d.factCheck || d.control || d.letGo || d.i1 !== null);
     if (n === 4) return !(d.skillStep || d.moneyStep || d.homeStep);
-    if (n === 5) return !(d.grounding || d.boundary || d.kindness);
+    if (n === 5) return !(d.grounding || d.boundary || d.kindness || d.worryWindow);
     return false;
   }
 
   function renderStep() {
     view = 'step';
+    stopSettle(true);
     STEPS.forEach(function (id, i) { $(id).hidden = (i !== step); });
     ['res1', 'res2', 'res3'].forEach(function (id) { $(id).hidden = true; });
     $('progCard').hidden = (step === 0);
@@ -1300,6 +1334,7 @@
     var nextBtn = (step === 0) ? $('startBtn') : document.querySelector('#' + STEPS[step] + ' [data-next]');
     if (nextBtn && step < 6) nextBtn.textContent = empty ? T('Skip this one') : T('Next');
     if (step === 0) renderWelcome();
+    renderSettle();
   }
 
   function goStep(n) {
@@ -1348,6 +1383,7 @@
     add('My media boundary', d.boundary);
     add('My self-kindness reminder', d.kindness);
     add('My actions this week', acts.join('; '));
+    add('A worry window', T(d.worryWindow));
     add('My next check-in', T(d.checkin));
     return rows;
   }
@@ -1433,7 +1469,10 @@
     'Savickas, M. L. (2005). The theory and practice of career construction. In S. D. Brown & R. W. Lent (Eds.), Career Development and Counseling. Wiley.',
     'Johnston, W. M., & Davey, G. C. L. (1997). The psychological impact of negative TV news bulletins: The catastrophizing of personal worries. British Journal of Psychology, 88(1), 85-91.',
     'Kaplan, S. (1995). The restorative benefits of nature: Toward an integrative framework. Journal of Environmental Psychology, 15(3), 169-182.',
-    'Gallup Workplace (2026). AI does not reassure workers, managers do. gallup.com/workplace/713231/ai-not-reassure-workers-managers-do.aspx'
+    'Gallup Workplace (2026). AI does not reassure workers, managers do. gallup.com/workplace/713231/ai-not-reassure-workers-managers-do.aspx (checked December 2026)',
+    'Borkovec, T. D., Wilkinson, L., Folensbee, R., & Lerman, C. (1983). Stimulus control applications to the treatment of worry. Behaviour Research and Therapy, 21(3), 247-251.',
+    'Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. American Psychologist, 54(7), 493-503.',
+    'Report Fraud (UK, replaced Action Fraud on 4 December 2025), Canadian Anti-Fraud Centre, Scamwatch (Australia) and the US FTC (ReportFraud.ftc.gov): scam reporting services, checked December 2026.'
   ];
 
   var NEXT_BY_THEME = {
@@ -1485,6 +1524,7 @@
     $('resOne').innerHTML = buildRes1(d);
     $('resTwo').innerHTML = buildRes2(d);
     buildPlan(d);
+    buildBorrow(d); buildReport();
     $('srcList').innerHTML = SOURCES.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
     renderNext();
   }
@@ -1782,6 +1822,7 @@
     if (lastReward) renderReward(lastReward[0], lastReward[1]);
     if (view === 'step') renderStep();
     else { buildResults(); }
+    renderSettle();
   }
 
   function addListenButtons() {
@@ -1843,6 +1884,123 @@
       navigator.clipboard.writeText(url).then(function () { done(true); }, fallback);
     } else fallback();
   }
+
+
+  /* ---------- one calm minute (4 in, 6 out, no hold) ---------- */
+  var settleOn = false, settleTimer = null, settleIdx = 0, settleDone = false, settleStart = 0;
+  var SETTLE_PHASES = [{ k: 'Breathe in slowly (4)', ms: 4000, sc: 1 }, { k: 'Breathe out slowly (6)', ms: 6000, sc: 0.6 }];
+  var SETTLE_REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function renderSettle() {
+    var box = $('settleBox');
+    if (!box) return;
+    var show = view === 'step' && step === 2 && i0 !== null && i0 >= 7;
+    box.hidden = !show;
+    if (!show) { stopSettle(true); box.innerHTML = ''; return; }
+    var label = settleOn ? (box.querySelector('.settle-label') ? box.querySelector('.settle-label').textContent : '') : '';
+    var cur = settleOn ? SETTLE_PHASES[(settleIdx - 1 + SETTLE_PHASES.length) % SETTLE_PHASES.length] : null;
+    box.innerHTML = '<p>' + esc(T('It feels strong right now. If you like, take one calm minute before you write anything.')) + '</p>' +
+      '<div class="settle-stage"><div class="settle-circle" id="settleCircle"></div></div>' +
+      '<div class="settle-label" id="settleLabel" aria-live="polite">' + esc(settleDone ? T('Well done. Notice how your shoulders feel, then carry on when you are ready.') : (cur ? T(cur.k) : T('Ready when you are'))) + '</div>' +
+      '<button type="button" class="btn btn-outline" id="settleBtn">' + esc(settleOn ? T('Stop') : T('Start one calm minute')) + '</button>';
+    $('settleBtn').addEventListener('click', function () { if (settleOn) stopSettle(false); else startSettle(); });
+    if (settleOn && cur) { var c = $('settleCircle'); c.style.transform = 'scale(' + cur.sc + ')'; }
+  }
+  function settleStep() {
+    if (!settleOn) return;
+    if (Date.now() - settleStart >= 58000 && settleIdx % 2 === 0) { settleDone = true; stopSettle(false); return; }
+    var p = SETTLE_PHASES[settleIdx % SETTLE_PHASES.length];
+    var lab = $('settleLabel'), c = $('settleCircle');
+    if (lab) lab.textContent = T(p.k);
+    if (c) { c.style.transition = SETTLE_REDUCE ? 'none' : 'transform ' + p.ms + 'ms ease-in-out'; c.style.transform = 'scale(' + p.sc + ')'; }
+    settleIdx++;
+    settleTimer = setTimeout(settleStep, p.ms);
+  }
+  function startSettle() {
+    settleOn = true; settleDone = false; settleIdx = 0; settleStart = Date.now();
+    var b = $('settleBtn'); if (b) b.textContent = T('Stop');
+    settleStep();
+  }
+  function stopSettle(silent) {
+    clearTimeout(settleTimer); settleTimer = null;
+    var was = settleOn;
+    settleOn = false;
+    if (silent) { settleDone = false; return; }
+    if (was) {
+      var c = $('settleCircle'); if (c) { c.style.transition = SETTLE_REDUCE ? 'none' : 'transform 1000ms ease-in-out'; c.style.transform = 'scale(0.6)'; }
+      var lab = $('settleLabel'); if (lab) lab.textContent = settleDone ? T('Well done. Notice how your shoulders feel, then carry on when you are ready.') : T('Ready when you are');
+      var b = $('settleBtn'); if (b) b.textContent = T('Start one calm minute');
+    }
+  }
+
+  /* ---------- words you can borrow, scam reporting, calendar reminder ---------- */
+  var BORROW = [
+    ['My manager', 'Hi, could we find ten minutes to talk about how AI might change my role? I would like to understand what is planned and where I can build skills.'],
+    ['My family', 'I have been worried about AI and money lately. Can we talk about it together and make a simple plan?'],
+    ['A friend', 'I am feeling anxious about the future with AI. Can I talk it through with you this week?']
+  ];
+  function copyPlain(text, done) {
+    function fallback() {
+      var ok = false;
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) { ok = false; }
+      if (!ok) { try { window.prompt(T('Copy this link:'), text); ok = true; } catch (e) {} }
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    else fallback();
+  }
+  function buildBorrow() {
+    var box = $('borrowBox'); if (!box) return;
+    box.innerHTML = '';
+    if ($('remindBtn')) $('remindBtn').textContent = T('Remind me to check in');
+    BORROW.forEach(function (b) {
+      var item = document.createElement('div'); item.className = 'borrow-item';
+      var h = document.createElement('b'); h.textContent = T(b[0]);
+      var p = document.createElement('div'); p.textContent = T(b[1]);
+      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-outline'; btn.textContent = T('Copy');
+      btn.addEventListener('click', function () { copyPlain(T(b[1]), function (ok) { showToast(ok ? 'Copied. Paste it into a message.' : 'Could not copy. Select the text and copy it yourself.'); }); });
+      item.appendChild(h); item.appendChild(p); item.appendChild(btn); box.appendChild(item);
+    });
+  }
+  function buildReport() {
+    var box = $('reportBox'); if (!box) return;
+    var d = getData();
+    var wasScam = d.fearTheme === 'Scams, fake voices and fake videos' || d.scam.length;
+    box.hidden = !wasScam;
+    if (!wasScam) { box.innerHTML = ''; return; }
+    box.innerHTML = '<b>' + esc(T('If you were targeted by an AI scam, a fake voice or a fake video')) + '</b><br>' + esc(T('Contact your bank or card provider straight away, then report it:')) +
+      '<ul><li>' + esc(T('United States: reportfraud.ftc.gov')) + '</li><li>' + esc(T('England, Wales and Northern Ireland: Report Fraud, reportfraud.police.uk or 0300 123 2040. Scotland: call Police Scotland on 101')) +
+      '</li><li>' + esc(T('Canada: Canadian Anti-Fraud Centre, 1-888-495-8501')) + '</li><li>' + esc(T('Australia: Scamwatch, scamwatch.gov.au/report-a-scam')) + '</li></ul>' + esc(T('Elsewhere: report it to your local police and keep screenshots of the message or call.'));
+  }
+  function ymd(dt) { return dt.getFullYear() + ('0' + (dt.getMonth() + 1)).slice(-2) + ('0' + dt.getDate()).slice(-2); }
+  function downloadReminder() {
+    var d = getData(), c = d.checkin || 'In 7 days', now = new Date(), day;
+    if (c === 'In 14 days') day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14);
+    else if (c === 'In 30 days') day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 30);
+    else if (c === 'At the start of next month') day = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    else day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
+    var next = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
+    var desc = privMode === 'private'
+      ? T('Took a calm look at how I am doing with the AI worry. Open the tool again if you like: ') + window.location.href.split('#')[0]
+      : T('Took a calm look at how I am doing with the worry.');
+    function ics(x) { return String(x).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EID//Check in//EN', 'BEGIN:VEVENT',
+      'UID:checkin-' + Date.now() + '@eid', 'DTSTAMP:' + ymd(now) + 'T090000Z', 'DTSTART;VALUE=DATE:' + ymd(day), 'DTEND;VALUE=DATE:' + ymd(next),
+      'SUMMARY:' + ics(T('Check in with myself')), 'DESCRIPTION:' + ics(desc),
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + ics(T('Check in with myself')), 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+    var blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'check-in.ics';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+    showToast('Calendar reminder saved. Open the file to add it.');
+  }
+  $('remindBtn').addEventListener('click', downloadReminder);
 
   /* ---------- spread the word: a small reward when someone shares ---------- */
   var SHARE_TOTAL_KEY = 'eidShareTotalV1', SHARE_TOOL_KEY = 'eidShareAi2027V1';

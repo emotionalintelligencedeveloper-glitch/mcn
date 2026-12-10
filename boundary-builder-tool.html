@@ -406,9 +406,38 @@
       textarea{min-height:120px}
     }
     @media (max-width:480px){.nav-row{flex-direction:column-reverse;align-items:stretch}.nav-main{flex-direction:column-reverse;align-items:stretch}.btn-link{text-align:center}}
+
+    .qbar { position: sticky; top: 0; z-index: 60; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--card); border-bottom: 1px solid var(--border); padding: 6px 12px; }
+    .qbar a, .qbar button { min-height: 38px; display: inline-flex; align-items: center; padding: 4px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; font-family: inherit; }
+    .qbar .qexit { background: #fff; border: 2px solid #7a2f4e; color: #7a2f4e; }
+    .qbar .qhelp { background: var(--brand-light); border: 1px solid var(--brand-mid); color: var(--brand); }
+    .save-row.sub { margin-left: 26px; }
+    .save-row input:disabled + span, .save-row.sub input:disabled { opacity: .5; }
+    .priv-note { font-size: 14px; color: var(--muted); margin: 0 0 14px; font-style: italic; }
+    .then-now { background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 12px 14px; margin-top: 14px; font-size: 15px; }
+    .then-now[hidden], .settle[hidden], .share-reward[hidden] { display: none; }
+    .settle { background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 14px 16px; margin: 0 0 14px; text-align: center; }
+    .settle p { margin: 0 0 8px; font-size: 15px; }
+    .settle-stage { display: flex; align-items: center; justify-content: center; height: 110px; }
+    .settle-circle { width: 84px; height: 84px; border-radius: 50%; background: var(--brand-mid); border: 3px solid var(--brand); transform: scale(0.6); }
+    .settle-label { min-height: 26px; color: var(--brand); font-size: 16px; margin: 2px 0 10px; }
+    .listen { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 4px; padding: 6px 12px; min-height: 36px; border-radius: 999px; background: var(--brand-light); color: var(--brand); border: 1px solid var(--brand-mid); font-size: 14px; font-family: inherit; cursor: pointer; }
+    .listen[hidden] { display: none; }
+    .share-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 8px; }
+    .share-row .btn { padding: 8px 12px; font-size: 13px; min-height: 40px; }
+    @media (max-width: 520px) { .share-row { flex-direction: column; } .share-row .btn { width: 100%; } }
+    .share-reward { margin: 14px auto 6px; max-width: 460px; padding: 14px 16px; border-radius: 12px; background: var(--brand-light); border: 1px solid var(--brand-mid); color: var(--text); text-align: center; font-size: 15px; line-height: 1.55; }
+    .share-reward .sr-t { font-weight: 700; color: var(--brand); margin-bottom: 4px; }
+    .share-reward .sr-g { font-style: italic; margin: 6px 0; }
+    .share-reward .sr-c { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    @media (prefers-reduced-motion: no-preference) { .share-reward.pop { animation: srpop .5s ease-out; } }
+    @keyframes srpop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .next-support { margin: 14px 0 0; font-size: 15px; color: var(--muted); font-style: italic; }
+    .next-support a { color: var(--brand); font-weight: 700; }
   </style>
 </head>
 <body>
+<div class="qbar" id="qbar"><button type="button" class="qexit" id="quickExit">Quick exit</button><a class="qhelp" href="https://findahelpline.com/" target="_blank" rel="noopener noreferrer">Helpline</a></div>
 <div class="container">
 
   <!-- LANGUAGE -->
@@ -423,7 +452,7 @@
   <!-- HEADER -->
   <header class="header">
     <div class="logo-wrap">
-      <img class="logo" src="https://emotionalintelligencedeveloper.com/wp-content/uploads/2025/01/Lumii_20230622_095126214.jpg" alt="Emotional Intelligence Developer logo" loading="lazy" />
+      <img class="logo" src="https://emotionalintelligencedeveloper.com/wp-content/uploads/2025/01/Lumii_20230622_095126214.jpg" alt="Emotional Intelligence Developer logo" loading="lazy" onerror="this.style.display='none'" />
       <div class="brand-name">Emotional Intelligence<br>Developer</div>
     </div>
     <div class="hero-sticks" aria-hidden="true">
@@ -462,22 +491,28 @@
       <!-- INTRO -->
       <div class="part" data-step="0">
         <div class="welcome" id="welcome" hidden></div>
+        <div class="welcome" id="legacyCard" hidden></div>
         <div class="part-stick"><span class="stick" data-pose="stand" data-mood="0" data-boxes="0" aria-hidden="true"></span></div>
         <div class="question">
           <p class="question-label">Nine short parts, one at a time</p>
           <p class="question-hint">Start small: one situation, one sentence. You can skip any question. Nothing is required. At the end you get a summary and a PDF.</p>
         </div>
-    <label class="save-row">
-      <input type="checkbox" id="saveToggle" />
-      Save my reflection on this device
-    </label>
-    <p class="save-hint">Stays in this browser only. Nothing is sent anywhere.</p>
-    <label class="save-row">
-      <input type="checkbox" id="autoSaveToggle" checked />
-      Auto-save while I type
-    </label>
-    <p class="save-hint">Works when saving is switched on above.</p>
-    <div class="name-field">
+    <div class="question">
+      <p class="question-label">Who is using this device?</p>
+      <p class="question-hint">This decides what is kept. Nothing is ever sent anywhere.</p>
+      <label class="save-row"><input type="radio" name="priv" value="p" /> Only me. This is my own device</label>
+      <label class="save-row"><input type="radio" name="priv" value="s" /> Shared, or someone else might see it</label>
+      <label class="save-row"><input type="radio" name="priv" value="u" /> Not sure</label>
+    </div>
+    <div id="saveOpts" hidden>
+      <label class="save-row"><input type="checkbox" id="saveToggle" /> Keep my choices and plan ticks on this device</label>
+      <label class="save-row sub"><input type="checkbox" id="saveWords" disabled /> Also keep what I write</label>
+      <label class="save-row sub"><input type="checkbox" id="saveName" disabled /> Also keep my first name</label>
+      <p class="save-hint">Stays in this browser only. You can turn each one off at any time.</p>
+    </div>
+    <p class="priv-note" id="privNote" hidden></p>
+    <input type="checkbox" id="autoSaveToggle" checked hidden />
+    <div class="name-field" id="nameField" hidden>
       <label for="nameInput">Your first name (optional, shown in the PDF)</label>
       <input type="text" id="nameInput" maxlength="60" placeholder="e.g. Alex" />
     </div>
@@ -575,6 +610,11 @@
       <p class="question-hint">A calm, clear consequence, not a threat. Something you can actually follow through on.</p>
       <textarea id="consequence" maxlength="500" placeholder="e.g. If this continues, I will pause responding until daytime..."></textarea>
     </div>
+    <div class="question">
+      <label class="question-label" for="ifThen">If they push back, I will say...</label>
+      <p class="question-hint">A short if-then plan makes it easier to stay calm in the moment. Write one sentence you can repeat.</p>
+      <textarea id="ifThen" maxlength="300" placeholder="e.g. I hear you, and my answer is still no."></textarea>
+    </div>
         <div class="note-line" id="consNote" hidden></div>
       </div>
 
@@ -594,6 +634,7 @@
 
       <div class="part" data-step="9" hidden>
         <div class="part-stick"><span class="stick" data-pose="talk" data-mood="1" data-boxes="0" aria-hidden="true"></span></div>
+    <div class="settle" id="settleBox" hidden></div>
     <div class="practice-card">
       <label class="question-label" for="practiceScenario">Practice mode: how do they respond?</label>
       <p class="question-hint">Choose a scenario and get three suggested replies based on your tone and boundary.</p>
@@ -633,6 +674,7 @@
       <span class="score-badge" id="clarityBadge">Starting</span>
       <p class="score-tip" id="clarityTip">Start with the situation that is draining you.</p>
     </div>
+      <div class="then-now" id="thenNow" hidden></div>
       <div class="section-label" style="margin-top:18px;">Your reflection summary</div>
       <div class="result-box" id="result" aria-live="polite"></div>
       <div class="plan-box" id="planBox"></div>
@@ -652,7 +694,7 @@
       <div class="section-label" style="margin-top:18px;">Actions</div>
       <label class="save-row">
         <input type="checkbox" id="discreetPdf" />
-        Discreet PDF: keep the support note on page 1 gentle
+        Make my PDF private: no logo, no website, no name, and a plain file name
       </label>
       <div class="btn-row" style="margin-bottom:18px;">
         <button type="button" class="btn btn-secondary" id="downloadPdf">Download PDF</button>
@@ -665,16 +707,6 @@
   </section>
 
   <footer class="footer" aria-label="Footer">
-    <div class="section-label">Share this tool</div>
-    <div class="btn-row">
-      <button type="button" class="btn btn-share" id="copyLink">Copy link</button>
-      <a class="btn btn-share" id="waShare" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-      <a class="btn btn-share" id="fbShare" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
-      <a class="btn btn-share" id="xShare" href="#" target="_blank" rel="noopener noreferrer">X</a>
-      <a class="btn btn-share" id="liShare" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn">LinkedIn</a>
-      <a class="btn btn-share" id="tgShare" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on Telegram">Telegram</a>
-      <a class="btn btn-share" id="mailShare" href="#" aria-label="Share by email">Email</a>
-    </div>
     <p class="footer-support-text">This platform is free for everyone. If it helped you, consider supporting it on Patreon.</p>
     <a class="btn btn-support" href="https://patreon.com/clivengwenya" target="_blank" rel="noopener">&#9829; Support this tool</a>
     <div class="footer-links">
@@ -683,6 +715,17 @@
       <a class="footer-link" href="https://emotionalintelligencedeveloper.com/help-page/" target="_blank" rel="noopener">Help</a>
       <a class="footer-link" href="https://findahelpline.com/" target="_blank" rel="noopener">Find a helpline</a>
     </div>
+    <div class="section-label" style="margin-top:18px;">Share this tool</div>
+    <div class="share-row">
+      <button type="button" class="btn btn-share" id="copyLink">Copy link</button>
+      <a class="btn btn-share" id="waShare" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a class="btn btn-share" id="fbShare" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <a class="btn btn-share" id="xShare" href="#" target="_blank" rel="noopener noreferrer">X</a>
+      <a class="btn btn-share" id="liShare" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn">LinkedIn</a>
+      <a class="btn btn-share" id="tgShare" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on Telegram">Telegram</a>
+      <a class="btn btn-share" id="mailShare" href="#" aria-label="Share by email">Email</a>
+    </div>
+    <div class="share-reward" id="shareReward" role="status" aria-live="polite" hidden></div>
     <p class="footer-credit">
       Created by <a class="footer-link" href="https://emotionalintelligencedeveloper.com/">Emotional Intelligence Developer</a>
       &nbsp;&middot;&nbsp; Reflection support only. Not professional advice.
@@ -703,7 +746,9 @@
 </div>
 
 <script>
-var STORAGE_KEY = 'boundaryBuilderV6';
+var STORAGE_KEY = 'boundaryBuilderV7';
+var LEGACY_KEY = 'boundaryBuilderV6';
+var priv = '', welcomeRequested = false, prevScore = null;
 var LOGO_URL = 'https://emotionalintelligencedeveloper.com/wp-content/uploads/2025/01/Lumii_20230622_095126214.jpg';
 
 var categoryOptions = ['Time','Emotional','Physical','Digital','Money','Work','Family','Relationships','Personal space'];
@@ -916,7 +961,7 @@ function stepEmpty(n) {
   if (n === 4) return selectedValues('category').length === 0;
   if (n === 5) return selectedValues('feeling').length === 0;
   if (n === 6) return !$('script').value.trim();
-  if (n === 7) return !$('consequence').value.trim();
+  if (n === 7) return !$('consequence').value.trim() && !$('ifThen').value.trim();
   if (n === 8) return !$('supportNeeded').value.trim() && selectedValues('selfcare').length === 0;
   if (n === 9) return Object.keys(said).filter(function (k) { return said[k]; }).length === 0;
   return false;
@@ -947,6 +992,7 @@ function showStep(n, user) {
   if (n === 0) renderWelcome();
   if (n >= 7) renderNotes();
   if (n === SUMMARY) { updateAll(); renderPlan(); renderDebriefLine(); renderNextTools(); }
+  renderSettle(); renderThenNow(); renderLegacy();
   updateStepChrome();
   if (user) {
     var top = $('reflect-heading').getBoundingClientRect().top + window.scrollY - 14;
@@ -956,13 +1002,15 @@ function showStep(n, user) {
 }
 
 /* keep the Skip button honest while people type */
-['situation', 'need', 'script', 'consequence', 'supportNeeded'].forEach(function (id) { $(id).addEventListener('input', updateStepChrome); });
+['situation', 'need', 'script', 'consequence', 'supportNeeded', 'ifThen'].forEach(function (id) { $(id).addEventListener('input', updateStepChrome); });
 document.addEventListener('click', function () { setTimeout(function () { if (step > 0 && step < SUMMARY) updateStepChrome(); }, 0); });
 
 /* ---------- welcome back and how it went ---------- */
-function hasDone() { try { return localStorage.getItem(DONE_KEY) === '1'; } catch (e) { return false; } }
-function loadDebrief() { try { var r = localStorage.getItem(DEBRIEF_KEY); if (r) { var o = JSON.parse(r); debrief = { outcome: o.outcome || '', win: o.win || '', next: o.next || '' }; } } catch (e) {} }
-function saveDebrief() { try { localStorage.setItem(DEBRIEF_KEY, JSON.stringify(debrief)); } catch (e) {} }
+function canSave() { return priv === 'p' && $('saveToggle').checked; }
+function canWords() { return canSave() && $('saveWords').checked; }
+function hasDone() { if (!canSave()) return false; try { return localStorage.getItem(DONE_KEY) === '1'; } catch (e) { return false; } }
+function loadDebrief() { if (!canSave()) return; try { var r = localStorage.getItem(DEBRIEF_KEY); if (r) { var o = JSON.parse(r); debrief = { outcome: o.outcome || '', win: o.win || '', next: o.next || '' }; } } catch (e) {} }
+function saveDebrief() { if (!canSave()) return; try { localStorage.setItem(DEBRIEF_KEY, JSON.stringify({ outcome: debrief.outcome, win: canWords() ? debrief.win : '', next: canWords() ? debrief.next : '' })); } catch (e) {} }
 function dbMsgText(o) {
   return o === 'held' ? L('You held your boundary. That took courage, whatever happened next.', 'Mantuviste tu límite. Eso requirió valor, pasara lo que pasara después.')
     : o === 'partly' ? L('Partly is progress. Be kind to yourself.', 'En parte es un avance. Sé amable contigo.')
@@ -972,7 +1020,7 @@ function dbOutcomeLabel(o) { return o === 'held' ? L('I held it', 'Lo mantuve') 
 
 function renderWelcome() {
   var w = $('welcome');
-  if (!hasDone() || step !== 0 || welcomeDismissed) { w.hidden = true; return; }
+  if (!(hasDone() || welcomeRequested) || step !== 0 || welcomeDismissed) { w.hidden = true; return; }
   loadDebrief();
   w.hidden = false;
   w.innerHTML = '<div class="welcome-title">' + esc(L('Welcome back', 'Qué bueno verte de nuevo')) + '</div>'
@@ -981,7 +1029,7 @@ function renderWelcome() {
     + '<p class="db-msg" id="dbMsg">' + esc(dbMsgText(debrief.outcome)) + '</p>'
     + '<label class="question-label" for="dbWin">' + esc(L('One small win, however small', 'Un pequeño logro, por pequeño que sea')) + '</label><textarea id="dbWin" maxlength="300"></textarea>'
     + '<label class="question-label" for="dbNext">' + esc(L('My next small step', 'Mi próximo paso pequeño')) + '</label><textarea id="dbNext" maxlength="300"></textarea>'
-    + '<p class="question-hint">' + esc(L('This stays on your device and goes into your next PDF.', 'Esto se queda en tu dispositivo y va a tu próximo PDF.')) + '</p>'
+    + '<p class="question-hint">' + esc(canSave() ? L('This stays on your device and goes into your next PDF.', 'Esto se queda en tu dispositivo y va a tu próximo PDF.') : L('This stays on this page only and goes into your PDF.', 'Esto se queda solo en esta página y va a tu PDF.')) + '</p>'
     + '<div class="btn-row">' + ($('situation').value.trim() || $('need').value.trim() || $('script').value.trim() ? '<button type="button" class="btn btn-primary" id="wbSummary">' + esc(L('See my summary', 'Ver mi resumen')) + '</button>' : '')
     + '<button type="button" class="btn btn-outline" id="wbFresh">' + esc(L('Start a new reflection', 'Empezar una nueva reflexión')) + '</button></div>';
   $('dbWin').value = debrief.win || '';
@@ -1014,7 +1062,7 @@ function renderDebriefLine() {
   if (hasDone() || pdfDone) h += '<button type="button" class="btn-link" id="tellBtn">' + esc(L('Tell me how it went', 'Contar cómo me fue')) + '</button>';
   el.innerHTML = h;
   var tb = $('tellBtn');
-  if (tb) tb.addEventListener('click', function () { try { localStorage.setItem(DONE_KEY, '1'); } catch (e) {} welcomeDismissed = false; showStep(0, true); });
+  if (tb) tb.addEventListener('click', function () { if (canSave()) { try { localStorage.setItem(DONE_KEY, '1'); } catch (e) {} } welcomeRequested = true; welcomeDismissed = false; showStep(0, true); });
 }
 
 /* ---------- 7 day plan ---------- */
@@ -1073,11 +1121,12 @@ function renderNextTools() {
   box.hidden = false;
   box.innerHTML = '<div class="next-title">' + esc(L('Where to go next', 'A dónde ir después')) + '</div><p>' + esc(L('Your PDF is saved. If you would like to keep going, these free tools fit well with what you just did.', 'Tu PDF está guardado. Si quieres seguir, estas herramientas gratuitas encajan bien con lo que acabas de hacer.')) + '</p><ul class="next-list">'
     + nextToolList().map(function (t) { return '<li><a href="' + TOOLS_BASE + t[0] + '" target="_blank" rel="noopener noreferrer">' + esc(t[1]) + '</a><span>' + esc(t[2]) + '</span></li>'; }).join('')
-    + '</ul><p class="next-quiet"><a href="' + TOOLS_BASE + 'Suicide-Prevention-and-Emotional-Support-Tool.html" target="_blank" rel="noopener noreferrer">' + esc(L('If things ever feel too heavy, a gentle support tool is here for you.', 'Si alguna vez todo se siente demasiado pesado, aquí hay una herramienta de apoyo para ti.')) + '</a></p>';
+    + '</ul><p class="next-quiet"><a href="' + TOOLS_BASE + 'Suicide-Prevention-and-Emotional-Support-Tool.html" target="_blank" rel="noopener noreferrer">' + esc(L('If things ever feel too heavy, a gentle support tool is here for you.', 'Si alguna vez todo se siente demasiado pesado, aquí hay una herramienta de apoyo para ti.')) + '</a></p>'
+    + (safety === 'yes' ? '' : '<p class="next-support">' + esc(L('This tool is free because people like you keep it going. If it helped, consider supporting it on Patreon. ', 'Esta herramienta es gratuita porque personas como tú la mantienen. Si te ayudó, considera apoyarla en Patreon. ')) + '<a href="https://patreon.com/clivengwenya" target="_blank" rel="noopener noreferrer">' + esc(L('Support this tool', 'Apoya esta herramienta')) + '</a></p>');
 }
 function afterPdf() {
   pdfDone = true;
-  try { localStorage.setItem(DONE_KEY, '1'); } catch (e) {}
+  if (canSave()) { try { localStorage.setItem(DONE_KEY, '1'); } catch (e) {} }
   renderNextTools();
   renderDebriefLine();
   setTimeout(function () { var b = $('nextTools'); if (b && !b.hidden) b.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 250);
@@ -1099,6 +1148,7 @@ function onLang() {
   if (step === 0) renderWelcome();
   if (step === SUMMARY) { renderPlan(); renderDebriefLine(); renderNextTools(); }
   updateSaidCount();
+  renderLegacy(); renderSettle(); renderThenNow(); refreshListen(); renderShareReward(false); applyPriv(false);
 }
 
 
@@ -1350,6 +1400,7 @@ Object.assign(D, {
   'Share by email': 'Compartir por correo',
   'The DEAR MAN skill from Dialectical Behaviour Therapy, developed by Marsha Linehan, is a well-known way to ask for what you need. It stands for Describe, Express, Assert, Reinforce, stay Mindful, Appear confident and Negotiate. Calmly repeating your point without over-explaining is a core part of it. It is a skill to practise, not a guarantee, and it may feel awkward at first.': 'La habilidad DEAR MAN de la Terapia Dialéctico Conductual, desarrollada por Marsha Linehan, es una forma conocida de pedir lo que necesitas. Sus siglas en inglés son Describe, Express, Assert, Reinforce, stay Mindful, Appear confident y Negotiate (describir, expresar, afirmar, reforzar, mantener la atención, mostrar seguridad y negociar). Repetir tu punto con calma, sin sobreexplicar, es una parte central. Es una habilidad para practicar, no una garantía, y al principio puede sentirse extraña.'
 });
+Object.assign(D, {"Who is using this device?": "¿Quién usa este dispositivo?", "This decides what is kept. Nothing is ever sent anywhere.": "Esto decide qué se guarda. Nada se envía a ningún sitio.", "Only me. This is my own device": "Solo yo. Es mi propio dispositivo", "Shared, or someone else might see it": "Compartido, o alguien más podría verlo", "Not sure": "No estoy seguro o segura", "Keep my choices and plan ticks on this device": "Guardar mis elecciones y marcas del plan en este dispositivo", "Also keep what I write": "Guardar también lo que escribo", "Also keep my first name": "Guardar también mi nombre", "Stays in this browser only. You can turn each one off at any time.": "Se queda solo en este navegador. Puedes desactivar cada opción cuando quieras.", "Quick exit": "Salida rápida", "Helpline": "Línea de ayuda", "Make my PDF private: no logo, no website, no name, and a plain file name": "Hacer mi PDF privado: sin logotipo, sin sitio web, sin nombre y con un nombre de archivo neutro", "If they push back, I will say...": "Si insisten, yo diré...", "A short if-then plan makes it easier to stay calm in the moment. Write one sentence you can repeat.": "Un plan corto de \"si pasa esto, haré esto\" ayuda a mantener la calma en el momento. Escribe una frase que puedas repetir.", "e.g. I hear you, and my answer is still no.": "p. ej. Te escucho, y mi respuesta sigue siendo no.", "Link copied.": "Enlace copiado.", "Calm minute": "Minuto de calma"});
 
 /* Translate a string when Spanish is on. English passes through untouched. */
 function tr(s) {
@@ -1360,7 +1411,7 @@ function normText(s) { return String(s).replace(/[\s ]+/g, ' ').trim(); }
 
 var origTextNodes = new WeakMap();
 var origAttrs = new WeakMap();
-var SKIP_SELECTOR = '#welcome, #starters, #safetyCard, #consNote, #practiceNote, #milestone, #progLabel, #nextBtn, #planBox, #debriefLine, #nextTools, #saidCount, #navMsg, #result, #tonePreview, #practiceReplies, #checkinLog, #clarityBadge, #clarityTip, #clarityScore, #statementCheck, #toast, .chip, script, style, textarea, #langSelect, .lang-bar';
+var SKIP_SELECTOR = '#legacyCard, #settleBox, #shareReward, #thenNow, #privNote, .listen, #welcome, #starters, #safetyCard, #consNote, #practiceNote, #milestone, #progLabel, #nextBtn, #planBox, #debriefLine, #nextTools, #saidCount, #navMsg, #result, #tonePreview, #practiceReplies, #checkinLog, #clarityBadge, #clarityTip, #clarityScore, #statementCheck, #toast, .chip, script, style, textarea, #langSelect, .lang-bar';
 
 function applyStaticLanguage() {
   var es = currentLang === 'es';
@@ -1757,6 +1808,7 @@ function getData() {
     script: $('script').value.trim(),
     consequence: $('consequence').value.trim(),
     supportNeeded: $('supportNeeded').value.trim(),
+    ifThen: $('ifThen').value.trim(),
     categories: selectedValues('category'),
     feelings: selectedValues('feeling'),
     selfCare: selectedValues('selfcare'),
@@ -1791,6 +1843,7 @@ function buildSummary(data) {
     '',
     tr('If boundary is ignored: ') + (data.consequence || tr('Not provided')),
     tr('Support needed: ') + (data.supportNeeded || tr('Not provided')),
+    (data.ifThen ? L('If they push back, I will say: ', 'Si insisten, diré: ') + data.ifThen : ''),
     tr('Self-care plan: ') + (data.selfCare.length ? data.selfCare.map(function (c) { return tr(c); }).join(', ') : tr('Not selected')),
     '',
     tr('Practice scenario: ') + scenarioLabel(),
@@ -1826,11 +1879,39 @@ function updateAll() {
 
 /* ---------- STORAGE ---------- */
 function saveLocal() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(getData())); } catch (e) {}
+  if (!canSave()) return;
+  var g = getData();
+  var o = {
+    v: 7, saveOn: true, saveWords: $('saveWords').checked, saveName: $('saveName').checked,
+    tone: g.tone, toneSlider: g.toneSlider, categories: g.categories, feelings: g.feelings, selfCare: g.selfCare,
+    practiceScenario: g.practiceScenario, checkins: g.checkins, said: g.said, planTicks: g.planTicks,
+    score: scoreData(g), step: $('saveWords').checked ? g.step : 0
+  };
+  if (o.saveWords) { ['situation', 'need', 'script', 'consequence', 'supportNeeded', 'ifThen'].forEach(function (k) { o[k] = g[k]; }); }
+  if (o.saveName) o.name = g.name;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(o)); } catch (e) {}
 }
 
 function maybeAutoSave() {
-  if ($('autoSaveToggle').checked && $('saveToggle').checked) saveLocal();
+  if (canSave()) saveLocal();
+}
+
+function restoreFrom(d) {
+  ['nameInput:name', 'situation:situation', 'need:need', 'script:script', 'consequence:consequence', 'supportNeeded:supportNeeded', 'ifThen:ifThen'].forEach(function (p) {
+    var q = p.split(':'); if (typeof d[q[1]] === 'string') $(q[0]).value = d[q[1]];
+  });
+  if (d.toneSlider) $('toneSlider').value = d.toneSlider;
+  if (d.tone) {
+    currentTone = d.tone;
+    document.querySelectorAll('.tone-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tone === currentTone); });
+  }
+  if (d.practiceScenario) $('practiceScenario').value = d.practiceScenario;
+  checkins = Array.isArray(d.checkins) ? d.checkins : [];
+  said = (d.said && typeof d.said === 'object') ? d.said : {};
+  if (Array.isArray(d.planTicks) && d.planTicks.length === 7) planTicks = d.planTicks.map(Boolean);
+  setChipSelection('category', d.categories || []);
+  setChipSelection('feeling', d.feelings || []);
+  setChipSelection('selfcare', d.selfCare || []);
 }
 
 function loadLocal() {
@@ -1838,39 +1919,90 @@ function loadLocal() {
     var raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     var d = JSON.parse(raw);
-    if (!d) return;
-    $('nameInput').value = d.name || '';
-    $('situation').value = d.situation || '';
-    $('need').value = d.need || '';
-    $('script').value = d.script || '';
-    $('consequence').value = d.consequence || '';
-    $('supportNeeded').value = d.supportNeeded || '';
-    $('saveToggle').checked = Boolean(d.saveOn);
-    $('autoSaveToggle').checked = d.autoSave !== false;
-    if (d.toneSlider) $('toneSlider').value = d.toneSlider;
-    if (d.tone) {
-      currentTone = d.tone;
-      document.querySelectorAll('.tone-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tone === currentTone); });
-    }
-    if (d.practiceScenario) $('practiceScenario').value = d.practiceScenario;
-    checkins = Array.isArray(d.checkins) ? d.checkins : [];
-    said = (d.said && typeof d.said === 'object') ? d.said : {};
-    if (Array.isArray(d.planTicks) && d.planTicks.length === 7) planTicks = d.planTicks.map(Boolean);
-    resumeStep = typeof d.step === 'number' ? d.step : 0;
-    setChipSelection('category', d.categories || []);
-    setChipSelection('feeling', d.feelings || []);
-    setChipSelection('selfcare', d.selfCare || []);
+    if (!d || d.v !== 7) return;
+    priv = 'p';
+    document.querySelector('input[name="priv"][value="p"]').checked = true;
+    $('saveToggle').checked = true;
+    $('saveWords').checked = !!d.saveWords;
+    $('saveName').checked = !!d.saveName;
+    restoreFrom(d);
+    prevScore = typeof d.score === 'number' ? d.score : null;
+    resumeStep = d.saveWords && typeof d.step === 'number' ? d.step : 0;
   } catch (e) {
     try { localStorage.removeItem(STORAGE_KEY); } catch (e2) {}
   }
 }
 
+function wipeStored() {
+  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(LEGACY_KEY); localStorage.removeItem(DONE_KEY); localStorage.removeItem(DEBRIEF_KEY); } catch (e) {}
+  srClear();
+}
+
+/* older notes from the earlier version of this tool */
+function legacyExists() {
+  try {
+    if (localStorage.getItem(STORAGE_KEY)) return false;
+    return !!(localStorage.getItem(LEGACY_KEY) || localStorage.getItem(DONE_KEY) || localStorage.getItem(DEBRIEF_KEY));
+  } catch (e) { return false; }
+}
+function renderLegacy() {
+  var c = $('legacyCard');
+  if (!c) return;
+  if (step !== 0 || canSave() || !legacyExists()) { c.hidden = true; c.innerHTML = ''; return; }
+  c.hidden = false;
+  c.innerHTML = '<div class="welcome-title">' + esc(L('Older notes found on this device', 'Notas anteriores en este dispositivo')) + '</div>'
+    + '<p>' + esc(L('An earlier version of this tool kept notes here without asking. Bring them back, or forget them?', 'Una versión anterior de esta herramienta guardó notas aquí sin preguntar. ¿Quieres recuperarlas u olvidarlas?')) + '</p>'
+    + '<div class="btn-row"><button type="button" class="btn btn-primary" id="legBring">' + esc(L('Bring them back', 'Recuperarlas')) + '</button>'
+    + '<button type="button" class="btn btn-outline" id="legForget">' + esc(L('Forget them', 'Olvidarlas')) + '</button></div>';
+  $('legBring').addEventListener('click', function () {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null'); } catch (e) {}
+    document.querySelector('input[name="priv"][value="p"]').checked = true; priv = 'p';
+    $('saveToggle').checked = true; $('saveWords').checked = true; $('saveName').checked = !!(d && d.name);
+    if (d) restoreFrom(d);
+    applyPriv(false);
+    try { localStorage.removeItem(LEGACY_KEY); } catch (e) {}
+    saveLocal(); loadDebrief();
+    showToast('Older notes brought back.');
+    showStep(hasDone() ? 0 : 0, false);
+  });
+  $('legForget').addEventListener('click', function () {
+    try { localStorage.removeItem(LEGACY_KEY); localStorage.removeItem(DONE_KEY); localStorage.removeItem(DEBRIEF_KEY); } catch (e) {}
+    showToast('Older notes forgotten.');
+    renderLegacy();
+  });
+}
+
+/* ---------- who is using this device ---------- */
+function applyPriv(user) {
+  var p = priv === 'p';
+  $('saveOpts').hidden = !p;
+  $('nameField').hidden = !p;
+  $('saveWords').disabled = !$('saveToggle').checked;
+  $('saveName').disabled = !$('saveToggle').checked;
+  var pn = $('privNote');
+  pn.hidden = p || !priv;
+  pn.textContent = p ? '' : L('Nothing will be saved. Your PDF will be private.', 'No se guardará nada. Tu PDF será privado.');
+  if (user) {
+    if (!p) {
+      $('saveToggle').checked = false; $('saveWords').checked = false; $('saveName').checked = false;
+      $('nameInput').value = '';
+      wipeStored();
+    }
+    $('discreetPdf').checked = !p;
+  }
+  refreshListen();
+}
+
 function resetTool() {
-  ['nameInput','situation','need','script','consequence','supportNeeded'].forEach(function (id) { $(id).value = ''; });
+  ['nameInput','situation','need','script','consequence','supportNeeded','ifThen'].forEach(function (id) { $(id).value = ''; });
   currentTone = 'warm';
   document.querySelectorAll('.tone-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tone === 'warm'); });
   $('toneSlider').value = 3;
-  $('saveToggle').checked = false;
+  $('saveToggle').checked = false; $('saveWords').checked = false; $('saveName').checked = false; $('ifThen').value = '';
+  priv = ''; welcomeRequested = false; prevScore = null;
+  document.querySelectorAll('input[name="priv"]').forEach(function (r) { r.checked = false; });
+  applyPriv(false); wipeStored();
   $('autoSaveToggle').checked = true;
   $('practiceScenario').value = 'guilt';
   checkins = [];
@@ -1879,11 +2011,9 @@ function resetTool() {
   document.querySelectorAll('.pill[data-safe]').forEach(function (p) { p.setAttribute('aria-pressed', 'false'); });
   $('discreetPdf').checked = false;
   renderSafetyCard();
-  try { localStorage.removeItem(DONE_KEY); localStorage.removeItem(DEBRIEF_KEY); } catch (e) {}
   setChipSelection('category', []);
   setChipSelection('feeling', []);
   setChipSelection('selfcare', []);
-  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   checkStatement();
   updateAll();
   showStep(0, false);
@@ -1905,15 +2035,12 @@ function fallbackCopy(text) {
   return ok;
 }
 
-function copyText(text, msg) {
+function copyText(text, msg, onOk) {
+  function ok() { showToast(msg); if (onOk) onOk(); }
+  function fb() { if (fallbackCopy(text)) ok(); else showToast('Could not copy. Please copy manually.'); }
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(
-      function () { showToast(msg); },
-      function () { showToast(fallbackCopy(text) ? msg : 'Could not copy. Please copy manually.'); }
-    );
-  } else {
-    showToast(fallbackCopy(text) ? msg : 'Could not copy. Please copy manually.');
-  }
+    navigator.clipboard.writeText(text).then(ok, fb);
+  } else { fb(); }
 }
 
 function updateShareLinks() {
@@ -1921,7 +2048,7 @@ function updateShareLinks() {
   var msg = encodeURIComponent(tr('This free Boundary Builder tool helped me find my words: '));
   $('waShare').href = 'https://wa.me/?text=' + msg + url;
   $('fbShare').href = 'https://www.facebook.com/sharer/sharer.php?u=' + url;
-  $('xShare').href = 'https://twitter.com/intent/tweet?text=' + msg + url;
+  $('xShare').href = 'https://x.com/intent/tweet?text=' + msg + url;
   $('liShare').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + url;
   $('tgShare').href = 'https://t.me/share/url?url=' + url + '&text=' + msg;
   $('mailShare').href = 'mailto:?subject=' + encodeURIComponent(tr('Boundary Builder Tool')) + '&body=' + msg + url;
@@ -2041,7 +2168,8 @@ function downloadPDF() {
   }
   showToast('Preparing your PDF...');
 
-  imageToDataUrl(LOGO_URL).catch(function () { return null; }).then(function (logoData) {
+  var pv = !!($('discreetPdf') && $('discreetPdf').checked);
+  (pv ? Promise.resolve(null) : imageToDataUrl(LOGO_URL).catch(function () { return null; })).then(function (logoData) {
     var doc = new jsPDF({ unit: 'pt', format: 'a4' });
     var st = { margin: 40, y: 40, pageW: doc.internal.pageSize.getWidth(), pageH: doc.internal.pageSize.getHeight() };
 
@@ -2053,16 +2181,16 @@ function downloadPDF() {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(15);
     doc.setTextColor(30, 26, 46);
-    doc.text(pdfSafe(tr('Boundary Builder Reflection')), st.margin + 76, st.y + 26);
+    doc.text(pdfSafe(pv ? L('My notes', 'Mis notas') : tr('Boundary Builder Reflection')), st.margin + 76, st.y + 26);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10);
     doc.setTextColor(90, 80, 112);
     doc.text(pdfSafe(tr('Personal reflection summary')), st.margin + 76, st.y + 41);
-    doc.text('emotionalintelligencedeveloper.com', st.margin + 76, st.y + 56);
+    if (!pv) doc.text('emotionalintelligencedeveloper.com', st.margin + 76, st.y + 56);
     drawStick(doc, st.pageW - st.margin - 64, st.y + 3, 64, 'talk', 0, 0);
     st.y += 86;
 
-    if (data.name) {
+    if (data.name && !pv) {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11);
       doc.setTextColor(30, 26, 46);
@@ -2090,6 +2218,7 @@ function downloadPDF() {
       [tr('Tone'), getToneLabel() + tr(', level ') + data.toneSlider + '/5'],
       [tr('Boundary statement'), data.script || tr('Not written')],
       [tr('If boundary is ignored'), data.consequence || tr('Not provided')],
+      [L('If they push back, I will say', 'Si insisten, diré'), data.ifThen || tr('Not provided')],
       [tr('Support needed'), data.supportNeeded || tr('Not provided')],
       [tr('Self-care plan'), data.selfCare.length ? data.selfCare.map(function (c) { return tr(c); }).join(', ') : tr('Not selected')]
     ];
@@ -2134,6 +2263,7 @@ function downloadPDF() {
       if (debrief.next) { st.y += 4; pdfText(doc, st, L('My next small step', 'Mi próximo paso pequeño'), 0, true); pdfText(doc, st, debrief.next, 0, false); }
     }
 
+    if (!pv) {
     pdfHeading(doc, st, L('Where to go next', 'A dónde ir después'), 150);
     nextToolList().forEach(function (tl) {
       if (st.y > st.pageH - 80) { doc.addPage(); st.y = st.margin; }
@@ -2143,6 +2273,7 @@ function downloadPDF() {
       st.y += 14;
     });
     st.y += 4;
+    }
 
     if (st.y > st.pageH - 160) { doc.addPage(); st.y = st.margin; }
     st.y += 4;
@@ -2168,7 +2299,7 @@ function downloadPDF() {
        'A boundary works best when the consequence is something you can realistically do. Small, consistent follow-through, and kindness to yourself on the days it is hard, helps you trust your own words.']
     ];
     educational.forEach(function (e) { pdfPara(doc, st, tr(e[0]), tr(e[1])); });
-    pdfPara(doc, st, L('Sources and further reading', 'Fuentes y lecturas'), L('Linehan, M. M. (2015). DBT Skills Training Manual (2nd ed.). Guilford Press. This page gives general education only and is not therapy. If setting boundaries has become frightening or unsafe, a counsellor or helpline can help you plan.', 'Linehan, M. M. (2015). DBT Skills Training Manual (2.ª ed.). Guilford Press. Esta página ofrece solo educación general y no es terapia. Si poner límites se ha vuelto aterrador o inseguro, un orientador o una línea de ayuda puede ayudarte a planearlo.'));
+    pdfPara(doc, st, L('Sources and further reading', 'Fuentes y lecturas'), L('Linehan, M. M. (2015). DBT Skills Training Manual (2nd ed.). Guilford Press. Gollwitzer, P. M., & Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. Advances in Experimental Social Psychology, 38, 69-119. This page gives general education only and is not therapy. If setting boundaries has become frightening or unsafe, a counsellor or helpline can help you plan.', 'Linehan, M. M. (2015). DBT Skills Training Manual (2.ª ed.). Guilford Press. Gollwitzer, P. M. y Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. Advances in Experimental Social Psychology, 38, 69-119. Esta página ofrece solo educación general y no es terapia. Si poner límites se ha vuelto aterrador o inseguro, un orientador o una línea de ayuda puede ayudarte a planearlo.'));
 
     if (st.y > st.pageH - 110) { doc.addPage(); st.y = st.margin; }
     doc.setDrawColor(200, 176, 224);
@@ -2177,7 +2308,7 @@ function downloadPDF() {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
     doc.setTextColor(111, 82, 144);
-    doc.text(pdfSafe(tr('More free wellbeing resources')), st.margin, st.y);
+    doc.text(pdfSafe(pv ? L('Need urgent help?', '¿Necesitas ayuda urgente?') : tr('More free wellbeing resources')), st.margin, st.y);
     st.y += 13;
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
@@ -2188,7 +2319,7 @@ function downloadPDF() {
       'Audio books: emotionalintelligencedeveloper.com/recommended-books/',
       'Support this project: patreon.com/clivengwenya',
       'Need urgent help? Find a helpline: findahelpline.com'
-    ].forEach(function (line) { doc.text(pdfSafe(tr(line)), st.margin, st.y); st.y += 13; });
+    ].filter(function (l) { return !pv || /findahelpline/.test(l); }).forEach(function (line) { doc.text(pdfSafe(tr(line)), st.margin, st.y); st.y += 13; });
 
     var total = doc.getNumberOfPages();
     for (var i = 1; i <= total; i++) {
@@ -2200,15 +2331,148 @@ function downloadPDF() {
       doc.setTextColor(103, 92, 122);
       doc.text(pdfSafe(tr('This tool supports reflection and self-awareness. Not a substitute for professional advice.')), st.margin, st.pageH - 14);
       doc.setFont('helvetica', 'bold');
-      doc.text('emotionalintelligencedeveloper.com', st.margin, st.pageH - 26);
+      if (!pv) doc.text('emotionalintelligencedeveloper.com', st.margin, st.pageH - 26);
       doc.setFont('helvetica', 'italic');
       doc.text(pdfSafe(tr('Page ') + i + tr(' of ') + total), st.pageW - st.margin, st.pageH - 26, { align: 'right' });
     }
 
-    doc.save(tr('boundary-builder-reflection.pdf'));
+    doc.save('my-notes.pdf');
     showToast('PDF downloaded.');
     afterPdf();
   });
+}
+
+
+/* ---------- quick exit ---------- */
+function quickExit() { try { document.documentElement.style.display = 'none'; } catch (e) {} window.location.replace('https://www.google.com/'); }
+var escTimes = [];
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape' && e.key !== 'Esc') return;
+  if (document.querySelector('.eidhub-ov.eidhub-show')) return;
+  var now = Date.now();
+  escTimes = escTimes.filter(function (x) { return now - x < 2000; });
+  escTimes.push(now);
+  if (escTimes.length >= 3) quickExit();
+});
+$('quickExit').addEventListener('click', quickExit);
+
+/* ---------- one calm minute (4 in, 6 out, no hold) ---------- */
+var settleOn = false, settleTimer = null, settleIdx = 0, settleDone = false, settleStart = 0;
+var SETTLE_REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function settlePhases() { return [{ k: L('Breathe in slowly (4)', 'Inhala despacio (4)'), ms: 4000, sc: 1 }, { k: L('Breathe out slowly (6)', 'Exhala despacio (6)'), ms: 6000, sc: 0.6 }]; }
+function renderSettle() {
+  var box = $('settleBox'); if (!box) return;
+  var show = step === 9;
+  box.hidden = !show;
+  if (!show) { stopSettle(true); box.innerHTML = ''; return; }
+  var ph = settlePhases(), cur = settleOn ? ph[(settleIdx - 1 + ph.length) % ph.length] : null;
+  box.innerHTML = '<p>' + esc(L('Before you practise, you can take one calm minute. It is optional.', 'Antes de practicar, puedes tomarte un minuto de calma. Es opcional.')) + '</p>'
+    + '<div class="settle-stage"><div class="settle-circle" id="settleCircle"></div></div>'
+    + '<div class="settle-label" id="settleLabel" aria-live="polite">' + esc(settleDone ? L('Well done. Notice how your shoulders feel, then carry on when you are ready.', 'Bien hecho. Fíjate en cómo sientes los hombros y sigue cuando quieras.') : (cur ? cur.k : L('Ready when you are', 'Cuando quieras'))) + '</div>'
+    + '<button type="button" class="btn btn-outline" id="settleBtn">' + esc(settleOn ? L('Stop', 'Parar') : L('Start one calm minute', 'Empezar un minuto de calma')) + '</button>';
+  $('settleBtn').addEventListener('click', function () { if (settleOn) stopSettle(false); else startSettle(); });
+  if (settleOn && cur) $('settleCircle').style.transform = 'scale(' + cur.sc + ')';
+}
+function settleStep() {
+  if (!settleOn) return;
+  if (Date.now() - settleStart >= 58000 && settleIdx % 2 === 0) { settleDone = true; stopSettle(false); return; }
+  var ph = settlePhases(), p = ph[settleIdx % ph.length], lab = $('settleLabel'), c = $('settleCircle');
+  if (lab) lab.textContent = p.k;
+  if (c) { c.style.transition = SETTLE_REDUCE ? 'none' : 'transform ' + p.ms + 'ms ease-in-out'; c.style.transform = 'scale(' + p.sc + ')'; }
+  settleIdx++;
+  settleTimer = setTimeout(settleStep, p.ms);
+}
+function startSettle() { settleOn = true; settleDone = false; settleIdx = 0; settleStart = Date.now(); var b = $('settleBtn'); if (b) b.textContent = L('Stop', 'Parar'); settleStep(); }
+function stopSettle(silent) {
+  clearTimeout(settleTimer); settleTimer = null;
+  var was = settleOn; settleOn = false;
+  if (silent) { settleDone = false; return; }
+  if (was) {
+    var c = $('settleCircle'); if (c) { c.style.transition = SETTLE_REDUCE ? 'none' : 'transform 1000ms ease-in-out'; c.style.transform = 'scale(0.6)'; }
+    var lab = $('settleLabel'); if (lab) lab.textContent = settleDone ? L('Well done. Notice how your shoulders feel, then carry on when you are ready.', 'Bien hecho. Fíjate en cómo sientes los hombros y sigue cuando quieras.') : L('Ready when you are', 'Cuando quieras');
+    var b = $('settleBtn'); if (b) b.textContent = L('Start one calm minute', 'Empezar un minuto de calma');
+  }
+}
+
+/* ---------- then and now ---------- */
+function renderThenNow() {
+  var el = $('thenNow'); if (!el) return;
+  if (prevScore === null || step !== SUMMARY) { el.hidden = true; el.textContent = ''; return; }
+  var cur = scoreData(getData());
+  el.hidden = false;
+  el.innerHTML = '<strong>' + esc(L('Then and now', 'Antes y ahora')) + ':</strong> ' + esc(L('last time your boundary clarity was ' + prevScore + '/100. Now it is ' + cur + '/100.', 'la última vez tu claridad de límite era ' + prevScore + '/100. Ahora es ' + cur + '/100.')) + (cur > prevScore ? ' ' + esc(L('That is progress.', 'Eso es un avance.')) : '');
+}
+
+/* ---------- listen buttons (only on a private device) ---------- */
+var listenReady = false;
+function speakText(t) {
+  if (!window.speechSynthesis) return;
+  if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); return; }
+  var u = new SpeechSynthesisUtterance(t);
+  u.lang = currentLang === 'es' ? 'es-ES' : 'en-US'; u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
+function addListen() {
+  if (listenReady) return; listenReady = true;
+  document.querySelectorAll('.part .question, .part .chips-card, .part .practice-card').forEach(function (q) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'listen'; b.hidden = true;
+    b.addEventListener('click', function () {
+      var lab = q.querySelector('.question-label, .chips-label'), hint = q.querySelector('.question-hint, .chips-hint');
+      var t = (lab ? lab.textContent : '') + '. ' + (hint ? hint.textContent : '');
+      if (q.classList.contains('practice-card')) t += ' ' + Array.prototype.map.call(q.querySelectorAll('.reply-text'), function (x) { return x.textContent; }).join('. ');
+      speakText(t);
+    });
+    q.appendChild(b);
+  });
+}
+function refreshListen() {
+  addListen();
+  var ok = priv === 'p' && !!window.speechSynthesis;
+  document.querySelectorAll('.listen').forEach(function (b) { b.hidden = !ok; b.textContent = '🔊 ' + L('Listen to this question', 'Escuchar esta pregunta'); });
+}
+
+/* ---------- spread the word: a gentle thank-you, counts kept only when saving is on ---------- */
+var SHARE_TOTAL_KEY = 'eidShareTotalV1', SHARE_TOOL_KEY = 'eidShareBoundaryV1';
+var SR_MILES = [1, 3, 5, 10, 25], srMine = 0, srLast = 0;
+function srRead(k) { try { return parseInt(localStorage.getItem(k), 10) || 0; } catch (e) { return 0; } }
+function srClear() { try { localStorage.removeItem(SHARE_TOTAL_KEY); localStorage.removeItem(SHARE_TOOL_KEY); } catch (e) {} }
+var SR_G = [
+  ['A gift for you: "No" is a complete sentence, and you can say it kindly.', 'Un regalo para ti: "No" es una frase completa, y puedes decirla con amabilidad.'],
+  ['A gift for you: protecting your energy is not selfish. It is how you keep showing up.', 'Un regalo para ti: proteger tu energía no es egoísmo. Es lo que te permite seguir presente.'],
+  ['A gift for you: you can care about someone and still hold a limit.', 'Un regalo para ti: puedes querer a alguien y aun así mantener un límite.'],
+  ['A gift for you: feeling uneasy after a boundary is often growth, not proof you were wrong.', 'Un regalo para ti: sentir incomodidad tras poner un límite suele ser crecimiento, no prueba de que te equivocaste.'],
+  ['A gift for you: you do not owe anyone a long explanation.', 'Un regalo para ti: no le debes a nadie una explicación larga.'],
+  ['A gift for you: small, calm and repeated beats big and perfect.', 'Un regalo para ti: pequeño, tranquilo y repetido gana a grande y perfecto.'],
+  ['A gift for you: you are allowed to change your limits as you grow.', 'Un regalo para ti: puedes cambiar tus límites a medida que creces.'],
+  ['A gift for you: people who respect you will respect your limits.', 'Un regalo para ti: quienes te respetan respetarán tus límites.']
+];
+var SR_M = {
+  1: ['Your first share. Someone you care about may find their words because of you.', 'Tu primera vez compartiéndola. Alguien a quien quieres puede encontrar sus palabras gracias a ti.'],
+  3: ['Three shares. You are helping people feel allowed to set limits.', 'Tres veces. Estás ayudando a que otras personas se sientan con derecho a poner límites.'],
+  5: ['Five shares. Thank you for helping others protect their energy.', 'Cinco veces. Gracias por ayudar a otras personas a proteger su energía.'],
+  10: ['Ten shares. That is real kindness, and it adds up.', 'Diez veces. Eso es amabilidad de verdad, y se acumula.'],
+  25: ['Twenty-five shares. You are making healthy boundaries easier to learn.', 'Veinticinco veces. Estás haciendo más fácil aprender a poner límites sanos.']
+};
+function renderShareReward(pop) {
+  var box = $('shareReward'); if (!box || srMine < 1) return;
+  var total = canSave() ? srRead(SHARE_TOTAL_KEY) : srMine;
+  var m = SR_M[srMine] || SR_G[(srMine - 1) % 8];
+  box.innerHTML = '<div class="sr-t">' + esc(L('Thank you for sharing this.', 'Gracias por compartir esto.')) + '</div>'
+    + '<div>' + esc(L('Someone may need these words today.', 'Alguien puede necesitar estas palabras hoy.')) + '</div>'
+    + '<div class="sr-g">' + esc(L(m[0], m[1])) + '</div>'
+    + '<div class="sr-c">' + esc(L('Shares from you: ' + srMine, 'Veces que lo has compartido: ' + srMine)) + ' · ' + esc(L('Across all EID tools: ' + total, 'En todas las herramientas EID: ' + total)) + '</div>';
+  box.hidden = false; box.classList.remove('pop');
+  if (pop) { void box.offsetWidth; box.classList.add('pop'); }
+}
+function onShared() {
+  var now = Date.now();
+  if (now - srLast < 15000) return;
+  srLast = now;
+  if (canSave()) {
+    srMine = srRead(SHARE_TOOL_KEY) + 1;
+    try { localStorage.setItem(SHARE_TOOL_KEY, String(srMine)); localStorage.setItem(SHARE_TOTAL_KEY, String(srRead(SHARE_TOTAL_KEY) + 1)); } catch (e) {}
+  } else { srMine += 1; }
+  renderShareReward(true);
 }
 
 /* ---------- EVENTS ---------- */
@@ -2235,7 +2499,7 @@ document.querySelectorAll('.tone-btn').forEach(function (btn) {
 
 $('toneSlider').addEventListener('input', function () { updateAll(); maybeAutoSave(); });
 
-['situation','need','consequence','supportNeeded','nameInput'].forEach(function (id) {
+['situation','need','consequence','supportNeeded','nameInput','ifThen'].forEach(function (id) {
   $(id).addEventListener('input', function () { updateAll(); maybeAutoSave(); });
 });
 
@@ -2273,10 +2537,15 @@ $('clearCheckins').addEventListener('click', function () {
   showToast('Check-in log cleared.');
 });
 
-$('saveToggle').addEventListener('change', function () {
-  if ($('saveToggle').checked) { saveLocal(); showToast('Saving on this device.'); }
-  else { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} showToast('Saved data removed from this device.'); }
+document.querySelectorAll('input[name="priv"]').forEach(function (r) {
+  r.addEventListener('change', function () { priv = r.value; $('navMsg').textContent = ''; applyPriv(true); renderLegacy(); });
 });
+$('saveToggle').addEventListener('change', function () {
+  if ($('saveToggle').checked) { applyPriv(false); saveLocal(); showToast('Saving on this device.'); }
+  else { $('saveWords').checked = false; $('saveName').checked = false; applyPriv(false); wipeStored(); showToast('Saved data removed from this device.'); }
+});
+$('saveWords').addEventListener('change', function () { saveLocal(); if (!$('saveWords').checked) { debrief.win = debrief.win; saveDebrief(); } });
+$('saveName').addEventListener('change', function () { saveLocal(); });
 
 $('autoSaveToggle').addEventListener('change', function () {
   showToast($('autoSaveToggle').checked ? 'Auto-save on.' : 'Auto-save off.');
@@ -2286,11 +2555,12 @@ $('autoSaveToggle').addEventListener('change', function () {
 $('downloadPdf').addEventListener('click', downloadPDF);
 $('resetBtn').addEventListener('click', resetTool);
 $('copyOutput').addEventListener('click', function () { copyText($('result').textContent, 'Summary copied.'); });
-$('copyLink').addEventListener('click', function () { copyText(window.location.href, 'Link copied.'); });
+$('copyLink').addEventListener('click', function () { copyText(window.location.href, 'Link copied.', onShared); });
+['waShare', 'fbShare', 'xShare', 'liShare', 'tgShare', 'mailShare'].forEach(function (id) { $(id).addEventListener('click', onShared); });
 
 $('langSelect').addEventListener('change', function () { setLanguage($('langSelect').value, true); });
 
-$('nextBtn').addEventListener('click', function () { if (step >= TOTAL) showStep(SUMMARY, true); else showStep(step + 1, true); });
+$('nextBtn').addEventListener('click', function () { if (step === 0 && !priv) { $('navMsg').textContent = L('Please choose one option above so I know what to keep.', 'Elige una opción arriba para saber qué guardar.'); return; } if (step >= TOTAL) showStep(SUMMARY, true); else showStep(step + 1, true); });
 $('skipBtn').addEventListener('click', function () { if (step >= TOTAL) showStep(SUMMARY, true); else showStep(step + 1, true); });
 $('backBtn').addEventListener('click', function () { showStep(Math.max(0, step - 1), true); });
 $('changeBtn').addEventListener('click', function () { showStep(1, true); });
@@ -2298,6 +2568,7 @@ $('changeBtn').addEventListener('click', function () { showStep(1, true); });
 initLanguage();
 updateShareLinks();
 loadLocal();
+applyPriv(false);
 loadDebrief();
 checkStatement();
 updateAll();

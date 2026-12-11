@@ -242,6 +242,30 @@
   .cft-srcbox summary { cursor: pointer; color: var(--brand); font-size: 17px; }
   .cft-srcbox ul { margin: 8px 0 8px 18px; padding: 0; }
   .cft-srcbox li { font-size: 14px; color: var(--muted); margin-bottom: 6px; line-height: 1.5; }
+
+  .cft-settle { background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 14px 16px; margin: 0 0 14px; text-align: center; }
+  .cft-settle[hidden], .cft-share-reward[hidden], .cft-wb-happen[hidden] { display: none; }
+  .cft-settle p { margin: 0 0 8px; font-size: 16px; color: var(--muted); }
+  .cft-settle-stage { display: flex; align-items: center; justify-content: center; height: 110px; }
+  .cft-settle-circle { width: 84px; height: 84px; border-radius: 50%; background: var(--courage-mid); border: 3px solid var(--courage); transform: scale(0.6); }
+  .cft-settle-label { min-height: 26px; color: #4f4580; font-size: 16px; margin: 2px 0 10px; }
+  .cft-ladder-intro { font-size: 16px; color: var(--muted); margin: 6px 0 12px; }
+  .cft-ratehint { margin-top: 10px; }
+  .cft-rate { width: 100%; min-height: 48px; font-size: 16px; }
+  .cft-ask { background: var(--courage-light); border: 1px solid var(--courage-mid); border-radius: var(--radius-md); padding: 14px 16px; margin: 16px 0; }
+  .cft-ask h3 { font-weight: normal; color: #4f4580; font-size: 1.15rem; margin: 0 0 6px; }
+  .cft-ask textarea { width: 100%; box-sizing: border-box; font-size: 16px; margin-bottom: 8px; }
+  .cft-wb-happen { margin: 10px 0; }
+  .cft-wb-happen label { display: block; font-size: 16px; margin-bottom: 4px; color: var(--text); }
+  .cft-wb-happen textarea { width: 100%; box-sizing: border-box; font-size: 16px; }
+  .cft-next-support { margin: 14px 0 8px; font-size: 15px; color: var(--muted); font-style: italic; }
+  .cft-next a.cft-next-patreon { display: inline-block; background: #b3501a; color: #fff; border: 1px solid #b3501a; font-weight: bold; padding: 10px 18px; margin: 0; }
+  .cft-share-reward { margin: 14px auto 6px; max-width: 460px; padding: 14px 16px; border-radius: 12px; background: var(--courage-light); border: 1px solid var(--courage-mid); color: var(--text); text-align: center; font-size: 15px; line-height: 1.55; }
+  .cft-share-reward .sr-t { font-weight: 700; color: #4f4580; margin-bottom: 4px; }
+  .cft-share-reward .sr-g { font-style: italic; margin: 6px 0; }
+  .cft-share-reward .sr-c { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  @media (prefers-reduced-motion: no-preference) { .cft-share-reward.pop { animation: cftsrpop .5s ease-out; } }
+  @keyframes cftsrpop { 0% { transform: scale(.94); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
   .cft-next { margin-top: 16px; background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 14px 16px; }
   .cft-next h3 { font-weight: normal; color: var(--brand); font-size: 1.15rem; margin: 0 0 6px; }
   .cft-next p { font-size: 16px; color: var(--muted); margin: 0 0 10px; }
@@ -317,6 +341,12 @@
         <button type="button" class="cft-btn cft-btn-outline" data-out="not" data-i18n="wb_not">Not yet</button>
       </div>
       <p class="cft-wb-reply" id="cftWbReply" hidden></p>
+      <div class="cft-wb-happen" id="cftWbHappen" hidden>
+        <label for="cftHappened" data-i18n="wb_hp_l">What did you fear would happen, and what actually happened?</label>
+        <p class="cft-hint" id="cftWbForecast"></p>
+        <textarea id="cftHappened" maxlength="400" placeholder="What I feared... and what happened..." data-i18n-ph="wb_hp_ph"></textarea>
+        <p class="cft-soft" data-i18n="wb_hp_n">This goes into your next reflection and PDF. It is not sent anywhere.</p>
+      </div>
       <div class="cft-wb-btns">
         <button type="button" class="cft-btn cft-btn-outline" id="cftWbWords" hidden data-i18n="wb_words">Bring my written answers back</button>
         <button type="button" class="cft-btn cft-btn-outline" id="cftWbForget" data-i18n="wb_forget">Remove saved results from this device</button>
@@ -336,6 +366,13 @@
     <div class="cft-fig" data-fig="think"></div>
     <h2 class="cft-card-title"><span class="cft-num">1</span> <span data-i18n="p1_h">The fear</span></h2>
     <div class="cft-question">
+      <label class="cft-question-label" for="cftAvoid" data-i18n="avoid_l">What have you been putting off because of this fear, and what has it cost you so far? (optional)</label>
+      <p class="cft-hint" data-i18n="avoid_h">Avoiding brings relief today, but the cost can grow quietly. Putting it into words is already a first step.</p>
+      <button type="button" class="cft-listen" data-listen><span aria-hidden="true">&#128266;</span> <span data-i18n="listen_q">Listen to this question</span></button>
+      <textarea id="cftAvoid" maxlength="600" placeholder="What I have been leaving for later..." data-i18n-ph="avoid_ph"></textarea>
+      <div class="cft-counter" data-for="cftAvoid"></div>
+    </div>
+    <div class="cft-question">
       <label class="cft-question-label" for="cftFear" data-i18n="q1">1. What fear feels strongest right now?</label>
       <p class="cft-hint" data-i18n="q1h">Fear of failing, rejection, conflict, uncertainty, or whatever feels most present for you.</p>
       <button type="button" class="cft-listen" data-listen><span aria-hidden="true">&#128266;</span> <span data-i18n="listen_q">Listen to this question</span></button>
@@ -352,6 +389,7 @@
       </div>
       <div class="cft-scale-ends"><span data-i18n="qi_lo">Barely there</span><span data-i18n="qi_hi">Very strong</span></div>
     </div>
+    <div class="cft-settle" id="cftSettle1" hidden></div>
     <div class="cft-btn-row cft-nav"><button type="button" class="cft-btn cft-btn-outline" data-back data-i18n="back">Back</button><button type="button" class="cft-btn cft-btn-courage" data-next data-i18n="next">Next</button></div>
   </section>
 
@@ -371,6 +409,20 @@
       <button type="button" class="cft-listen" data-listen><span aria-hidden="true">&#128266;</span> <span data-i18n="listen_q">Listen to this question</span></button>
       <textarea id="cftImpact" maxlength="600" placeholder="How does it show up in your daily life?" data-i18n-ph="q3ph"></textarea>
       <div class="cft-counter" data-for="cftImpact"></div>
+    </div>
+    <div class="cft-question">
+      <label class="cft-question-label" for="cftForecast" data-i18n="fc_l">What do you fear will happen?</label>
+      <p class="cft-hint" data-i18n="fc_h">Your mind makes a forecast. Write it as it sounds, so you can test it later. (optional)</p>
+      <button type="button" class="cft-listen" data-listen><span aria-hidden="true">&#128266;</span> <span data-i18n="listen_q">Listen to this question</span></button>
+      <textarea id="cftForecast" maxlength="600" placeholder="The worst I think could happen..." data-i18n-ph="fc_ph"></textarea>
+      <div class="cft-counter" data-for="cftForecast"></div>
+    </div>
+    <div class="cft-question">
+      <label class="cft-question-label" for="cftOther" data-i18n="oth_l">What else could be true? What might happen instead?</label>
+      <p class="cft-hint" data-i18n="oth_h">A more likely outcome, or one that is not as bad as it feels. (optional)</p>
+      <button type="button" class="cft-listen" data-listen><span aria-hidden="true">&#128266;</span> <span data-i18n="listen_q">Listen to this question</span></button>
+      <textarea id="cftOther" maxlength="600" placeholder="Another possibility..." data-i18n-ph="oth_ph"></textarea>
+      <div class="cft-counter" data-for="cftOther"></div>
     </div>
     <div class="cft-btn-row cft-nav"><button type="button" class="cft-btn cft-btn-outline" data-back data-i18n="back">Back</button><button type="button" class="cft-btn cft-btn-courage" data-next data-i18n="next">Next</button></div>
   </section>
@@ -399,11 +451,30 @@
     <div class="cft-fig" data-fig="think"></div>
     <h2 class="cft-card-title"><span class="cft-num">4</span> <span data-i18n="p4_h">Your courage step</span></h2>
     <div class="cft-question">
-      <label class="cft-question-label" for="cftCourage" data-i18n="q6">6. What is one small act of courage you can take in the next 24 to 72 hours?</label>
-      <p class="cft-hint" data-i18n="q6h">Keep it specific, realistic, and kind to yourself.</p>
+      <label class="cft-question-label" for="cftCourage" data-i18n="q6">6. Step 1: what is one small act of courage you can take in the next 24 to 72 hours?</label>
+      <p class="cft-hint" data-i18n="q6h">Think of it as a small experiment: you try it, and you see what actually happens. Keep it specific, realistic and kind to yourself.</p>
       <button type="button" class="cft-listen" data-listen><span aria-hidden="true">&#128266;</span> <span data-i18n="listen_q">Listen to this question</span></button>
       <textarea id="cftCourage" maxlength="600" placeholder="Even the smallest step counts..." data-i18n-ph="q6ph"></textarea>
       <div class="cft-counter" data-for="cftCourage"></div>
+      <p class="cft-hint cft-ratehint" id="cftRtH1" data-i18n="qrate">How scary does this step feel, from 0 (not scary) to 10 (very scary)?</p>
+      <select id="cftRt1" class="cft-rate" aria-describedby="cftRtH1"><option value="" data-i18n="rate0">Choose 0 to 10 (optional)</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+    </div>
+    <p class="cft-ladder-intro"><b data-i18n="lad_h">Your ladder: three rungs</b><br><span data-i18n="lad_p">Start with the smallest rung. The other two are optional, for when the first one feels okay. You can rate how scary each one feels.</span></p>
+    <div class="cft-question">
+      <label class="cft-question-label" for="cftMid" data-i18n="mid_l">Step 2, the next rung (optional)</label>
+      <p class="cft-hint" data-i18n="mid_h">A little harder than step 1. Only when step 1 feels okay.</p>
+      <button type="button" class="cft-listen" data-listen><span aria-hidden="true">&#128266;</span> <span data-i18n="listen_q">Listen to this question</span></button>
+      <input type="text" id="cftMid" maxlength="200" placeholder="The next rung" data-i18n-ph="mid_ph" />
+      <p class="cft-hint cft-ratehint" id="cftRtH2" data-i18n="qrate">How scary does this step feel, from 0 (not scary) to 10 (very scary)?</p>
+      <select id="cftRt2" class="cft-rate" aria-describedby="cftRtH2"><option value="" data-i18n="rate0">Choose 0 to 10 (optional)</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+    </div>
+    <div class="cft-question">
+      <label class="cft-question-label" for="cftStretch" data-i18n="str_l">Step 3, the stretch (optional)</label>
+      <p class="cft-hint" data-i18n="str_h">The hardest rung. There is no rush to reach it.</p>
+      <button type="button" class="cft-listen" data-listen><span aria-hidden="true">&#128266;</span> <span data-i18n="listen_q">Listen to this question</span></button>
+      <input type="text" id="cftStretch" maxlength="200" placeholder="The stretch rung" data-i18n-ph="str_ph" />
+      <p class="cft-hint cft-ratehint" id="cftRtH3" data-i18n="qrate">How scary does this step feel, from 0 (not scary) to 10 (very scary)?</p>
+      <select id="cftRt3" class="cft-rate" aria-describedby="cftRtH3"><option value="" data-i18n="rate0">Choose 0 to 10 (optional)</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
     </div>
     <div class="cft-question">
       <label class="cft-question-label" for="cftWhen" data-i18n="qw">When and where will you do it? (optional)</label>
@@ -463,6 +534,7 @@
       <div class="cft-scale-ends"><span data-i18n="qi_lo">Barely there</span><span data-i18n="qi_hi">Very strong</span></div>
       <p class="cft-soft" id="cftAfterMsg"></p>
     </div>
+    <div class="cft-settle" id="cftSettle6" hidden></div>
     <div class="cft-question">
       <label class="cft-question-label" for="cftCheckin" data-i18n="qc">When would you like to check back in with how it went?</label>
       <p class="cft-hint" data-i18n="qch">Come back to this tool on that day. It will ask how your step went.</p>
@@ -494,6 +566,15 @@
     <p class="cft-lead" data-i18n="plan_lead">Tick each one as you do it. Ticking is for you, it shows how far you have come.</p>
     <div class="cft-plan" id="cftPlanBox"></div>
     <button type="button" class="cft-listen" id="cftListenPlan"><span aria-hidden="true">&#128266;</span> <span data-i18n="listen_plan">Listen to my plan</span></button>
+    <div class="cft-ask">
+      <h3 data-i18n="ask_h">Ask someone to check in</h3>
+      <p class="cft-soft" data-i18n="ask_p">Telling one person makes a step more likely to happen. Here is a message you can edit and send.</p>
+      <textarea id="cftAskText" maxlength="600" rows="5"></textarea>
+      <div class="cft-btn-row">
+        <button type="button" class="cft-btn cft-btn-outline" id="cftAskCopy" data-i18n="ask_copy">Copy message</button>
+        <button type="button" class="cft-btn cft-btn-outline" id="cftRemindBtn" data-i18n="ask_cal">Add a reminder to my calendar</button>
+      </div>
+    </div>
     <details class="cft-srcbox">
       <summary data-i18n="src_h">Sources behind this tool</summary>
       <ul id="cftSrcList"></ul>
@@ -520,6 +601,7 @@
       <a class="cft-link" href="https://emotionalintelligencedeveloper.com/help-page/" target="_blank" rel="noopener" data-i18n="l_help">Help</a>
       <a class="cft-link" href="https://findahelpline.com/" target="_blank" rel="noopener" data-i18n="l_helpline">Find a helpline</a>
     </div>
+    <div class="cft-section-label" data-i18n="share_l">Share this tool</div>
     <div class="cft-footer-share">
       <button type="button" class="cft-btn cft-btn-share" id="cftCopyLinkBtn" data-i18n="btn_link">Copy link</button>
       <a class="cft-btn cft-btn-share" id="cftWa" target="_blank" rel="noopener">WhatsApp</a>
@@ -529,6 +611,7 @@
       <a class="cft-btn cft-btn-share" id="cftTg" target="_blank" rel="noopener">Telegram</a>
       <a class="cft-btn cft-btn-share" id="cftEm" target="_blank" rel="noopener" data-i18n="email">Email</a>
     </div>
+    <div class="cft-share-reward" id="cftShareReward" role="status" aria-live="polite" hidden></div>
     <p class="cft-credit">
       <span data-i18n="credit1">Created by</span> <a class="cft-link" href="https://emotionalintelligencedeveloper.com/">Emotional Intelligence Developer</a>
     </p>
@@ -654,7 +737,7 @@ Object.assign(CFT_ES, {"s0_h": "Antes de empezar", "s0_lead": "Esto lleva unos m
 
 /* ---------- safety check ---------- */
 function cftNeedsSafetyNote(d) {
-  var all = cftNorm([d.fear, d.trigger, d.impact, d.strength, d.support, d.courage].join(' '));
+  var all = cftNorm([d.avoid, d.fear, d.trigger, d.impact, d.forecast, d.other, d.strength, d.support, d.courage, d.mid, d.stretch, d.happened].join(' '));
   var patterns = [
     'suicid', 'kill myself', 'end my life', 'ending my life', 'want to die', 'wanna die',
     'better off dead', 'no reason to live', 'self harm', 'self-harm', 'selfharm',
@@ -786,8 +869,8 @@ function cftGuidIntensity(n) {
 /* ===================== Upgrade: guided flow, saving, results, PDF ===================== */
 var CFT_HIST_KEY = 'courageToolV7';
 var CFT_OLD_KEY = 'courageToolV6';
-var CFT_KEYS = ['name', 'fear', 'trigger', 'impact', 'strength', 'support', 'courage', 'when', 'small'];
-var CFT_WORD_KEYS = ['fear', 'trigger', 'impact', 'strength', 'support', 'courage', 'when', 'small'];
+var CFT_KEYS = ['name', 'avoid', 'fear', 'trigger', 'impact', 'forecast', 'other', 'strength', 'support', 'courage', 'mid', 'stretch', 'when', 'small', 'happened'];
+var CFT_WORD_KEYS = ['avoid', 'fear', 'trigger', 'impact', 'forecast', 'other', 'strength', 'support', 'courage', 'mid', 'stretch', 'when', 'small', 'happened'];
 function cftId(k) { return 'cft' + k.charAt(0).toUpperCase() + k.slice(1); }
 var CFT_STEPS = ['cftS0', 'cftS1', 'cftS2', 'cftS3', 'cftS4', 'cftS5', 'cftS6'];
 var cftStep = 0, cftView = 'step', cftPriv = null;
@@ -796,6 +879,7 @@ var cftTicks = [], cftPdfDone = false, cftPrev = null, cftSaved = false;
 
 var CFT_SOURCES = [
   'Gollwitzer, P. M., & Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. Advances in Experimental Social Psychology, 38, 69-119.',
+  'Craske, M. G., Treanor, M., Conway, C. C., Zbozinek, T., & Vervliet, B. (2014). Maximizing exposure therapy: An inhibitory learning approach. Behaviour Research and Therapy, 58, 10-23.',
   'Weick, K. E. (1984). Small wins: Redefining the scale of social problems. American Psychologist, 39(1), 40-49.',
   'Bandura, A. (1977). Self-efficacy: Toward a unifying theory of behavioral change. Psychological Review, 84(2), 191-215.',
   'Lieberman, M. D., Eisenberger, N. I., Crockett, M. J., et al. (2007). Putting feelings into words: Affect labeling disrupts amygdala activity in response to affective stimuli. Psychological Science, 18(5), 421-428.',
@@ -852,6 +936,7 @@ function cftGetData() {
   var c = document.querySelector('input[name="cftPace"]:checked');
   d.pace = c ? c.value : '';
   d.checkin = cftEl('cftCheckin').value;
+  [1, 2, 3].forEach(function (i) { var v = cftEl('cftRt' + i).value; d['r' + i] = v === '' ? null : parseInt(v, 10); });
   return d;
 }
 function cftHasAny(d) {
@@ -869,6 +954,8 @@ function cftPlanItems(d) {
   if (d.when) s += ' (' + cftShort(d.when, 80) + ')';
   items.push({ kind: 'step', text: s });
   if (d.small) items.push({ kind: 'small', text: cftL('If it feels too big, do the smaller version: ', 'Si se siente demasiado grande, hacer la versión más pequeña: ') + cftShort(d.small, 120) });
+  if (d.mid) items.push({ kind: 'mid', text: cftL('When step 1 feels okay, try the next rung: ', 'Cuando el paso 1 se sienta bien, probar el siguiente peldaño: ') + cftShort(d.mid, 120) + cftRateTxt(d.r2) });
+  if (d.stretch) items.push({ kind: 'stretch', text: cftL('Stretch rung, only when you are ready: ', 'Peldaño de reto, solo cuando estés listo/a: ') + cftShort(d.stretch, 120) + cftRateTxt(d.r3) });
   if (d.support) items.push({ kind: 'tell', text: cftL('Tell one person about my step. Support I named: ', 'Contarle mi paso a una persona. Apoyo que nombré: ') + cftShort(d.support, 90) });
   items.push({ kind: 'checkin', text: cftL('Come back to this tool and check in on how it went: ', 'Volver a esta herramienta y revisar cómo me fue: ') + cftCheckinText(d.checkin) });
   return items;
@@ -884,7 +971,7 @@ function cftReadOld() { try { var r = localStorage.getItem(CFT_OLD_KEY); return 
 
 function cftEntryFrom(d) {
   var n = cftPlanItems(d).length;
-  var e = { t: Date.now(), i0: d.intensity, i1: d.after, r: d.ready, pace: d.pace, n: n, ticks: cftTicks.slice(0, n), checkin: d.checkin, out: '' };
+  var e = { t: Date.now(), i0: d.intensity, i1: d.after, r: d.ready, pace: d.pace, n: n, ticks: cftTicks.slice(0, n), checkin: d.checkin, rs: [d.r1, d.r2, d.r3], out: '' };
   if (cftWordsOn()) { e.w = {}; CFT_WORD_KEYS.forEach(function (k) { e.w[k] = d[k]; }); }
   return e;
 }
@@ -907,6 +994,7 @@ function cftRenderWelcome() {
   var show = false, text = '';
   var btns = cftEl('cftWbBtns'), reply = cftEl('cftWbReply'), wbBtn = cftEl('cftWbWords');
   btns.hidden = true; reply.hidden = true; wbBtn.hidden = true;
+  cftEl('cftWbHappen').hidden = true; cftEl('cftWbForecast').textContent = '';
   if (cftPriv === 'private') {
     var h = cftReadHist();
     var old = cftReadOld();
@@ -924,6 +1012,10 @@ function cftRenderWelcome() {
         text += ' ' + cftL('Do the reflection again to see your then and now.', 'Haz la reflexión de nuevo para ver tu antes y ahora.');
       }
       if (l.w) wbBtn.hidden = false;
+      if (l.out) {
+        cftEl('cftWbHappen').hidden = false;
+        if (l.w && l.w.forecast) cftEl('cftWbForecast').textContent = cftL('Last time you feared: "' + cftShort(l.w.forecast, 140) + '"', 'La última vez temías: "' + cftShort(l.w.forecast, 140) + '"');
+      }
     } else if (old) {
       text = cftL('You saved a reflection on this device with the earlier version of this tool. You can bring your written answers back, or remove them.', 'Guardaste una reflexión en este dispositivo con la versión anterior de esta herramienta. Puedes recuperar tus respuestas escritas, o eliminarlas.');
       show = true;
@@ -944,7 +1036,7 @@ function cftBringBack() {
   var h = cftReadHist();
   var src = (h.length && h[h.length - 1].w) ? h[h.length - 1].w : cftReadOld();
   if (!src) return;
-  CFT_WORD_KEYS.concat(['name']).forEach(function (k) { if (src[k] !== undefined && cftEl(cftId(k))) cftEl(cftId(k)).value = src[k] || ''; });
+  CFT_WORD_KEYS.concat(['name']).forEach(function (k) { if (k !== 'happened' && src[k] !== undefined && cftEl(cftId(k))) cftEl(cftId(k)).value = src[k] || ''; });
   cftUpdateCounters();
   cftShowToast(cftL('Your written answers are back. Edit them as you like.', 'Tus respuestas escritas están de vuelta. Edítalas como quieras.'));
 }
@@ -995,15 +1087,15 @@ var CFT_MILES = [
   ['Nearly there. Go at the pace that is honest for you.', 'Casi llegamos. Ve al ritmo que sea sincero para ti.'],
   ['Last part. Then your reflection.', 'Última parte. Luego tu reflexión.']
 ];
-var CFT_PARTS = [['', ''], ['The fear', 'El miedo'], ['Trigger and impact', 'Detonante e impacto'], ['Strengths and support', 'Fortalezas y apoyo'], ['Your courage step', 'Tu paso de valentía'], ['Readiness and pace', 'Preparación y ritmo'], ['Check and check-in', 'Revisión y seguimiento']];
+var CFT_PARTS = [['', ''], ['The fear', 'El miedo'], ['Trigger, impact and forecast', 'Detonante, impacto y pronóstico'], ['Strengths and support', 'Fortalezas y apoyo'], ['Your courage ladder', 'Tu escalera de valentía'], ['Readiness and pace', 'Preparación y ritmo'], ['Check and check-in', 'Revisión y seguimiento']];
 
 function cftStepEmpty(n) {
   var d = cftGetData();
   if (n === 0) return cftPriv === null;
-  if (n === 1) return !(d.fear || d.intensity !== null);
-  if (n === 2) return !(d.trigger || d.impact);
+  if (n === 1) return !(d.avoid || d.fear || d.intensity !== null);
+  if (n === 2) return !(d.trigger || d.impact || d.forecast || d.other);
   if (n === 3) return !(d.strength || d.support);
-  if (n === 4) return !(d.courage || d.when || d.small);
+  if (n === 4) return !(d.courage || d.when || d.small || d.mid || d.stretch || d.r1 !== null || d.r2 !== null || d.r3 !== null);
   if (n === 5) return !(d.ready !== null || d.pace);
   if (n === 6) return !(d.after !== null || d.checkin);
   return false;
@@ -1024,6 +1116,7 @@ function cftRenderStep() {
   var nb = (cftStep === 0) ? cftEl('cftStart') : document.querySelector('#' + CFT_STEPS[cftStep] + ' [data-next]');
   if (nb) nb.textContent = empty ? cftL('Skip this one', 'Saltar esta') : (cftStep === 0 ? cftWord('start') : cftWord('next'));
   if (cftStep === 0) cftRenderWelcome();
+  cftRenderSettle(false);
 }
 function cftGoStep(n) {
   cftStep = Math.max(0, Math.min(6, n));
@@ -1049,19 +1142,25 @@ function cftSummaryItems(d, noName) {
   var it = [];
   function add(l, v) { if (v) it.push([l, v]); }
   if (d.name && !noName) add(cftL('Name', 'Nombre'), d.name);
+  add(cftL('What I have been putting off, and what it has cost', 'Lo que he estado posponiendo, y lo que me ha costado'), d.avoid);
   add(cftL('Fear', 'Miedo'), d.fear);
   if (d.intensity !== null) add(cftL('Fear intensity at the start', 'Intensidad del miedo al principio'), d.intensity + cftL(' out of 10', ' de 10'));
   add(cftL('Trigger', 'Desencadenante'), d.trigger);
   add(cftL('Impact', 'Impacto'), d.impact);
+  add(cftL('What I fear will happen', 'Lo que temo que pase'), d.forecast);
+  add(cftL('What else could be true', 'Qué más podría ser cierto'), d.other);
   add(cftL('Strengths', 'Fortalezas'), d.strength);
   add(cftL('Support', 'Apoyo'), d.support);
-  add(cftL('Courage step (24 to 72 hours)', 'Paso de valentía (24 a 72 horas)'), d.courage);
+  add(cftL('Step 1, the smallest (24 to 72 hours)', 'Paso 1, el más pequeño (24 a 72 horas)'), d.courage ? d.courage + cftRateTxt(d.r1) : (d.r1 !== null ? cftRateTxt(d.r1).replace(/^ \(|\)$/g, '') : ''));
+  add(cftL('Step 2, the next rung', 'Paso 2, el siguiente peldaño'), d.mid ? d.mid + cftRateTxt(d.r2) : '');
+  add(cftL('Step 3, the stretch', 'Paso 3, el reto'), d.stretch ? d.stretch + cftRateTxt(d.r3) : '');
   add(cftL('When and where', 'Cuándo y dónde'), d.when);
   add(cftL('Smaller version', 'Versión más pequeña'), d.small);
   if (d.ready !== null) add(cftL('Readiness for the step', 'Preparación para el paso'), d.ready + cftL(' out of 10', ' de 10'));
   add(cftL('Pace chosen', 'Ritmo elegido'), cftPaceName(d.pace));
   if (d.after !== null) add(cftL('Fear after naming it and planning', 'Miedo después de nombrarlo y planear'), d.after + cftL(' out of 10', ' de 10'));
   if (d.checkin) add(cftL('Check back in', 'Volver a revisar'), cftCheckinText(d.checkin));
+  add(cftL('What I feared, and what actually happened', 'Lo que temía, y lo que pasó de verdad'), d.happened);
   return it;
 }
 function cftGuidCourage(d) {
@@ -1086,6 +1185,8 @@ function cftGuidCards(d) {
   if (d.impact) c.push({ label: cftL('About the impact', 'Sobre el impacto'), body: cftGuidImpact(d.impact) });
   if (d.strength) c.push({ label: cftL('Your strength', 'Tu fortaleza'), body: cftGuidStrength(d.strength) });
   if (d.support) c.push({ label: cftL('Your support', 'Tu apoyo'), body: cftGuidSupport() });
+  if (d.avoid) c.push({ label: cftL('About putting things off', 'Sobre posponer cosas'), body: cftL('Putting something off brings relief now, and it can keep the fear alive. That is a very human pattern, not a flaw in you. A small step is a way to loosen it, without forcing anything.', 'Posponer algo da alivio ahora, y puede mantener vivo el miedo. Es un patrón muy humano, no un defecto tuyo. Un paso pequeño es una forma de aflojarlo, sin forzar nada.') });
+  if (d.forecast) c.push({ label: cftL('About your fear forecast', 'Sobre tu pronóstico del miedo'), body: cftL('Your mind made a forecast. Treat your step as a small test: do it, then compare what happened with what you expected. Notice any difference, even a small one.', 'Tu mente hizo un pronóstico. Trata tu paso como una pequeña prueba: hazlo y luego compara lo que pasó con lo que esperabas. Fíjate en cualquier diferencia, aunque sea pequeña.') });
   if (d.pace) c.push({ label: cftL('Your pace', 'Tu ritmo'), body: cftGuidPace(d.pace) });
   if (d.courage) c.push({ label: cftL('Your next step', 'Tu siguiente paso'), body: cftGuidCourage(d) });
   return c;
@@ -1199,6 +1300,7 @@ function cftRenderNext() {
     var i = CFT_TOOLS[f];
     h += '<a href="' + CFT_BASE + f + '" target="_blank" rel="noopener"><b>' + cftEsc(cftLang === 'es' ? i[1] : i[0]) + '</b><span>' + cftEsc(cftLang === 'es' ? i[3] : i[2]) + '</span></a>';
   });
+  if (!cftNeedsSafetyNote(d)) h += '<p class="cft-next-support">' + cftEsc(cftL('This tool is free because people like you keep it going. If it helped, consider supporting it on Patreon.', 'Esta herramienta es gratuita porque personas como tú la mantienen. Si te ayudó, considera apoyarla en Patreon.')) + '</p><a class="cft-next-patreon" href="https://patreon.com/clivengwenya" target="_blank" rel="noopener">&#9829; ' + cftEsc(cftL('Support this tool', 'Apoya esta herramienta')) + '</a>';
   box.innerHTML = h;
   box.hidden = false;
 }
@@ -1207,6 +1309,7 @@ function cftBuildResults() {
   cftEl('cftResOne').innerHTML = cftBuildRes1(d);
   cftEl('cftResTwo').innerHTML = cftBuildRes2(d);
   cftBuildPlan(d);
+  cftRenderAsk(false);
   cftEl('cftSrcList').innerHTML = CFT_SOURCES.map(function (s) { return '<li>' + cftEsc(s) + '</li>'; }).join('');
   cftRenderNext();
 }
@@ -1245,7 +1348,9 @@ function cftReset() {
   ['cftIntensity', 'cftReady', 'cftAfter'].forEach(function (id) { cftEl(id).value = 5; cftEl(id).classList.add('unset'); cftEl(id)._show(); });
   Array.prototype.forEach.call(document.querySelectorAll('input[name="cftPace"]'), function (r) { r.checked = false; });
   cftEl('cftCheckin').value = '';
-  cftTicks = []; cftPdfDone = false; cftPrev = null; cftSaved = false;
+  cftTicks = []; cftPdfDone = false; cftPrev = null; cftSaved = false; cftAskEdited = false;
+  [1, 2, 3].forEach(function (i) { cftEl('cftRt' + i).value = ''; });
+  cftStopSettle(true);
   cftEl('cftError').style.display = 'none'; cftEl('cftError2').style.display = 'none';
   cftEl('cftNext').hidden = true;
   cftUpdateCounters();
@@ -1256,24 +1361,31 @@ function cftReset() {
 }
 
 /* ---------- copy and share ---------- */
+function cftFallbackCopy(text) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta); ta.select();
+    var ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+function cftCopyTo(text, msgOk, msgFail, onOk) {
+  function ok() { cftShowToast(msgOk); if (onOk) onOk(); }
+  function fb() { if (cftFallbackCopy(text)) ok(); else cftShowToast(msgFail); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fb); else fb();
+}
 function cftCopySummary() {
   var d = cftGetData();
   if (!cftHasAny(d)) { cftShowToast(cftL('Please fill in at least one field first.', 'Primero completa al menos un campo.')); return; }
   var text = cftL('Courage in the Face of Fear: my reflection', 'Valentía ante el miedo: mi reflexión') + '\n\n';
   cftSummaryItems(d).forEach(function (it) { text += it[0] + ': ' + it[1] + '\n\n'; });
   text += cftL('From emotionalintelligencedeveloper.com', 'Desde emotionalintelligencedeveloper.com');
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(
-      function () { cftShowToast(cftL('Copied to clipboard.', 'Copiado al portapapeles.')); },
-      function () { cftShowToast(cftL('Could not copy. Please try the PDF.', 'No se pudo copiar. Prueba con el PDF.')); });
-  } else cftShowToast(cftL('Copy is not supported here. Please try the PDF.', 'Aquí no se puede copiar. Prueba con el PDF.'));
+  cftCopyTo(text, cftL('Copied to clipboard.', 'Copiado al portapapeles.'), cftL('Could not copy. Please try the PDF.', 'No se pudo copiar. Prueba con el PDF.'));
 }
 function cftCopyLink() {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(window.location.href).then(
-      function () { cftShowToast(cftL('Link copied!', '¡Enlace copiado!')); },
-      function () { cftShowToast(cftL('Copy from your address bar.', 'Cópialo desde la barra de direcciones.')); });
-  } else cftShowToast(cftL('Copy from your address bar.', 'Cópialo desde la barra de direcciones.'));
+  cftCopyTo(window.location.href, cftL('Link copied!', '¡Enlace copiado!'), cftL('Copy from your address bar.', 'Cópialo desde la barra de direcciones.'), cftOnShared);
 }
 function cftUpdateShareLinks() {
   var url = encodeURIComponent(window.location.href);
@@ -1281,7 +1393,7 @@ function cftUpdateShareLinks() {
   var msg = encodeURIComponent(plain);
   cftEl('cftWa').href = 'https://wa.me/?text=' + msg + url;
   cftEl('cftFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + url;
-  cftEl('cftX').href = 'https://twitter.com/intent/tweet?text=' + msg + url;
+  cftEl('cftX').href = 'https://x.com/intent/tweet?text=' + msg + url;
   cftEl('cftLi').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + url;
   cftEl('cftTg').href = 'https://t.me/share/url?url=' + url + '&text=' + msg;
   cftEl('cftEm').href = 'mailto:?subject=' + encodeURIComponent(cftL('Courage in the Face of Fear', 'Valentía ante el miedo')) + '&body=' + msg + url;
@@ -1341,7 +1453,7 @@ function cftDownloadPDF() {
     if (logoData) { try { doc.addImage(logoData, 'JPEG', margin + 10, y + 8, 54, 54); } catch (_) { logoData = null; } }
     if (!logoData) cftPdfFig(doc, margin + 14, y + 6, 0.75, 'cheer', courage);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(dark[0], dark[1], dark[2]);
-    doc.text(cftL('Courage in the Face of Fear', 'Valentía ante el miedo'), margin + 76, y + 26);
+    doc.text(priv ? cftL('My notes', 'Mis notas') : cftL('Courage in the Face of Fear', 'Valentía ante el miedo'), margin + 76, y + 26);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(muted[0], muted[1], muted[2]);
     doc.text(cftL('Reflection summary and courage plan', 'Resumen de la reflexión y plan de valentía'), margin + 76, y + 41);
     var who = (!priv && d.name) ? (d.name + '   |   ') : '';
@@ -1416,7 +1528,8 @@ function cftDownloadPDF() {
     var stepLines = doc.splitTextToSize(d.courage || cftL('(not written yet)', '(aún sin escribir)'), W - 28);
     var whenLine = d.when ? cftL('When and where: ', 'Cuándo y dónde: ') + d.when : '';
     var smallLine = d.small ? cftL('Smaller version: ', 'Versión más pequeña: ') + d.small : '';
-    var extra = (whenLine ? doc.splitTextToSize(whenLine, W - 28).length : 0) + (smallLine ? doc.splitTextToSize(smallLine, W - 28).length : 0);
+    var rateLine = d.r1 !== null ? cftL('How scary this step feels: ', 'Cuánto miedo da este paso: ') + d.r1 + cftL(' out of 10', ' de 10') : '';
+    var extra = (whenLine ? doc.splitTextToSize(whenLine, W - 28).length : 0) + (smallLine ? doc.splitTextToSize(smallLine, W - 28).length : 0) + (rateLine ? 1 : 0);
     var cardH = 34 + stepLines.length * 13 + extra * 12;
     ensure(cardH);
     doc.setFillColor(240, 238, 248); doc.setDrawColor(208, 201, 232);
@@ -1428,7 +1541,8 @@ function cftDownloadPDF() {
     var yy = y + 31 + stepLines.length * 13;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
     if (whenLine) { var wl = doc.splitTextToSize(whenLine, W - 28); doc.text(wl, margin + 12, yy); yy += wl.length * 12; }
-    if (smallLine) { var sl = doc.splitTextToSize(smallLine, W - 28); doc.text(sl, margin + 12, yy); }
+    if (smallLine) { var sl = doc.splitTextToSize(smallLine, W - 28); doc.text(sl, margin + 12, yy); yy += sl.length * 12; }
+    if (rateLine) { doc.text(rateLine, margin + 12, yy); }
     y += cardH + 14;
 
     /* the words */
@@ -1529,9 +1643,7 @@ function cftDownloadPDF() {
       doc.text(cftL('Page ' + p + ' of ' + total, 'Página ' + p + ' de ' + total), pageW - margin - 52, pageH - 15);
       if (!priv) doc.text('emotionalintelligencedeveloper.com', margin, pageH - 15);
     }
-    var dt = new Date();
-    var stamp = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
-    doc.save(priv ? ('my-notes-' + stamp + '.pdf') : cftL('courage-in-the-face-of-fear-reflection.pdf', 'valentia-ante-el-miedo-reflexion.pdf'));
+    doc.save(priv ? 'my-notes.pdf' : cftL('my-reflection.pdf', 'mi-reflexion.pdf'));
     cftPdfDone = true;
     cftRenderNext();
     cftShowToast(cftL('PDF downloaded!', '¡PDF descargado!'));
@@ -1555,6 +1667,10 @@ function cftApplyLang(lang) {
   cftUpdateShareLinks();
   cftEl('cftError').style.display = 'none'; cftEl('cftError2').style.display = 'none';
   if (cftView === 'step') cftRenderStep(); else cftBuildResults();
+  cftRenderSettle(true);
+  cftRenderShareReward(false);
+  cftRenderAsk(false);
+  cftRateAria();
 }
 function cftInitLang() {
   cftCaptureEnglish();
@@ -1569,6 +1685,181 @@ function cftInitLang() {
     try { localStorage.setItem(CFT_LANG_KEY, cftLang); } catch (e) {}
   });
 }
+
+
+/* ---------- upgrade v3: ratings, calm minute, ask, reminder, share reward ---------- */
+function cftRateTxt(r) { return (r === null || r === undefined) ? '' : cftL(' (fear about it: ' + r + ' out of 10)', ' (miedo que da: ' + r + ' de 10)'); }
+function cftRateAria() { [1, 2, 3].forEach(function (i) { cftEl('cftRt' + i).setAttribute('aria-label', cftL('How scary does this step feel, 0 to 10', 'Cuánto miedo da este paso, de 0 a 10')); }); }
+
+var CFT_SETTLE_REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var cftSetOn = false, cftSetTimer = null, cftSetIdx = 0, cftSetDone = false, cftSetStart = 0, cftSetHost = null;
+function cftSetPhases() { return [{ k: cftL('Breathe in slowly (4)', 'Inhala despacio (4)'), ms: 4000, sc: 1 }, { k: cftL('Breathe out slowly (6)', 'Exhala despacio (6)'), ms: 6000, sc: 0.6 }]; }
+function cftSettleWanted() {
+  if (cftView !== 'step') return null;
+  if (cftStep === 1 && cftI0 !== null && cftI0 >= 8) return 'cftSettle1';
+  if (cftStep === 6 && cftI1 !== null && cftI1 >= 8) return 'cftSettle6';
+  return null;
+}
+function cftSetQ(sel) { var b = cftSetHost ? cftEl(cftSetHost) : null; return b ? b.querySelector(sel) : null; }
+function cftSetDoneText() { return cftL('Well done. Notice how your shoulders feel, then carry on when you are ready.', 'Bien hecho. Fíjate en cómo sientes los hombros y sigue cuando quieras.'); }
+function cftRenderSettle(force) {
+  var want = cftSettleWanted();
+  ['cftSettle1', 'cftSettle6'].forEach(function (id) { var b = cftEl(id); if (id !== want && !b.hidden) { b.hidden = true; b.innerHTML = ''; } });
+  if (!want) { cftStopSettle(true); cftSetHost = null; return; }
+  var box = cftEl(want);
+  if (!force && !box.hidden && cftSetHost === want && box.firstChild) return;
+  if (cftSetHost !== want) cftStopSettle(true);
+  cftSetHost = want;
+  box.hidden = false;
+  var ph = cftSetPhases(), cur = cftSetOn ? ph[(cftSetIdx - 1 + ph.length) % ph.length] : null;
+  box.innerHTML = '<p>' + cftEsc(cftL('This fear feels strong right now. If you like, take one calm minute first. It is optional.', 'Este miedo se siente fuerte ahora mismo. Si quieres, tómate primero un minuto de calma. Es opcional.')) + '</p>'
+    + '<div class="cft-settle-stage"><div class="cft-settle-circle"></div></div>'
+    + '<div class="cft-settle-label" aria-live="polite">' + cftEsc(cftSetDone ? cftSetDoneText() : (cur ? cur.k : cftL('Ready when you are', 'Cuando quieras'))) + '</div>'
+    + '<button type="button" class="cft-btn cft-btn-outline cft-settle-btn">' + cftEsc(cftSetOn ? cftL('Stop', 'Parar') : cftL('Start one calm minute', 'Empezar un minuto de calma')) + '</button>';
+  box.querySelector('.cft-settle-btn').addEventListener('click', function () { if (cftSetOn) cftStopSettle(false); else cftStartSettle(); });
+  if (cftSetOn && cur) box.querySelector('.cft-settle-circle').style.transform = 'scale(' + cur.sc + ')';
+}
+function cftSettleStep() {
+  if (!cftSetOn) return;
+  if (Date.now() - cftSetStart >= 58000 && cftSetIdx % 2 === 0) { cftSetDone = true; cftStopSettle(false); return; }
+  var ph = cftSetPhases(), p = ph[cftSetIdx % ph.length], lab = cftSetQ('.cft-settle-label'), c = cftSetQ('.cft-settle-circle');
+  if (lab) lab.textContent = p.k;
+  if (c) { c.style.transition = CFT_SETTLE_REDUCE ? 'none' : 'transform ' + p.ms + 'ms ease-in-out'; c.style.transform = 'scale(' + p.sc + ')'; }
+  cftSetIdx++;
+  cftSetTimer = setTimeout(cftSettleStep, p.ms);
+}
+function cftStartSettle() {
+  cftSetOn = true; cftSetDone = false; cftSetIdx = 0; cftSetStart = Date.now();
+  var b = cftSetQ('.cft-settle-btn'); if (b) b.textContent = cftL('Stop', 'Parar');
+  cftSettleStep();
+}
+function cftStopSettle(silent) {
+  clearTimeout(cftSetTimer); cftSetTimer = null;
+  var was = cftSetOn; cftSetOn = false;
+  if (silent) { cftSetDone = false; return; }
+  if (was) {
+    var c = cftSetQ('.cft-settle-circle'); if (c) { c.style.transition = CFT_SETTLE_REDUCE ? 'none' : 'transform 1000ms ease-in-out'; c.style.transform = 'scale(0.6)'; }
+    var lab = cftSetQ('.cft-settle-label'); if (lab) lab.textContent = cftSetDone ? cftSetDoneText() : cftL('Ready when you are', 'Cuando quieras');
+    var b = cftSetQ('.cft-settle-btn'); if (b) b.textContent = cftL('Start one calm minute', 'Empezar un minuto de calma');
+  }
+}
+
+/* ask someone to check in */
+var cftAskEdited = false;
+function cftCheckinDays(v) { return v === 'd3' ? 3 : (v === 'd14' ? 14 : 7); }
+function cftAskMessage(d) {
+  var n = cftCheckinDays(d.checkin);
+  var step = d.courage ? cftShort(d.courage, 140) : '';
+  var when = d.when ? ' (' + cftShort(d.when, 80) + ')' : '';
+  return cftL(
+    'Hi. I am going to try something that scares me a little' + (step ? ': ' + step + when : '') + '. Could you check in with me in ' + n + ' days and just ask how it went? You do not need to give advice. It helps to know someone is cheering me on.',
+    'Hola. Voy a intentar algo que me da un poco de miedo' + (step ? ': ' + step + when : '') + '. ¿Podrías escribirme dentro de ' + n + ' días y preguntarme cómo me fue? No hace falta que me des consejos. Me ayuda saber que alguien me apoya.');
+}
+function cftRenderAsk(force) {
+  var t = cftEl('cftAskText');
+  if (cftAskEdited && !force) return;
+  t.value = cftAskMessage(cftGetData());
+  t.setAttribute('aria-label', cftL('Message to ask someone to check in', 'Mensaje para pedirle a alguien que te escriba'));
+}
+function cftYmd(dt) { return dt.getFullYear() + ('0' + (dt.getMonth() + 1)).slice(-2) + ('0' + dt.getDate()).slice(-2); }
+function cftDownloadReminder() {
+  var d = cftGetData(), n = cftCheckinDays(d.checkin), now = new Date();
+  var day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n);
+  var next = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
+  var priv = cftPriv === 'private';
+  var desc = priv
+    ? ((d.courage ? cftL('My courage step: ', 'Mi paso de valentía: ') + cftShort(d.courage, 140) + '. ' : '') + cftL('Take a calm look at how it went. Open the tool again if you like: ', 'Mira con calma cómo te fue. Abre la herramienta de nuevo si quieres: ') + window.location.href.split('#')[0])
+    : cftL('Take a calm look at how my step went.', 'Mira con calma cómo me fue con mi paso.');
+  function ics(x) { return String(x).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+  var title = cftL('Check in with myself', 'Revisar cómo estoy');
+  var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EID//Check in//EN', 'BEGIN:VEVENT',
+    'UID:checkin-' + Date.now() + '@eid', 'DTSTAMP:' + now.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + cftYmd(day), 'DTEND;VALUE=DATE:' + cftYmd(next),
+    'SUMMARY:' + ics(title), 'DESCRIPTION:' + ics(desc),
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + ics(title), 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+  var blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'check-in.ics';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  cftShowToast(cftL('Calendar reminder saved. Open the file to add it.', 'Recordatorio guardado. Abre el archivo para añadirlo.'));
+}
+
+/* spread the word: a gentle thank-you, counts kept only when saving is on */
+var CFT_SR_TOTAL = 'eidShareTotalV1', CFT_SR_TOOL = 'eidShareCourageV1';
+var CFT_SR_MILES = [1, 3, 5, 10, 25], cftSrMine = 0, cftSrLast = 0;
+function cftSrRead(k) { try { return parseInt(localStorage.getItem(k), 10) || 0; } catch (e) { return 0; } }
+function cftSrClear() { try { localStorage.removeItem(CFT_SR_TOTAL); localStorage.removeItem(CFT_SR_TOOL); } catch (e) {} }
+var CFT_SR_G = [
+  ['A gift for you: courage is not the absence of fear. It is one small step taken while it is there.', 'Un regalo para ti: la valentía no es la ausencia de miedo. Es un paso pequeño dado mientras el miedo está presente.'],
+  ['A gift for you: a smaller step you actually take beats a big one you avoid.', 'Un regalo para ti: un paso más pequeño que sí das gana a uno grande que evitas.'],
+  ['A gift for you: your fear is a forecast, not a fact. A small test can show you the difference.', 'Un regalo para ti: tu miedo es un pronóstico, no un hecho. Una pequeña prueba puede mostrarte la diferencia.'],
+  ['A gift for you: you have carried hard things before. That strength did not go anywhere.', 'Un regalo para ti: ya has cargado cosas difíciles antes. Esa fortaleza sigue contigo.'],
+  ['A gift for you: asking one person to check in is a brave step in itself.', 'Un regalo para ti: pedirle a una persona que te escriba ya es un paso valiente.'],
+  ['A gift for you: feeling nervous before a step is normal. It does not mean you should stop.', 'Un regalo para ti: sentir nervios antes de un paso es normal. No significa que debas parar.'],
+  ['A gift for you: you do not have to feel ready. You only have to begin small.', 'Un regalo para ti: no tienes que sentirte listo/a. Solo tienes que empezar en pequeño.'],
+  ['A gift for you: noticing what actually happened teaches your mind something new.', 'Un regalo para ti: notar lo que pasó de verdad le enseña algo nuevo a tu mente.']
+];
+var CFT_SR_M = {
+  1: ['Your first share. Someone you care about may find their next step because of you.', 'Tu primera vez compartiéndola. Alguien a quien quieres puede encontrar su siguiente paso gracias a ti.'],
+  3: ['Three shares. You are helping people feel braver about their next step.', 'Tres veces. Estás ayudando a que otras personas se sientan más valientes con su siguiente paso.'],
+  5: ['Five shares. Thank you for helping others face what they have been avoiding.', 'Cinco veces. Gracias por ayudar a otras personas a afrontar lo que han estado evitando.'],
+  10: ['Ten shares. That is real kindness, and it adds up.', 'Diez veces. Eso es amabilidad de verdad, y se acumula.'],
+  25: ['Twenty-five shares. You are making courage easier to start for a lot of people.', 'Veinticinco veces. Estás haciendo más fácil empezar con valentía a mucha gente.']
+};
+function cftRenderShareReward(pop) {
+  var box = cftEl('cftShareReward');
+  if (!box || cftSrMine < 1) return;
+  var total = cftSavingOn() ? cftSrRead(CFT_SR_TOTAL) : cftSrMine;
+  var m = CFT_SR_M[cftSrMine] || CFT_SR_G[(cftSrMine - 1) % 8];
+  box.innerHTML = '<div class="sr-t">' + cftEsc(cftL('Thank you for sharing this.', 'Gracias por compartir esto.')) + '</div>'
+    + '<div>' + cftEsc(cftL('Someone may need this step today.', 'Alguien puede necesitar este paso hoy.')) + '</div>'
+    + '<div class="sr-g">' + cftEsc(cftL(m[0], m[1])) + '</div>'
+    + '<div class="sr-c">' + cftEsc(cftL('Shares from you: ' + cftSrMine, 'Veces que lo has compartido: ' + cftSrMine)) + ' · ' + cftEsc(cftL('Across all EID tools: ' + total, 'En todas las herramientas EID: ' + total)) + '</div>';
+  box.hidden = false; box.classList.remove('pop');
+  if (pop) { void box.offsetWidth; box.classList.add('pop'); }
+}
+function cftOnShared() {
+  var now = Date.now();
+  if (now - cftSrLast < 15000) return;
+  cftSrLast = now;
+  if (cftSavingOn()) {
+    cftSrMine = cftSrRead(CFT_SR_TOOL) + 1;
+    try { localStorage.setItem(CFT_SR_TOOL, String(cftSrMine)); localStorage.setItem(CFT_SR_TOTAL, String(cftSrRead(CFT_SR_TOTAL) + 1)); } catch (e) {}
+  } else { cftSrMine += 1; }
+  cftRenderShareReward(true);
+}
+
+Object.assign(CFT_ES, {
+  q6h: 'Piénsalo como un pequeño experimento: lo intentas y ves qué pasa de verdad. Que sea concreto, realista y amable contigo.',
+  p2_h: 'Detonante, impacto y pronóstico',
+  avoid_l: '¿Qué has estado posponiendo por este miedo, y qué te ha costado hasta ahora? (opcional)',
+  avoid_h: 'Evitar da alivio hoy, pero a veces el costo crece en silencio. Ponerlo en palabras ya es un primer paso.',
+  avoid_ph: 'Lo que he estado dejando para después...',
+  fc_l: '¿Qué temes que pase?',
+  fc_h: 'Tu mente hace un pronóstico. Escríbelo tal como suena, para poder ponerlo a prueba después. (opcional)',
+  fc_ph: 'Lo peor que creo que podría pasar...',
+  oth_l: '¿Qué más podría ser cierto? ¿Qué podría pasar en cambio?',
+  oth_h: 'Un resultado más probable, o uno que no sea tan malo como piensas. (opcional)',
+  oth_ph: 'Otra posibilidad...',
+  rate0: 'Elige de 0 a 10 (opcional)',
+  qrate: '¿Cuánto miedo te da este paso, de 0 (nada) a 10 (muchísimo)?',
+  lad_h: 'Tu escalera de tres peldaños',
+  lad_p: 'Empieza por el peldaño más pequeño. Los otros dos son opcionales: son para cuando el primero se sienta bien. Puedes poner cuánto miedo te da cada uno.',
+  mid_l: 'Paso 2, el siguiente peldaño (opcional)',
+  mid_h: 'Un poco más difícil que el paso 1. Solo cuando el paso 1 se sienta bien.',
+  mid_ph: 'El siguiente peldaño',
+  str_l: 'Paso 3, el reto (opcional)',
+  str_h: 'El peldaño más difícil. No hay prisa por llegar a él.',
+  str_ph: 'El peldaño de reto',
+  ask_h: 'Pide a alguien que te escriba',
+  ask_p: 'Contárselo a una persona hace más probable que des el paso. Aquí tienes un mensaje que puedes editar y enviar.',
+  ask_copy: 'Copiar mensaje',
+  ask_cal: 'Añadir un recordatorio al calendario',
+  wb_hp_l: '¿Qué temías que pasara, y qué pasó de verdad?',
+  wb_hp_ph: 'Lo que temía... y lo que pasó...',
+  wb_hp_n: 'Esto pasa a tu próxima reflexión y a tu PDF. No se envía a ningún sitio.',
+  share_l: 'Comparte esta herramienta'
+});
 
 /* ---------- wiring ---------- */
 function cftInit() {
@@ -1624,6 +1915,7 @@ function cftInit() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-out]'), function (b) { b.addEventListener('click', function () { cftSetOutcome(b.getAttribute('data-out')); }); });
   cftEl('cftWbForget').addEventListener('click', function () {
     try { localStorage.removeItem(CFT_HIST_KEY); localStorage.removeItem(CFT_OLD_KEY); } catch (e) {}
+    cftSrClear(); cftSrMine = 0; cftRenderShareReward(false);
     cftEl('cftSaveToggle').checked = false; cftEl('cftSaveWords').checked = false;
     cftRenderWelcome();
     cftShowToast(cftL('Saved results removed from this device.', 'Resultados guardados eliminados de este dispositivo.'));
@@ -1632,6 +1924,11 @@ function cftInit() {
     var d = cftGetData();
     cftSpeak(cftL('My courage plan', 'Mi plan de valentía') + '. ' + cftPlanItems(d).map(function (it) { return it.text; }).join('. '));
   });
+  ['cftWa', 'cftFb', 'cftX', 'cftLi', 'cftTg', 'cftEm'].forEach(function (id) { cftEl(id).addEventListener('click', cftOnShared); });
+  cftEl('cftAskText').addEventListener('input', function () { cftAskEdited = true; });
+  cftEl('cftAskCopy').addEventListener('click', function () { cftCopyTo(cftEl('cftAskText').value, cftL('Message copied. Paste it to someone you trust.', 'Mensaje copiado. Pégalo a alguien de confianza.'), cftL('Could not copy. Please copy it by hand.', 'No se pudo copiar. Cópialo a mano.')); });
+  cftEl('cftRemindBtn').addEventListener('click', cftDownloadReminder);
+  cftRateAria();
   cftUpdateShareLinks();
   cftUpdateCounters();
   cftRenderStep();

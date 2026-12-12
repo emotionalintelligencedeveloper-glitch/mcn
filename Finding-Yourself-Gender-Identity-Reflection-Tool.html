@@ -270,6 +270,19 @@
 #findself-root .fs-reward .fs-gift{background:#fff;border:1px solid #c8b8e0;border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0;color:#1a1e2a;}
 #findself-root .fs-reward .fs-gift b{display:block;color:#4a3a6a;font-weight:normal;margin-bottom:2px;}
 #findself-root .fs-reward p{font-size:14px;margin:6px 0 0;color:#2f3b5a;}
+#findself-root .fs-card-pre{white-space:pre-wrap;font-family:'Georgia',serif;font-size:14px;color:#4a3a6a;background:#fff;border:2px dashed #b8a8d8;border-radius:12px;padding:14px 16px;margin:8px 0 10px;line-height:1.7;}
+#findself-root .fs-tell-lbl{display:block;font-size:14px;color:#4a3a6a;margin:12px 0 4px;font-weight:bold;}
+#findself-root .fs-spin-wrap{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:10px 0;}
+#findself-root .fs-wheel{position:relative;width:200px;height:200px;}
+#findself-root .fs-wheel svg{width:200px;height:200px;display:block;}
+#findself-root .fs-spin-fig svg{width:64px;height:86px;}
+#findself-root .fs-spin-msg{font-size:17px;color:#4a3a6a;font-style:italic;text-align:center;background:#f0ecf8;border:1px solid #c8b8e0;border-radius:12px;padding:14px 16px;margin-top:8px;}
+#findself-root .fs-spin-chk{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:#4a5870;margin-top:8px;}
+#findself-root .fs-spin-chk input{margin-top:5px;}
+#findself-root .fs-spin-out[hidden]{display:none;}
+#findself-root .fs-rem-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0;}
+#findself-root .fs-rem-row select{font-family:'Georgia',serif;font-size:15px;padding:10px;border:1.5px solid #c8b8e0;border-radius:10px;min-height:44px;background:#fff;color:#1a1e2a;}
+@media (prefers-reduced-motion:reduce){#findself-root #fsWheelG{transition:none !important;}}
 #findself-root .fs-support-line{margin-top:12px;font-size:14px;color:#4a5870;text-align:center;}
 #findself-root .fs-support-line a{color:#8a3a10;font-weight:bold;}
 #findself-root .fs-then{background:#f0ecf8;border:1px solid #c8b8e0;color:#2f3b5a;}
@@ -525,6 +538,20 @@
     <div id="fsScripts"></div>
   </div>
 
+  <div class="fs-result-section" id="fsTellSec">
+    <div class="fs-result-section-title" data-t="Before I tell someone: my small plan">Before I tell someone: my small plan</div>
+    <p class="fs-n-text" data-t="You do not have to tell anyone. If telling could put your home or safety at risk, wait and talk to a helpline first.">You do not have to tell anyone. If telling could put your home or safety at risk, wait and talk to a helpline first.</p>
+    <label class="fs-tell-lbl" for="fsTellWho" data-t="One safe person I might tell">One safe person I might tell</label>
+    <input type="text" class="fs-input" id="fsTellWho" maxlength="120" placeholder="A friend, a cousin, a counsellor..." data-tph="A friend, a cousin, a counsellor..." />
+    <label class="fs-tell-lbl" for="fsTellSay" data-t="The one sentence I would say">The one sentence I would say</label>
+    <input type="text" class="fs-input" id="fsTellSay" maxlength="200" placeholder="For example: I have been thinking about something and I would like you to listen." data-tph="For example: I have been thinking about something and I would like you to listen." />
+    <label class="fs-tell-lbl" for="fsTellWhen" data-t="When and where would feel safest">When and where would feel safest</label>
+    <input type="text" class="fs-input" id="fsTellWhen" maxlength="160" placeholder="A quiet moment, somewhere I can leave if I need to" data-tph="A quiet moment, somewhere I can leave if I need to" />
+    <label class="fs-tell-lbl" for="fsTellBad" data-t="If it goes badly, I will go to... and call...">If it goes badly, I will go to... and call...</label>
+    <input type="text" class="fs-input" id="fsTellBad" maxlength="200" placeholder="A friend's house, a helpline, a trusted adult..." data-tph="A friend's house, a helpline, a trusted adult..." />
+    <label class="fs-spin-chk"><input type="checkbox" id="fsTellKeep" /> <span data-t="I will ask them to keep it between us until I say otherwise">I will ask them to keep it between us until I say otherwise</span></label>
+  </div>
+
   <div class="fs-result-section">
     <div class="fs-result-section-title">Reflection prompts to go deeper, when you are ready</div>
     <div id="fsPrompts"></div>
@@ -535,10 +562,43 @@
     <div class="fs-answers-summary" id="fsAnswersSummary"></div>
   </div>
 
+  <div class="fs-result-section" id="fsCardSec">
+    <div class="fs-result-section-title" data-t="My card">My card</div>
+    <p class="fs-n-text" data-t="A small card for your phone or wallet. It has no identity words, so it is safe to keep. It is also in your PDF, ready to cut out.">A small card for your phone or wallet. It has no identity words, so it is safe to keep. It is also in your PDF, ready to cut out.</p>
+    <pre class="fs-card-pre" id="fsCardPre"></pre>
+    <button type="button" class="fs-btn fs-btn-outline" id="fsCardCopy" data-t="Copy my card">Copy my card</button>
+  </div>
+
+  <div class="fs-result-section" id="fsSpinSec">
+    <div class="fs-result-section-title" data-t="A kind moment: spin the wheel">A kind moment: spin the wheel</div>
+    <p class="fs-n-text" data-t="Take a quiet moment. Spin for a small message, then breathe in for 4 and out for 6 once.">Take a quiet moment. Spin for a small message, then breathe in for 4 and out for 6 once.</p>
+    <div class="fs-spin-wrap">
+      <div class="fs-wheel"><svg viewBox="-100 -100 200 200" aria-hidden="true"><g id="fsWheelG" style="transform-origin:0 0;"></g><circle r="10" fill="#4a3a6a"/><path d="M-9 -104L9 -104L0 -84Z" fill="#b3501a"/></svg></div>
+      <div class="fs-spin-fig" id="fsSpinFig"></div>
+    </div>
+    <div style="text-align:center;"><button type="button" class="fs-btn fs-btn-purple" id="fsSpinBtn"><span>Spin</span></button></div>
+    <div class="fs-spin-out" id="fsSpinOut" hidden aria-live="polite"></div>
+  </div>
+
   <div class="fs-result-section">
     <div class="fs-hero"><span id="fsPlanStick"></span><div class="fs-result-section-title" data-t="Your 7-day plan" style="margin:0;">Your 7-day plan</div></div>
     <p class="fs-n-text" data-t="Tick a day when you do it. Missed one? Just pick it up tomorrow.">Tick a day when you do it. Missed one? Just pick it up tomorrow.</p>
     <div id="fsPlanBody"></div>
+  </div>
+
+  <div class="fs-result-section" id="fsRemSec">
+    <div class="fs-result-section-title" data-t="Remind me for 7 days">Remind me for 7 days</div>
+    <p class="fs-n-text" data-t="Pick a time. You will get one small step a day in your calendar.">Pick a time. You will get one small step a day in your calendar.</p>
+    <div class="fs-rem-row">
+      <label for="fsRemTime" data-t="Time of day">Time of day</label>
+      <select id="fsRemTime"><option value="08:00" data-t="Morning (8:00)">Morning (8:00)</option><option value="12:30" data-t="Lunchtime (12:30)">Lunchtime (12:30)</option><option value="19:00" data-t="Evening (19:00)">Evening (19:00)</option></select>
+      <button type="button" class="fs-btn fs-btn-outline" id="fsRemBtn" data-t="Add 7 daily reminders">Add 7 daily reminders</button>
+    </div>
+  </div>
+
+  <div class="fs-opt" id="fsHelpPageWrap">
+    <label><input type="checkbox" id="fsHelpPage" /><span data-t="Add a page called &quot;How to be there for me&quot; to my PDF, to show someone I trust">Add a page called "How to be there for me" to my PDF, to show someone I trust</span></label>
+    <p data-t="It has no identity words and no name. Only tick this if you want to share it. You choose who sees it.">It has no identity words and no name. Only tick this if you want to share it. You choose who sees it.</p>
   </div>
 
   <div class="fs-opt" id="fsDiscreetWrap">
@@ -1236,7 +1296,7 @@ function showResults(noScroll){
 
   var rp = ge('fsResults');
   rp.classList.add('show');
-  renderPlan(); renderNextTools(); syncOptions(); storeSaved(); renderThenNow(); renderHelp(); renderSrc();
+  renderPlan(); renderNextTools(); syncOptions(); storeSaved(); renderThenNow(); renderHelp(); renderSrc(); renderV3();
   if(!noScroll) setTimeout(function(){ rp.scrollIntoView({behavior:'smooth', block:'start'}); }, 100);
 }
 
@@ -1459,7 +1519,27 @@ async function generatePDF(){
     doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(226,218,248);
     if(!discreet) doc.text('emotionalintelligencedeveloper.com', TXT_X, 38);
   }
+  var pageKeys = {}, curKey = 'reflect';
+  function setKey(k){ curKey = k; if(!pageKeys[pgNum]) pageKeys[pgNum] = k; }
+  function newPage(){ drawFooter(); doc.addPage(); pgNum++; drawHeader(); y = 72; }
+  function drawStrip(){
+    var s = SIGS[pageKeys[pgNum] || curKey]; if(!s) return;
+    var third = needsCare() ? 'Some of what you wrote sounds heavy. Please reach out today to someone you trust or a helpline.' : s[2];
+    var labs = ['What this means','What to try next','When to reach out'], txt = [s[0], s[1], third];
+    var tints = [[232,238,248],[240,236,250],[255,240,228]], inks = [[47,59,138],[106,74,148],[138,58,16]];
+    var y0 = pageH - 113, h = 60, gap = 6, cw = (width - gap*2)/3;
+    for(var i = 0; i < 3; i++){
+      var x = margin + i*(cw + gap);
+      doc.setFillColor(tints[i][0],tints[i][1],tints[i][2]); doc.setDrawColor(inks[i][0],inks[i][1],inks[i][2]); doc.setLineWidth(0.6);
+      doc.roundedRect(x, y0, cw, h, 4, 4, 'FD');
+      doc.setFont('helvetica','bold'); doc.setFontSize(7.2); doc.setTextColor(inks[i][0],inks[i][1],inks[i][2]);
+      doc.text(san(T(labs[i])).toUpperCase(), x + 7, y0 + 11);
+      doc.setFont('helvetica','normal'); doc.setFontSize(7.4); doc.setTextColor(26,30,42);
+      doc.text(doc.splitTextToSize(san(T(txt[i])), cw - 14).slice(0,5), x + 7, y0 + 21, {lineHeightFactor:1.2});
+    }
+  }
   function drawFooter(){
+    drawStrip();
     doc.setFillColor(106,90,168); doc.rect(0, pageH - 44, pageW, 44, 'F');
     doc.setFillColor(179,80,26); doc.rect(0, pageH - 47, pageW, 3, 'F');
     doc.setFont('helvetica','bold'); doc.setFontSize(7.6); doc.setTextColor(255,255,255);
@@ -1493,7 +1573,7 @@ async function generatePDF(){
     y += bh + 8;
   }
   function ensureSpace(h){
-    if(y + h > pageH - 62){
+    if(y + h > pageH - 120){
       drawFooter(); doc.addPage(); pgNum++; drawHeader(); y = 72;
     }
   }
@@ -1565,7 +1645,7 @@ async function generatePDF(){
   doc.text(gs, margin + 56, y + (gh - gs.length * 13) / 2 + 10);
   doc.link(margin, y, width, gh, {url: 'https://findahelpline.com/'});
   y += gh + 12;
-  addText(san(T('LGBTQ+ friendly support. US: Trevor Project 1-866-488-7386 (text START to 678678); Trans Lifeline 877-565-8860. UK: Switchboard 0800 0119 100 (10:00 to 22:00).')), 9, 'normal', [47,59,90], {after:8, lh:12});
+  addText(san(T('LGBTQ+ friendly support. US: Trevor Project 1-866-488-7386 (24/7, text START to 678678); Trans Lifeline 877-565-8860 (weekdays only, hours at translifeline.org). UK: Switchboard 0800 0119 100 (10:00 to 22:00 daily). Canada: Trans Lifeline 877-330-6366 (weekdays).')), 9, 'normal', [47,59,90], {after:8, lh:12});
 
   /* Care note if needed */
   if(needsCare()){
@@ -1573,7 +1653,7 @@ async function generatePDF(){
   }
 
   /* Comic */
-  addSection(T('Your stick figure comic'));
+  addSection(T('Your stick figure comic')); setKey('reflect');
   ensureSpace(184);
   var gap = 8, pw = (width - gap*2)/3, ph = 172, ss = 0.62;
   var caps = [
@@ -1596,7 +1676,7 @@ async function generatePDF(){
   y += ph + 14;
 
   /* Reflection */
-  addSection(T('Your reflection'));
+  addSection(T('Your reflection')); setKey('reflect');
   addBlock(T('How you are feeling now'), feeling);
   addBlock(T('Your inner battery'), energyTxt);
   addBlock(T('When you started exploring your identity'), T(S.exploring || 'Not answered'));
@@ -1607,15 +1687,15 @@ async function generatePDF(){
   addBlock(T('A kindness you wrote to yourself'), kindness);
 
   /* Feedback */
-  addSection(T('What stood out, just for you'));
+  addSection(T('What stood out, just for you')); setKey('reflect');
   buildFeedback().forEach(function(x){ addCard(x.t, x.b, 'normal'); });
 
   /* Tiny actions */
-  addSection(T('Do this in the next hour'));
+  addSection(T('Do this in the next hour')); setKey('steps');
   tinyActions().forEach(function(a){ addCard('', T(a), 'normal'); });
 
   /* Experiment */
-  addSection(T('Your tiny experiment for this week'));
+  addSection(T('Your tiny experiment for this week')); setKey('steps');
   var exps = S.experiment ? [S.experiment] : EXPERIMENTS.slice(0,3);
   if(!S.experiment) addText(T('You did not pick one yet. Circle the one you like, or ignore all three.'), 9.5, 'italic', [74,88,112], {after:6});
   exps.forEach(function(x){
@@ -1628,21 +1708,31 @@ async function generatePDF(){
   });
 
   /* Steps and prompts */
-  addSection(T('Gentle next steps for right now'));
+  addSection(T('Gentle next steps for right now')); setKey('steps');
   (NEXT_STEPS[S.feeling] || DEFAULT_STEPS).forEach(function(s){ addCard('', T(s), 'normal'); });
-  addSection(T('Reflection prompts, when you are ready'));
+  addSection(T('Reflection prompts, when you are ready')); setKey('steps');
   (PROMPTS[S.feeling] || DEFAULT_PROMPTS).forEach(function(p){ addCard('', T(p), 'italic'); });
 
   /* Myths */
-  addSection(T('Myths we can drop'));
+  addSection(T('Myths we can drop')); setKey('myths');
   MYTHS.forEach(function(m){ addCard(T('Myth: ') + T(m.m), T('Truth: ') + T(m.t), 'normal'); });
 
   /* Scripts */
-  addSection(T('If you want to tell someone, words you can borrow'));
+  addSection(T('If you want to tell someone, words you can borrow')); setKey('tell');
   SCRIPTS.forEach(function(sc){ addCard('', '"' + T(sc) + '"', 'italic'); });
 
+  /* Before I tell someone */
+  var td = tellData();
+  addSection(T('Before I tell someone: my small plan')); setKey('tell');
+  addText(T('You do not have to tell anyone. If telling could put your home or safety at risk, wait and talk to a helpline first.'), 9.5, 'italic', [74,88,112], {after:6});
+  addBlock(T('One safe person I might tell'), san(td.who));
+  addBlock(T('The one sentence I would say'), san(td.say));
+  addBlock(T('When and where would feel safest'), san(td.when));
+  addBlock(T('If it goes badly, I will go to... and call...'), san(td.bad));
+  addText((td.keep ? '[x] ' : '[  ] ') + T('I will ask them to keep it between us until I say otherwise'), 10, 'bold', [47,59,90], {after:8});
+
   /* 7-day plan */
-  addSection(T('Your 7-day plan'));
+  addSection(T('Your 7-day plan')); setKey('plan');
   addText(T('Tick a day when you do it. Missed one? Just pick it up tomorrow.'), 9.5, 'italic', [74,88,112], {after:6});
   planTexts().forEach(function(tx, i){
     var ls = doc.splitTextToSize(san(T('Day') + ' ' + (i + 1) + ': ' + tx), width - 26);
@@ -1657,7 +1747,7 @@ async function generatePDF(){
   y += 4;
 
   /* Check-in */
-  addSection(T('Check in with yourself in 7 days'));
+  addSection(T('Check in with yourself in 7 days')); setKey('plan');
   addText(T('Circle the face that fits you on that day, then fill in the lines.'), 10, 'normal', [74,88,112], {after:8});
   ensureSpace(64);
   var faces = [{c:-0.55,l:'Rough',f:[248,190,190]},{c:-0.15,l:'Low',f:[250,214,176]},{c:0.2,l:'Okay',f:[252,240,178]},{c:0.6,l:'Good',f:[208,238,188]},{c:1.0,l:'Great',f:[176,228,208]}];
@@ -1676,6 +1766,12 @@ async function generatePDF(){
     doc.setDrawColor(200,208,224); doc.setLineWidth(0.6); doc.line(margin, y, pageW - margin, y); y += 14;
   });
 
+  /* Kind moment */
+  if(spinIdx >= 0 && spinInPdf && !needsCare()){
+    addSection(T('A kind moment'));
+    addCard('', T(SPIN_MSGS[spinIdx][0]), 'bolditalic', 11.5);
+  }
+
   /* Closing */
   y += 6;
   var closingTxt = LANG === 'es' ? ES_CLOSING : 'This page is for you. You are allowed to explore, to question, and to grow at your own pace. If you revisit this reflection later, notice what has shifted and what has stayed the same. You are not required to have answers. You are only required to be honest with yourself, and you already did that today.';
@@ -1689,8 +1785,46 @@ async function generatePDF(){
   doc.text(cl, margin + 10, y + 16);
   y += ch + 14;
 
+  /* Card page */
+  newPage(); setKey('card');
+  addSection(T('My card'));
+  addText(T('Cut this out, or take a photo of it. Keep it in your bag, your phone or your wallet.'), 10, 'normal', [74,88,112], {after:8});
+  var cl2 = cardLines().slice(1), cwid = 340, cy = y + 4;
+  doc.setFont('helvetica','normal'); doc.setFontSize(11);
+  var wrapped = cl2.map(function(t2){ return doc.splitTextToSize(san(t2), cwid - 32); });
+  var chh = 40; wrapped.forEach(function(w){ chh += w.length * 15 + 8; });
+  doc.setFillColor(255,255,255); doc.setDrawColor(106,90,168); doc.setLineWidth(1.2);
+  if(doc.setLineDashPattern) doc.setLineDashPattern([5,3], 0);
+  doc.roundedRect(margin, cy, cwid, chh, 8, 8, 'FD');
+  if(doc.setLineDashPattern) doc.setLineDashPattern([], 0);
+  doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(106,90,168);
+  doc.text(san(T('My card')), margin + 16, cy + 22);
+  var cyy = cy + 42;
+  wrapped.forEach(function(w, wi){
+    doc.setFont('helvetica', wi === 0 ? 'bolditalic' : 'normal'); doc.setFontSize(11); doc.setTextColor(26,30,42);
+    doc.text(w, margin + 16, cyy, {lineHeightFactor:1.3}); cyy += w.length * 15 + 8;
+  });
+  y = cy + chh + 14;
+  addText(T('Cut along the dashed line'), 8.5, 'italic', [74,88,112], {after:4});
+
+  /* Help page */
+  if(ge('fsHelpPage') && ge('fsHelpPage').checked){
+    newPage(); setKey('help'); y = 88;
+    addTitle(T('How to be there for me'));
+    addText(T('I filled this in so you know how to support me. Thank you for caring about me.'), 10.5, 'italic', [74,88,112], {after:6});
+    addSection(T('What helps me'));
+    addCard('', S.needChips.length ? san(S.needChips.map(T).join(', ')) : '-', 'normal');
+    addSection(T('What I would like you to do'));
+    ['Listen first. You do not need to fix anything.','Please keep what I tell you private unless I say it is okay to share.','Please do not push me to pick a label or a deadline.','Use the name and words I ask you to use.','Check in with me again in a few days. A short message is enough.'].forEach(function(t3){ addCard('', T(t3), 'normal'); });
+    addSection(T('What I would like to hear'));
+    ['"Thank you for telling me."','"Take all the time you need."','"I am here either way."'].forEach(function(t4){ addCard('', T(t4), 'italic'); });
+    addSection(T('If it is not safe'));
+    addCard('', T('If I talk about hurting myself, or you think I am in danger, please stay with me and call your local emergency number. For helplines in your country visit findahelpline.com.'), 'normal');
+  }
+  newPage();
+
   /* Research */
-  if(!discreet) addSection(T('Understanding identity exploration: what research tells us'));
+  if(!discreet){ addSection(T('Understanding identity exploration: what research tells us')); setKey('learn'); }
   var edu = LANG === 'es' ? [
     ['Por qué explorar la identidad es normal',
      'El trabajo de Erik Erikson sobre la formación de la identidad (1968) describió el cuestionarse y explorar quién eres como una tarea normal del desarrollo, no como una señal de que algo va mal. Investigaciones posteriores han encontrado relaciones entre explorar la identidad, tener valores más claros y sentirse mejor, aunque la evidencia es mixta y explorar puede resultar inquietante mientras ocurre. Reflexionar puede ser una herramienta útil, no una cura.'],
@@ -1701,7 +1835,9 @@ async function generatePDF(){
     ['Escribir en privado',
      'El trabajo de James Pennebaker sobre la escritura expresiva, y revisiones posteriores como la de Frattaroli (2006), encontró beneficios pequeños pero reales en el ánimo y el bienestar de muchas personas. No ayuda a todo el mundo, y escribir sobre cosas dolorosas puede costar al principio. Ve a tu ritmo y para cuando quieras.'],
     ['Identidad y pertenencia: una nota para quien está en este camino',
-     'El modelo de estrés de las minorías de Ilan Meyer (2003) sugiere que gran parte del malestar que refieren las personas de minorías sexuales y de género viene del estigma y de entornos poco comprensivos, no de quienes son. El apoyo, la comunidad y la conexión protegen. Lo que estás explorando tiene valor.']
+     'El modelo de estrés de las minorías de Ilan Meyer (2003) sugiere que gran parte del malestar que refieren las personas de minorías sexuales y de género viene del estigma y de entornos poco comprensivos, no de quienes son. El apoyo, la comunidad y la conexión protegen. Lo que estás explorando tiene valor.'],
+    ['Contárselo a la gente, y quienes responden bien',
+     'Una investigación con jóvenes adultos LGBT (Ryan y colaboradores, 2010) encontró que sentirse aceptado o aceptada por la familia se asoció con mejor bienestar y menos riesgo de depresión y de pensamientos suicidas. No necesitas que todo el mundo te acepte a la vez. Una persona segura y amable puede marcar una diferencia real. Childline aconseja que no hay prisa por contárselo a nadie, que tú eliges a quién y planeas qué decir, y que conviene tener un plan de seguridad. Es información general, no consejo médico.']
   ] : [
     ['Why exploring identity is normal',
      'Erik Erikson\'s work on identity formation (1968) described questioning and exploring who you are as a normal developmental task, not a sign that something is wrong. Researchers who followed him have found links between exploring identity, clearer values and feeling better, though the evidence is mixed and exploring can feel unsettling while it happens. Reflection can be a helpful tool, not a cure.'],
@@ -1712,7 +1848,9 @@ async function generatePDF(){
     ['Writing in private',
      'James Pennebaker\'s work on expressive writing, and later reviews such as Frattaroli (2006), found small but real benefits for mood and wellbeing for many people. It does not help everyone, and writing about painful things can feel hard at first. Go at your own pace and stop whenever you like.'],
     ['Identity and belonging: a note for anyone on this journey',
-     'Ilan Meyer\'s minority stress model (2003) suggests that much of the distress sexual and gender minority people report comes from stigma and unsupportive surroundings, not from who they are. Support, community and connection are protective. What you are exploring has value.']
+     'Ilan Meyer\'s minority stress model (2003) suggests that much of the distress sexual and gender minority people report comes from stigma and unsupportive surroundings, not from who they are. Support, community and connection are protective. What you are exploring has value.'],
+    ['Telling people, and the people who respond well',
+     'Research with LGBT young adults (Ryan and colleagues, 2010) found that feeling accepted by family was linked to better wellbeing and lower risk of depression and suicidal thoughts. You do not need everyone to accept you at once. One safe, kind person can make a real difference. Childline advises that there is no rush to tell anyone, that you choose who to tell and plan what to say, and that a safety plan is wise. This is general information, not medical advice.']
   ];
   var SOURCES = [
     'Erikson, E. H. (1968). Identity: Youth and Crisis. W. W. Norton.',
@@ -1720,7 +1858,9 @@ async function generatePDF(){
     'Lieberman, M. D., Eisenberger, N. I., Crockett, M. J., Tom, S. M., Pfeifer, J. H., & Way, B. M. (2007). Putting feelings into words: Affect labeling disrupts amygdala activity in response to affective stimuli. Psychological Science, 18(5), 421-428.',
     'Frattaroli, J. (2006). Experimental disclosure and its moderators: A meta-analysis. Psychological Bulletin, 132(6), 823-865.',
     'Pennebaker, J. W., & Smyth, J. M. (2016). Opening Up by Writing It Down (3rd ed.). Guilford Press.',
-    'Meyer, I. H. (2003). Prejudice, social stress, and mental health in lesbian, gay, and bisexual populations: Conceptual issues and research evidence. Psychological Bulletin, 129(5), 674-697.'
+    'Meyer, I. H. (2003). Prejudice, social stress, and mental health in lesbian, gay, and bisexual populations: Conceptual issues and research evidence. Psychological Bulletin, 129(5), 674-697.',
+    'Ryan, C., Russell, S. T., Huebner, D., Diaz, R., & Sanchez, J. (2010). Family acceptance in adolescence and the health of LGBT young adults. Journal of Child and Adolescent Psychiatric Nursing.',
+    'Childline (n.d.). Coming out. childline.org.uk'
   ];
   if(!discreet) edu.forEach(function(item){ addCard(item[0], item[1], 'normal', 9.2); });
 
@@ -1729,7 +1869,7 @@ async function generatePDF(){
     addSection(T('Sources'));
     SOURCES.forEach(function(s){ addText(s, 8.6, 'normal', [26,30,42], {after:3, lh:11.5}); });
     addText(T('References last checked: December 2026.'), 8.6, 'italic', [74,88,112], {after:6});
-    addSection(T('Where to go next'));
+    addSection(T('Where to go next')); setKey('support');
     nextToolList().forEach(function(t){
       ensureSpace(36);
       doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(47,59,138);
@@ -1739,7 +1879,7 @@ async function generatePDF(){
   }
 
   /* Resources */
-  addSection(T('More free wellbeing resources'));
+  addSection(T('More free wellbeing resources')); setKey('support');
   (discreet ? ['findahelpline.com (find a helpline near you)'] : ['emotionalintelligencedeveloper.com',
    'emotionalintelligencedeveloper.com/wellbeing-and-self-help-tools/',
    'findahelpline.com (find a helpline near you)']
@@ -2347,6 +2487,7 @@ function storeSaved(){
       v: 2, date: new Date().toISOString(), sw: S.saveWords ? 1 : 0, sn: S.saveName ? 1 : 0,
       s: { feeling:S.feeling, energy:S.energy, energyTouched:S.energyTouched, exploring:S.exploring, words:w, needChips:S.needChips, wins:S.wins, experiment:S.experiment, plan:S.plan, debrief:S.debrief },
       meaning: S.saveWords ? ge('fsMeaning').value : '', whatNeed: S.saveWords ? ge('fsWhatNeed').value : '', kindness: S.saveWords ? ge('fsSelfKindness').value : '',
+      tell: S.saveWords ? tellData() : null,
       name: S.saveName ? ge('fsName').value.trim() : ''
     }));
   } catch(e){}
@@ -2383,6 +2524,7 @@ function openSaved(){
   S.debrief = typeof q.debrief === 'number' ? q.debrief : -1; S.saveOn = true; S.priv = 'alone'; S.saveWords = sv.v === 1 ? true : !!sv.sw; S.saveName = sv.v === 1 ? !!sv.name : !!sv.sn; FROM_SAVED = true;
   S.words.forEach(function(w){ if(WORDS.indexOf(w) === -1) WORDS.push(w); });
   ge('fsMeaning').value = sv.meaning || ''; ge('fsWhatNeed').value = sv.whatNeed || ''; ge('fsSelfKindness').value = sv.kindness || ''; ge('fsName').value = sv.name || '';
+  var tl = sv.tell || {}; ge('fsTellWho').value = tl.who || ''; ge('fsTellSay').value = tl.say || ''; ge('fsTellWhen').value = tl.when || ''; ge('fsTellBad').value = tl.bad || ''; ge('fsTellKeep').checked = !!tl.keep;
   ge('fsEnergy').value = S.energy;
   renderFeelGrid(); rerenderChips(); renderPrivacy();
   ge('fsActionCard').style.display = 'none';
@@ -2467,7 +2609,7 @@ function renderNextTools(){
   box.innerHTML = '<div class="fs-next-title">' + esc(T('Where to go next')) + '</div><p class="fs-n-text">' + esc(T('Your PDF is saved. These free tools fit well with where you are right now.')) + '</p><ul>' +
     nextToolList().map(function(t){ return '<li><a href="' + TOOLS_BASE + t[0] + '" target="_blank" rel="noopener noreferrer">' + esc(L2(t[1], t[2])) + '</a><span>' + esc(L2(t[3], t[4])) + '</span></li>'; }).join('') +
     '</ul><p class="fs-next-quiet"><a href="' + TOOLS_BASE + 'Suicide-Prevention-and-Emotional-Support-Tool.html" target="_blank" rel="noopener noreferrer">' + esc(T('If things ever feel too heavy, a gentle support tool is here.')) + '</a></p>';
-  box.insertAdjacentHTML('beforeend', '<p class="fs-support-line">' + esc(T('This tool is free because people like you keep it going.')) + ' <a href="https://patreon.com/clivengwenya" target="_blank" rel="noopener">' + esc(T('If it helped, you can support it.')) + '</a></p>');
+  if(!needsCare()) box.insertAdjacentHTML('beforeend', '<p class="fs-support-line">' + esc(T('This tool is free because people like you keep it going.')) + ' <a href="https://patreon.com/clivengwenya" target="_blank" rel="noopener">' + esc(T('If it helped, you can support it.')) + '</a></p>');
 }
 function afterPdf(){ /* support line is added in renderNextTools */
   pdfDone = true; renderNextTools();
@@ -2526,18 +2668,19 @@ function buildListen(){
 
 var HELP_REGION = 'other';
 var HELP_LINES = {
-  us: ['Trevor Project (LGBTQ+ young people): call 1-866-488-7386, or text START to 678678. Open 24 hours, every day.',
-       'Trans Lifeline (peer support by and for trans people): 877-565-8860.',
+  us: ['Trevor Project (LGBTQ+ young people): call 1-866-488-7386, text START to 678678, or chat at thetrevorproject.org/get-help. Open 24 hours, every day.',
+       'Trans Lifeline (peer support by and for trans people): 877-565-8860. Weekdays only, not 24 hours, and closed on some holidays. Hours at translifeline.org. They do not call police or emergency services unless you ask.',
        '988 Suicide and Crisis Lifeline: call or text 988, any time.',
        'In an emergency call 911.'],
-  uk: ['Switchboard LGBT+ helpline: 0800 0119 100, open every day from 10:00 to 22:00.',
+  uk: ['Switchboard LGBT+ helpline: 0800 0119 100, open every day from 10:00 to 22:00. Webchat at switchboard.lgbt.',
        'Samaritans: call 116 123, free, any time. In an emergency call 999.'],
+  ca: ['Trans Lifeline Canada: 877-330-6366. Weekdays only, not 24 hours. Hours at translifeline.org. They do not call police unless you ask.'],
   other: []
 };
 function renderHelp(){
   var box = ge('fsHelpBox'); if(!box) return;
   var h = '<label for="fsHelpRegion">' + esc(T('Where are you?')) + '</label><br><select id="fsHelpRegion">' +
-    [['us','United States'],['uk','United Kingdom'],['other','Somewhere else']].map(function(r){ return '<option value="' + r[0] + '"' + (HELP_REGION === r[0] ? ' selected' : '') + '>' + esc(T(r[1])) + '</option>'; }).join('') + '</select>';
+    [['us','United States'],['uk','United Kingdom'],['ca','Canada'],['other','Somewhere else']].map(function(r){ return '<option value="' + r[0] + '"' + (HELP_REGION === r[0] ? ' selected' : '') + '>' + esc(T(r[1])) + '</option>'; }).join('') + '</select>';
   var L = HELP_LINES[HELP_REGION] || [];
   if(L.length) h += '<ul>' + L.map(function(x){ return '<li>' + esc(T(x)) + '</li>'; }).join('') + '</ul>';
   h += '<p style="margin-top:8px;">' + esc(T('For other places, findahelpline.com lists free, confidential lines near you.')) + ' <a href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a></p>';
@@ -2550,7 +2693,9 @@ var SRC_LIST = [
   'Lieberman, M. D., et al. (2007). Putting feelings into words: Affect labeling disrupts amygdala activity in response to affective stimuli. Psychological Science, 18(5), 421-428.',
   'Frattaroli, J. (2006). Experimental disclosure and its moderators: A meta-analysis. Psychological Bulletin, 132(6), 823-865.',
   'Pennebaker, J. W., & Smyth, J. M. (2016). Opening Up by Writing It Down (3rd ed.). Guilford Press.',
-  'Meyer, I. H. (2003). Prejudice, social stress, and mental health in lesbian, gay, and bisexual populations: Conceptual issues and research evidence. Psychological Bulletin, 129(5), 674-697.'
+  'Meyer, I. H. (2003). Prejudice, social stress, and mental health in lesbian, gay, and bisexual populations: Conceptual issues and research evidence. Psychological Bulletin, 129(5), 674-697.',
+  'Ryan, C., Russell, S. T., Huebner, D., Diaz, R., & Sanchez, J. (2010). Family acceptance in adolescence and the health of LGBT young adults. Journal of Child and Adolescent Psychiatric Nursing.',
+  'Childline (n.d.). Coming out. childline.org.uk'
 ];
 function renderSrc(){
   var box = ge('fsSrcBox'); if(!box) return;
@@ -2613,6 +2758,263 @@ function renderReward(mine, total){
 }
 
 addMap({"Helpline": "Línea de ayuda", "Keep my choices and my 7-day ticks on this device so I can come back": "Guardar mis elecciones y mis casillas de 7 días en este dispositivo para poder volver", "Private to this browser. Only use this on a device that is only yours. It is off unless you tick it.": "Privado en este navegador. Úsalo solo en un dispositivo que sea solo tuyo. Está apagado a menos que lo marques.", "Also keep the words I type": "Guardar también las palabras que escribo", "Also keep my name": "Guardar también mi nombre", "Listen to this question": "Escuchar esta pregunta", "Listen to my plan": "Escuchar mi plan", "LGBTQ+ friendly support lines": "Líneas de apoyo amigables con LGBTQ+", "Where this comes from (sources)": "De dónde viene esto (fuentes)", "Where are you?": "¿Dónde estás?", "United States": "Estados Unidos", "United Kingdom": "Reino Unido", "Somewhere else": "Otro lugar", "Trevor Project (LGBTQ+ young people): call 1-866-488-7386, or text START to 678678. Open 24 hours, every day.": "Trevor Project (jóvenes LGBTQ+): llama al 1-866-488-7386, o envía START al 678678. Abierto las 24 horas, todos los días.", "Trans Lifeline (peer support by and for trans people): 877-565-8860.": "Trans Lifeline (apoyo entre pares, por y para personas trans): 877-565-8860.", "988 Suicide and Crisis Lifeline: call or text 988, any time.": "Línea 988 de Suicidio y Crisis: llama o envía un mensaje al 988, a cualquier hora.", "In an emergency call 911.": "En una emergencia llama al 911.", "Switchboard LGBT+ helpline: 0800 0119 100, open every day from 10:00 to 22:00.": "Línea de ayuda Switchboard LGBT+: 0800 0119 100, abierta todos los días de 10:00 a 22:00.", "Samaritans: call 116 123, free, any time. In an emergency call 999.": "Samaritans: llama al 116 123, gratis, a cualquier hora. En una emergencia llama al 999.", "For other places, findahelpline.com lists free, confidential lines near you.": "Para otros lugares, findahelpline.com lista líneas gratuitas y confidenciales cerca de ti.", "These are short summaries of research ideas, not medical advice.": "Son resúmenes breves de ideas de investigación, no consejo médico.", "Then": "Antes", "Now": "Ahora", "felt {f}": "te sentías {f}", "feel {f}": "te sientes {f}", "battery {n}%": "batería {n}%", "Then and now": "Antes y ahora", "Nothing here is a score. You are just noticing what moves.": "Nada de esto es una puntuación. Solo estás notando qué cambia.", "This tool is free because people like you keep it going.": "Esta herramienta es gratuita porque personas como tú la mantienen viva.", "If it helped, you can support it.": "Si te ayudó, puedes apoyarla.", "Copy this link:": "Copia este enlace:", "Thank you for sharing": "Gracias por compartir", "Your gift": "Tu regalo", "A kind line": "Una frase amable", "You are allowed to take your time with who you are.": "Tienes derecho a tomarte tu tiempo con quién eres.", "A breathing tip": "Un consejo para respirar", "Breathe out a little slower than you breathe in. Try it three times.": "Suelta el aire un poco más despacio de lo que lo tomas. Prueba tres veces.", "A gentle reminder": "Un recordatorio suave", "Questions are not a problem to fix. They are part of knowing yourself.": "Las preguntas no son un problema por arreglar. Son parte de conocerte.", "A small win": "Un pequeño logro", "Do one thing today that feels like you, however small.": "Haz hoy una cosa que se sienta como tú, por pequeña que sea.", "A grounding trick": "Un truco para anclarte", "Feel your feet on the floor and name three things you can hear.": "Siente tus pies en el suelo y nombra tres cosas que puedas oír.", "A gentle question": "Una pregunta suave", "Who is one person who makes it easier to be yourself?": "¿Quién es una persona con quien te resulta más fácil ser tú?", "A tiny act": "Un gesto pequeño", "Say one kind thing to yourself, out loud or in your head.": "Dite algo amable, en voz alta o en tu cabeza.", "A thank you": "Un agradecimiento", "Because of you, someone else may find support today.": "Gracias a ti, otra persona puede encontrar apoyo hoy.", "Your first share. You are helping this tool, and the people you share it with, to grow and find support.": "Tu primer envío. Estás ayudando a esta herramienta, y a las personas con quienes la compartes, a crecer y encontrar apoyo.", "Three shares. You are helping more people feel less alone.": "Tres envíos. Estás ayudando a que más personas se sientan menos solas.", "Five shares. You are one of the people keeping this free help moving.": "Cinco envíos. Eres una de las personas que mantienen en marcha esta ayuda gratuita.", "Ten shares. Thank you. You are helping real people find a next step.": "Diez envíos. Gracias. Estás ayudando a personas reales a encontrar un siguiente paso.", "Twenty five shares. You are a true helper of this community.": "Veinticinco envíos. Eres una persona clave de esta comunidad.", "Every share helps this free tool reach someone who needs it.": "Cada envío ayuda a que esta herramienta gratuita llegue a quien la necesita.", "You have shared this tool {n} time(s) on this device.": "Has compartido esta herramienta {n} vez(es) en este dispositivo.", "{n} shares across the free tools.": "{n} envíos en total entre las herramientas gratuitas.", "Want another free tool? Tap Explore All 27 Tools above.": "¿Quieres otra herramienta gratuita? Toca Explorar las 27 herramientas, arriba.", "LGBTQ+ friendly support. US: Trevor Project 1-866-488-7386 (text START to 678678); Trans Lifeline 877-565-8860. UK: Switchboard 0800 0119 100 (10:00 to 22:00).": "Apoyo amigable con LGBTQ+. EE. UU.: Trevor Project 1-866-488-7386 (envía START al 678678); Trans Lifeline 877-565-8860. Reino Unido: Switchboard 0800 0119 100 (de 10:00 a 22:00)."});
+
+/* ================= TOOL 23 V3: telling plan, card, reminders, kind spin, page strips ================= */
+var V3_ES = [
+  ['What this means','Qué significa esto'],['What to try next','Qué probar a continuación'],['When to reach out','Cuándo pedir ayuda'],
+  ['Before I tell someone: my small plan', 'Antes de contárselo a alguien: mi pequeño plan'],
+  ['You do not have to tell anyone. If telling could put your home or safety at risk, wait and talk to a helpline first.', 'No tienes que contárselo a nadie. Si contarlo pudiera poner en riesgo tu hogar o tu seguridad, espera y habla primero con una línea de ayuda.'],
+  ['One safe person I might tell', 'Una persona segura a quien podría contárselo'],
+  ['A friend, a cousin, a counsellor...', 'Una amistad, un primo o prima, un consejero o consejera...'],
+  ['The one sentence I would say', 'La frase que diría'],
+  ['For example: I have been thinking about something and I would like you to listen.', 'Por ejemplo: He estado pensando en algo y me gustaría que me escucharas.'],
+  ['When and where would feel safest', 'Cuándo y dónde me sentiría más seguro o segura'],
+  ['A quiet moment, somewhere I can leave if I need to', 'Un momento tranquilo, en un lugar del que pueda irme si lo necesito'],
+  ['If it goes badly, I will go to... and call...', 'Si sale mal, iré a... y llamaré a...'],
+  ["A friend's house, a helpline, a trusted adult...", 'La casa de una amistad, una línea de ayuda, una persona adulta de confianza...'],
+  ['I will ask them to keep it between us until I say otherwise', 'Le pediré que quede entre nosotros hasta que yo diga otra cosa'],
+  ['My card', 'Mi tarjeta'],
+  ['A small card for your phone or wallet. It has no identity words, so it is safe to keep. It is also in your PDF, ready to cut out.', 'Una tarjeta pequeña para tu móvil o cartera. No tiene palabras sobre identidad, así que es seguro guardarla. También está en tu PDF, lista para recortar.'],
+  ['Copy my card', 'Copiar mi tarjeta'],
+  ['Card copied.', 'Tarjeta copiada.'],
+  ['My kind sentence:', 'Mi frase amable:'],
+  ['I am allowed to take up space.', 'Tengo permiso para ocupar espacio.'],
+  ['When things feel loud: three slow breaths. In for 4, out for 6.', 'Cuando todo se siente fuerte: tres respiraciones lentas. Inhala contando 4 y exhala contando 6.'],
+  ['You choose who knows, and when.', 'Tú eliges quién lo sabe, y cuándo.'],
+  ['If I need support: findahelpline.com', 'Si necesito apoyo: findahelpline.com'],
+  ['If I feel unsafe: I call my local emergency number.', 'Si me siento en peligro: llamo a mi número local de emergencias.'],
+  ['Cut along the dashed line', 'Recorta por la línea de puntos'],
+  ['Cut this out, or take a photo of it. Keep it in your bag, your phone or your wallet.', 'Recórtala o hazle una foto. Guárdala en tu bolso, en tu móvil o en tu cartera.'],
+  ['Remind me for 7 days', 'Recuérdamelo durante 7 días'],
+  ['Pick a time. You will get one small step a day in your calendar.', 'Elige una hora. Recibirás un pequeño paso al día en tu calendario.'],
+  ['Time of day', 'Hora del día'],
+  ['Morning (8:00)', 'Mañana (8:00)'],
+  ['Lunchtime (12:30)', 'Mediodía (12:30)'],
+  ['Evening (19:00)', 'Tarde (19:00)'],
+  ['Add 7 daily reminders', 'Añadir 7 recordatorios diarios'],
+  ['Calendar reminder saved. Open the file to add it.', 'Recordatorio guardado. Abre el archivo para añadirlo.'],
+  ['A small step for today', 'Un pequeño paso para hoy'],
+  ['One small step, when you are ready. No pressure.', 'Un pequeño paso, cuando estés listo o lista. Sin presión.'],
+  ['A kind moment: spin the wheel', 'Un momento amable: gira la rueda'],
+  ['Take a quiet moment. Spin for a small message, then breathe in for 4 and out for 6 once.', 'Tómate un momento tranquilo. Gira para recibir un mensaje corto y luego inhala contando 4 y exhala contando 6 una vez.'],
+  ['Spin', 'Girar'],
+  ['Spin again', 'Girar otra vez'],
+  ['A kind moment', 'Un momento amable'],
+  ['Add this to my PDF as "A kind moment"', 'Añadir esto a mi PDF como "Un momento amable"'],
+  ['There is no deadline. You can take all the time you need.', 'No hay fecha límite. Puedes tomarte todo el tiempo que necesites.'],
+  ['Questions mean you are paying attention to yourself.', 'Hacerte preguntas significa que te estás prestando atención.'],
+  ['You choose who knows, and when.', 'Tú eliges quién lo sabe, y cuándo.'],
+  ['You do not need a label to be worthy of care.', 'No necesitas una etiqueta para merecer cuidado.'],
+  ['Being unsure is allowed. The messy middle is where many people live.', 'Está permitido no estar seguro o segura. En ese punto intermedio vive mucha gente.'],
+  ['Small and kind beats big and fast.', 'Pequeño y amable gana a grande y rápido.'],
+  ['You are allowed to take up space.', 'Tienes permiso para ocupar espacio.'],
+  ['Take three slow breaths. In for 4, out for 6.', 'Respira lento tres veces. Inhala contando 4 y exhala contando 6.'],
+  ['Add a page called "How to be there for me" to my PDF, to show someone I trust', 'Añadir a mi PDF una página llamada "Cómo estar a mi lado", para mostrársela a alguien de confianza'],
+  ['It has no identity words and no name. Only tick this if you want to share it. You choose who sees it.', 'No tiene palabras sobre identidad ni nombre. Márcalo solo si quieres compartirla. Tú eliges quién la ve.'],
+  ['How to be there for me', 'Cómo estar a mi lado'],
+  ['I filled this in so you know how to support me. Thank you for caring about me.', 'Rellené esto para que sepas cómo apoyarme. Gracias por preocuparte por mí.'],
+  ['What helps me', 'Qué me ayuda'],
+  ['What I would like you to do', 'Qué me gustaría que hicieras'],
+  ['Listen first. You do not need to fix anything.', 'Escucha primero. No necesitas arreglar nada.'],
+  ['Please keep what I tell you private unless I say it is okay to share.', 'Por favor, mantén en privado lo que te cuento, salvo que yo diga que puedes compartirlo.'],
+  ['Please do not push me to pick a label or a deadline.', 'Por favor, no me presiones para elegir una etiqueta ni una fecha.'],
+  ['Use the name and words I ask you to use.', 'Usa el nombre y las palabras que te pido usar.'],
+  ['Check in with me again in a few days. A short message is enough.', 'Pregúntame cómo estoy dentro de unos días. Un mensaje corto basta.'],
+  ['What I would like to hear', 'Lo que me gustaría oír'],
+  ['"Thank you for telling me."', '"Gracias por contármelo."'],
+  ['"Take all the time you need."', '"Tómate todo el tiempo que necesites."'],
+  ['"I am here either way."', '"Aquí estoy, pase lo que pase."'],
+  ['If it is not safe', 'Si no es seguro'],
+  ['If I talk about hurting myself, or you think I am in danger, please stay with me and call your local emergency number. For helplines in your country visit findahelpline.com.', 'Si hablo de hacerme daño, o crees que estoy en peligro, por favor quédate conmigo y llama a tu número local de emergencias. Para líneas de ayuda en tu país visita findahelpline.com.'],
+  ['What this page is', 'Qué es esta página'],
+  ['A small step', 'Un pequeño paso'],
+  ['If you need support', 'Si necesitas apoyo'],
+  ['Some of what you wrote sounds heavy. Please reach out today to someone you trust or a helpline.', 'Parte de lo que escribiste suena pesado. Por favor, acude hoy a alguien de confianza o a una línea de ayuda.'],
+  ['This page is a snapshot of how you felt today. It is not a label and not a test.', 'Esta página es una foto de cómo te sentiste hoy. No es una etiqueta ni un examen.'],
+  ['Read it once, slowly. Notice one thing that is true for you.', 'Léela una vez, despacio. Fíjate en algo que sea cierto para ti.'],
+  ['If anything here feels too heavy, talk to someone you trust or a helpline.', 'Si algo de aquí se siente demasiado pesado, habla con alguien de confianza o con una línea de ayuda.'],
+  ['These are small ideas to try, not rules. Skip any that do not fit.', 'Son ideas pequeñas para probar, no reglas. Salta las que no encajen.'],
+  ['Pick one and do it today, even for two minutes.', 'Elige una y hazla hoy, aunque sea dos minutos.'],
+  ['If you feel stuck or unsafe, a counsellor or helpline can walk with you.', 'Si te sientes atascado o atascada, o en peligro, un consejero o una línea de ayuda pueden acompañarte.'],
+  ['These are common worries. Many people feel them while they work things out.', 'Son preocupaciones comunes. Mucha gente las siente mientras va aclarando las cosas.'],
+  ['Pick the one that sounds most like you and read its truth line out loud.', 'Elige la que más se parezca a ti y lee en voz alta su frase de verdad.'],
+  ['If a worry keeps you awake or feels too big, reach out to someone you trust.', 'Si una preocupación no te deja dormir o se siente demasiado grande, acude a alguien de confianza.'],
+  ['Telling someone is your choice, and so is the timing.', 'Contárselo a alguien es tu decisión, y el momento también.'],
+  ['Write your one sentence and your safe person here, then wait until you feel ready.', 'Escribe aquí tu frase y tu persona segura, y espera hasta sentirte listo o lista.'],
+  ['If telling someone could put your home or safety at risk, wait and speak to a helpline first.', 'Si contárselo a alguien pudiera poner en riesgo tu hogar o tu seguridad, espera y habla primero con una línea de ayuda.'],
+  ['Small steps, repeated, help more than one big push.', 'Los pasos pequeños, repetidos, ayudan más que un gran esfuerzo.'],
+  ['Tick one box a day. A missed day is just a missed day.', 'Marca una casilla al día. Un día sin hacerlo es solo un día sin hacerlo.'],
+  ['If the week feels heavy, tell someone and use a helpline. You do not have to do this alone.', 'Si la semana se siente pesada, díselo a alguien y usa una línea de ayuda. No tienes que hacerlo a solas.'],
+  ['This card has no identity words, so it is safe to keep or share.', 'Esta tarjeta no tiene palabras sobre identidad, así que es seguro guardarla o compartirla.'],
+  ['Cut it out or take a photo. Read your kind sentence when things feel loud.', 'Recórtala o hazle una foto. Lee tu frase amable cuando todo se sienta fuerte.'],
+  ['If you feel unsafe, call your local emergency number or visit findahelpline.com.', 'Si te sientes en peligro, llama a tu número local de emergencias o visita findahelpline.com.'],
+  ['This page is for someone you choose, so they know how to be there for you.', 'Esta página es para alguien que tú elijas, para que sepa cómo estar a tu lado.'],
+  ['Share it only if you want to. You decide who sees it.', 'Compártela solo si quieres. Tú decides quién la ve.'],
+  ['If you ever think of hurting yourself, tell someone now or call your local emergency number.', 'Si alguna vez piensas en hacerte daño, díselo ya a alguien o llama a tu número local de emergencias.'],
+  ['These are research ideas written simply. They are not medical advice.', 'Son ideas de investigación escritas de forma sencilla. No son consejo médico.'],
+  ['Read one card and see if it fits you. Keep what helps, leave the rest.', 'Lee una tarjeta y mira si encaja contigo. Quédate con lo que ayude y deja el resto.'],
+  ['If this stirs something up, talk to someone you trust.', 'Si esto remueve algo, habla con alguien de confianza.'],
+  ['Phone lines and hours can change. Check them before you rely on them.', 'Las líneas y los horarios pueden cambiar. Compruébalos antes de depender de ellos.'],
+  ['Save one number in your phone under a neutral name.', 'Guarda un número en tu móvil con un nombre neutro.'],
+  ['If you are in immediate danger, call your local emergency number now.', 'Si estás en peligro inmediato, llama ahora a tu número local de emergencias.'],
+  ['LGBTQ+ friendly support. US: Trevor Project 1-866-488-7386 (24/7, text START to 678678); Trans Lifeline 877-565-8860 (weekdays only, hours at translifeline.org). UK: Switchboard 0800 0119 100 (10:00 to 22:00 daily). Canada: Trans Lifeline 877-330-6366 (weekdays).', 'Apoyo amigable con LGBTQ+. EE. UU.: Trevor Project 1-866-488-7386 (24 h, escribe START al 678678); Trans Lifeline 877-565-8860 (solo en días laborables, horarios en translifeline.org). Reino Unido: Switchboard 0800 0119 100 (de 10:00 a 22:00 todos los días). Canadá: Trans Lifeline 877-330-6366 (días laborables).'],
+  ['Trevor Project (LGBTQ+ young people): call 1-866-488-7386, text START to 678678, or chat at thetrevorproject.org/get-help. Open 24 hours, every day.', 'Trevor Project (jóvenes LGBTQ+): llama al 1-866-488-7386, escribe START al 678678 o chatea en thetrevorproject.org/get-help. Abierto las 24 horas, todos los días.'],
+  ['Trans Lifeline (peer support by and for trans people): 877-565-8860. Weekdays only, not 24 hours, and closed on some holidays. Hours at translifeline.org. They do not call police or emergency services unless you ask.', 'Trans Lifeline (apoyo entre pares, de y para personas trans): 877-565-8860. Solo en días laborables, no las 24 horas, y cierra algunos festivos. Horarios en translifeline.org. No llaman a la policía ni a emergencias a menos que lo pidas.'],
+  ['Switchboard LGBT+ helpline: 0800 0119 100, open every day from 10:00 to 22:00. Webchat at switchboard.lgbt.', 'Línea de ayuda Switchboard LGBT+: 0800 0119 100, todos los días de 10:00 a 22:00. Chat web en switchboard.lgbt.'],
+  ['Trans Lifeline Canada: 877-330-6366. Weekdays only, not 24 hours. Hours at translifeline.org. They do not call police unless you ask.', 'Trans Lifeline Canadá: 877-330-6366. Solo en días laborables, no las 24 horas. Horarios en translifeline.org. No llaman a la policía a menos que lo pidas.'],
+  ['Canada', 'Canadá'],
+  ['Telling people, and the people who respond well', 'Contárselo a la gente, y quienes responden bien'],
+  ['Ryan, C., Russell, S. T., Huebner, D., Diaz, R., & Sanchez, J. (2010). Family acceptance in adolescence and the health of LGBT young adults. Journal of Child and Adolescent Psychiatric Nursing.', 'Ryan, C., Russell, S. T., Huebner, D., Diaz, R., & Sanchez, J. (2010). Family acceptance in adolescence and the health of LGBT young adults. Journal of Child and Adolescent Psychiatric Nursing.'],
+  ['Childline (n.d.). Coming out. childline.org.uk', 'Childline (s. f.). Coming out. childline.org.uk']
+];
+V3_ES.forEach(function(p){ ES[p[0]] = p[1]; });
+
+var SPIN_MSGS = [
+  ['There is no deadline. You can take all the time you need.', 'calm'],
+  ['Questions mean you are paying attention to yourself.', 'curious'],
+  ['You choose who knows, and when.', 'heart'],
+  ['You do not need a label to be worthy of care.', 'hopeful'],
+  ['Being unsure is allowed. The messy middle is where many people live.', 'calm'],
+  ['Small and kind beats big and fast.', 'cheer'],
+  ['You are allowed to take up space.', 'cheer'],
+  ['Take three slow breaths. In for 4, out for 6.', 'calm']
+];
+var SIGS = {
+  reflect: ['This page is a snapshot of how you felt today. It is not a label and not a test.', 'Read it once, slowly. Notice one thing that is true for you.', 'If anything here feels too heavy, talk to someone you trust or a helpline.'],
+  steps: ['These are small ideas to try, not rules. Skip any that do not fit.', 'Pick one and do it today, even for two minutes.', 'If you feel stuck or unsafe, a counsellor or helpline can walk with you.'],
+  myths: ['These are common worries. Many people feel them while they work things out.', 'Pick the one that sounds most like you and read its truth line out loud.', 'If a worry keeps you awake or feels too big, reach out to someone you trust.'],
+  tell: ['Telling someone is your choice, and so is the timing.', 'Write your one sentence and your safe person here, then wait until you feel ready.', 'If telling someone could put your home or safety at risk, wait and speak to a helpline first.'],
+  plan: ['Small steps, repeated, help more than one big push.', 'Tick one box a day. A missed day is just a missed day.', 'If the week feels heavy, tell someone and use a helpline. You do not have to do this alone.'],
+  card: ['This card has no identity words, so it is safe to keep or share.', 'Cut it out or take a photo. Read your kind sentence when things feel loud.', 'If you feel unsafe, call your local emergency number or visit findahelpline.com.'],
+  help: ['This page is for someone you choose, so they know how to be there for you.', 'Share it only if you want to. You decide who sees it.', 'If you ever think of hurting yourself, tell someone now or call your local emergency number.'],
+  learn: ['These are research ideas written simply. They are not medical advice.', 'Read one card and see if it fits you. Keep what helps, leave the rest.', 'If this stirs something up, talk to someone you trust.'],
+  support: ['Phone lines and hours can change. Check them before you rely on them.', 'Save one number in your phone under a neutral name.', 'If you are in immediate danger, call your local emergency number now.']
+};
+var SPIN_POSE = { calm:'M30 20V48M30 28L16 42M30 28L44 42M30 48L22 74M30 48L38 74', curious:'M30 20V48M30 28L14 40M30 28L46 18M30 48L22 74M30 48L38 74', heart:'M30 20V48M30 28L20 40L30 38M30 28L40 40L30 38M30 48L22 74M30 48L38 74', hopeful:'M30 20V48M30 28L18 16M30 28L42 16M30 48L22 74M30 48L38 74', cheer:'M30 20V48M30 28L14 14M30 28L46 14M30 48L22 74M30 48L38 74' };
+
+/* ---- small helpers ---- */
+function v3val(id){ var e = ge(id); return e ? e.value.trim() : ''; }
+function isPrivateDevice(){ return S.priv === 'alone'; }
+function kindLine(){ return v3val('fsSelfKindness') || T('I am allowed to take up space.'); }
+function cardLines(){
+  return [
+    T('My card'),
+    T('My kind sentence:') + ' ' + kindLine(),
+    T('When things feel loud: three slow breaths. In for 4, out for 6.'),
+    T('You choose who knows, and when.'),
+    T('If I need support: findahelpline.com'),
+    T('If I feel unsafe: I call my local emergency number.')
+  ];
+}
+function copyText(text, okMsg){
+  function fb(){
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy'); document.body.removeChild(ta);
+    } catch(e){}
+    if(ok) showToast(okMsg); else { try { window.prompt(T('Copy this link:'), text); } catch(e2){} }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) navigator.clipboard.writeText(text).then(function(){ showToast(okMsg); }, fb);
+  else fb();
+}
+
+/* ---- reminders (.ics): one small step a day ---- */
+function icsEsc(s){ return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function icsFold(line){ var out = []; while(line.length > 73){ out.push(line.slice(0, 73)); line = ' ' + line.slice(73); } out.push(line); return out.join('\r\n'); }
+function downloadReminders(){
+  var tv = ge('fsRemTime').value.split(':'), hh = parseInt(tv[0], 10), mm = parseInt(tv[1], 10);
+  function p2(n){ return (n < 10 ? '0' : '') + n; }
+  var me = isPrivateDevice(), steps = planTexts();
+  var now = new Date();
+  var stamp = now.getUTCFullYear() + p2(now.getUTCMonth() + 1) + p2(now.getUTCDate()) + 'T' + p2(now.getUTCHours()) + p2(now.getUTCMinutes()) + p2(now.getUTCSeconds()) + 'Z';
+  var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EID//Steps//EN'];
+  for(var i = 0; i < 7; i++){
+    var d = new Date(); d.setDate(d.getDate() + 1 + i);
+    var ds = d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
+    var tot = hh * 60 + mm + 10;
+    var sum = me ? steps[i] : T('A small step for today');
+    var desc = me ? (steps[i] + ' ' + TOOL_URL) : T('One small step, when you are ready. No pressure.');
+    L.push('BEGIN:VEVENT', 'UID:step' + (i + 1) + '-' + now.getTime() + '@eid', 'DTSTAMP:' + stamp,
+      'DTSTART:' + ds + 'T' + p2(hh) + p2(mm) + '00', 'DTEND:' + ds + 'T' + p2(Math.floor(tot / 60) % 24) + p2(tot % 60) + '00',
+      'SUMMARY:' + icsEsc(sum), 'DESCRIPTION:' + icsEsc(desc), 'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(sum), 'END:VALARM', 'END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  var blob = new Blob([L.map(icsFold).join('\r\n') + '\r\n'], {type:'text/calendar'});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'check-in.ics';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+  showToast('Calendar reminder saved. Open the file to add it.');
+}
+
+/* ---- Kind Spin ---- */
+var spinIdx = -1, spinRot = 0, spinBusy = false, spinInPdf = true, spinLast = -1;
+function spinFig(pose){
+  return '<svg viewBox="0 0 60 80" fill="none" stroke="#4a3a6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="30" cy="12" r="8"/><path d="' + (SPIN_POSE[pose] || SPIN_POSE.calm) + '"/></svg>';
+}
+function buildWheel(){
+  var g = ge('fsWheelG'); if(!g || g.childNodes.length) return;
+  var fills = ['#f0ecf8', '#e8eef8', '#f7f0e4', '#e4f0ee'], html = '';
+  function pt(a, r){ var t = a * Math.PI / 180; return [(r * Math.sin(t)).toFixed(2), (-r * Math.cos(t)).toFixed(2)]; }
+  for(var i = 0; i < 8; i++){
+    var p0 = pt(i * 45 - 22.5, 96), p1 = pt(i * 45 + 22.5, 96), c = pt(i * 45, 66);
+    html += '<path d="M0 0L' + p0[0] + ' ' + p0[1] + 'A96 96 0 0 1 ' + p1[0] + ' ' + p1[1] + 'Z" fill="' + fills[i % 4] + '" stroke="#c8b8e0" stroke-width="1.5"/><circle cx="' + c[0] + '" cy="' + c[1] + '" r="5" fill="#6a4a94"/>';
+  }
+  g.innerHTML = html;
+}
+function renderSpin(){
+  var out = ge('fsSpinOut'), fig = ge('fsSpinFig'), btn = ge('fsSpinBtn');
+  if(!out || !fig) return;
+  buildWheel();
+  btn.querySelector('span').textContent = T(spinIdx < 0 ? 'Spin' : 'Spin again');
+  if(spinIdx < 0){ out.hidden = true; fig.innerHTML = spinFig('calm'); return; }
+  fig.innerHTML = spinFig(SPIN_MSGS[spinIdx][1]);
+  out.hidden = false;
+  out.innerHTML = '<div class="fs-spin-msg">' + esc(T(SPIN_MSGS[spinIdx][0])) + '</div><label class="fs-spin-chk"><input type="checkbox" id="fsSpinPdf"' + (spinInPdf ? ' checked' : '') + ' /> <span>' + esc(T('Add this to my PDF as "A kind moment"')) + '</span></label>';
+  ge('fsSpinPdf').addEventListener('change', function(){ spinInPdf = this.checked; });
+}
+function doSpin(){
+  if(spinBusy) return;
+  var k; do { k = Math.floor(Math.random() * 8); } while(k === spinLast);
+  spinLast = k;
+  var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){}
+  var g = ge('fsWheelG'), off = Math.random() * 20 - 10, base = Math.floor(spinRot / 360) * 360;
+  spinRot = base + 1440 + ((360 - k * 45) % 360) + off;
+  function fin(){ spinBusy = false; spinIdx = k; renderSpin(); }
+  if(reduce){ g.style.transition = 'none'; g.style.transform = 'rotate(' + spinRot + 'deg)'; fin(); return; }
+  spinBusy = true;
+  g.style.transition = 'transform 2.4s cubic-bezier(.2,.7,.2,1)';
+  g.style.transform = 'rotate(' + spinRot + 'deg)';
+  setTimeout(fin, 2500);
+}
+
+/* ---- render everything on the results page ---- */
+var helpPageTouched = false;
+function renderV3(){
+  var pre = ge('fsCardPre'); if(pre) pre.textContent = cardLines().join('\n');
+  var sp = ge('fsSpinSec'); if(sp) sp.style.display = needsCare() ? 'none' : '';
+  renderSpin();
+  var hp = ge('fsHelpPage');
+  if(hp && !helpPageTouched) hp.checked = isPrivateDevice();
+  qsa('#findself-root [data-tph]').forEach(function(el){ var k = el.getAttribute('data-tph'); el.setAttribute('placeholder', LANG === 'es' ? T(k) : k); });
+}
+function tellData(){ return { who: v3val('fsTellWho'), say: v3val('fsTellSay'), when: v3val('fsTellWhen'), bad: v3val('fsTellBad'), keep: ge('fsTellKeep').checked ? 1 : 0 }; }
+['fsTellWho', 'fsTellSay', 'fsTellWhen', 'fsTellBad'].forEach(function(id){ ge(id).addEventListener('input', function(){ storeSaved(); }); });
+ge('fsTellKeep').addEventListener('change', function(){ storeSaved(); });
+ge('fsSelfKindness').addEventListener('input', renderV3);
+ge('fsSpinBtn').addEventListener('click', doSpin);
+ge('fsCardCopy').addEventListener('click', function(){ copyText(cardLines().join('\n'), T('Card copied.')); });
+ge('fsRemBtn').addEventListener('click', downloadReminders);
+ge('fsHelpPage').addEventListener('change', function(){ helpPageTouched = true; });
+ge('fsResetBtn').addEventListener('click', function(){
+  ['fsTellWho', 'fsTellSay', 'fsTellWhen', 'fsTellBad'].forEach(function(id){ ge(id).value = ''; });
+  ge('fsTellKeep').checked = false;
+  spinIdx = -1; spinLast = -1; spinInPdf = true; helpPageTouched = false; ge('fsHelpPage').checked = false;
+  renderSpin();
+});
+
 
 /* ================= INIT ================= */
 ge('fsSupFigL').innerHTML = stickSVG('cheer', 66, true);

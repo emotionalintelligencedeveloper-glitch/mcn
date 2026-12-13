@@ -402,6 +402,10 @@
 .btn-support svg { width: 22px; height: 28px; stroke: #ffffff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
 @media (prefers-color-scheme: dark) { .btn-support { background: #e07428; border-color: #e07428; color: #10141a; } .btn-support svg { stroke: #10141a; } }
 .footer-links { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.card-pre { white-space: pre-wrap; background: #fff; border: 2px dashed var(--brand-mid); border-radius: 12px; padding: 14px 16px; margin: 8px 0 10px; line-height: 1.7; color: var(--text); font-size: 15px; }
+.rem-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.rem-row select { font: inherit; padding: 10px; border: 1.5px solid var(--brand-mid); border-radius: 10px; min-height: 44px; background: #fff; color: var(--text); }
+.next-kind { margin: 12px 0 0; font-size: 16px; color: var(--text); font-style: italic; text-align: center; background: var(--brand-light); border-radius: 12px; padding: 12px 14px; }
 .next-support { margin: 14px 0 0; font-size: 15px; color: var(--muted); font-style: italic; }
 .share-reward { margin: 14px auto 0; max-width: 460px; padding: 14px 16px; border-radius: 12px; background: var(--brand-light); border: 1px solid var(--brand-mid); color: var(--text); text-align: center; font-size: 15px; line-height: 1.55; }
 .share-reward[hidden] { display: none; }
@@ -721,6 +725,8 @@
       <div class="plan-view" id="planView"></div>
       <div id="tickPlan"></div>
       <div id="msgBox"></div>
+      <div id="cardBox"></div>
+      <div id="remBox"></div>
       <details class="why"><summary data-i18n="why.sum">Why this helps</summary><ul><li><b data-i18n="why.1t">Why a written plan helps</b> <span data-i18n="why.1">A written safety plan, made with support and followed up with calls, was linked to about 45% fewer suicidal behaviours over six months in a study of 1,640 emergency department patients (Stanley et al., 2018). The study was not randomised, so it shows a link and not proof.</span></li><li><b data-i18n="why.2t">Why a safer space helps</b> <span data-i18n="why.2">Putting distance between a person and anything they could use to harm themselves is a widely used part of suicide prevention. The aim is to give time while the risk is high (Harvard Means Matter).</span></li><li><b data-i18n="why.3t">Why naming a feeling helps</b> <span data-i18n="why.3">Putting a feeling into words has been linked with calmer activity in the brain's alarm centre (Lieberman et al., 2007).</span></li><li><b data-i18n="why.4t">Why the someone-you-love question helps</b> <span data-i18n="why.4">Thinking about what you would say to someone you love can help people reason more wisely about their own problems (Grossmann and Kross, 2014).</span></li></ul><b data-i18n="why.src">Sources</b><ul><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6142908" target="_blank" rel="noopener">Stanley et al. (2018). Comparison of the Safety Planning Intervention with follow-up vs usual care of suicidal patients treated in the emergency department. JAMA Psychiatry, 75(9), 894-900.</a></li><li><a href="https://hsph.harvard.edu/research/means-matter/lethal-means-counseling" target="_blank" rel="noopener">Harvard T.H. Chan School of Public Health. Means Matter: lethal means counseling.</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/17576282/" target="_blank" rel="noopener">Lieberman et al. (2007). Putting feelings into words. Psychological Science, 18(5), 421-428.</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/24916084/" target="_blank" rel="noopener">Grossmann and Kross (2014). Exploring Solomon's paradox. Psychological Science.</a></li></ul></details>
     <!-- ERROR -->
     <div id="errorMsg" style="display:none; color:var(--danger-text); font-size:14px; font-style:italic; margin-bottom:14px;" role="alert" aria-live="polite"></div>
@@ -738,6 +744,8 @@
 
     <label class="save-row pdf-priv"><input type="checkbox" id="privPdf" /><span data-i18n="pp.label">Make my PDF private (no logo, no website)</span></label>
     <p class="question-hint" data-i18n="pp.hint">It will be saved as my-notes.pdf.</p>
+    <label class="save-row pdf-priv"><input type="checkbox" id="friendPage" /><span data-i18n="fp.label">Add a page called "How to be there for me" to my PDF, for someone I trust</span></label>
+    <p class="question-hint" data-i18n="fp.hint">It has none of my answers about how I feel. Only tick this if you want to share it. You choose who sees it.</p>
     <div class="btn-row" style="margin-bottom:18px;">
       <button type="button" class="btn btn-primary" id="pdfBtn" data-i18n="btn.pdf">Download PDF</button>
       <button type="button" class="btn btn-outline" id="printBtn" data-i18n="btn.print">Print my plan</button>
@@ -1458,6 +1466,196 @@
       "sr.g7": "Un regalo para ti: los pequeños gestos de cariño llegan más lejos de lo que vemos.",
       "sup.after": "Esta herramienta es gratuita porque personas como tú la mantienen. Si te ayudó, considera apoyarla en Patreon."
   });
+  extend(I18N.en, {
+ "sg.l1": "What this means",
+ "sg.l2": "What to try next",
+ "sg.l3": "When to reach out",
+ "sg.high": "If you might act on thoughts of suicide, contact a crisis line or your emergency number now. Reaching out comes first.",
+ "cd.title": "My safety card",
+ "cd.intro": "A card for your phone or wallet. It holds only a calming step, one person and the help lines. Nothing about how you feel.",
+ "cd.step": "First calming step:",
+ "cd.stepDef": "Breathe in for 4, out for 6, for two minutes.",
+ "cd.person": "First person I will tell:",
+ "cd.personDef": "One person I trust",
+ "cd.copy": "Copy my card",
+ "cd.copied": "Card copied.",
+ "cd.cut": "Cut along the dashed line",
+ "cd.cutsub": "Cut this out, or take a photo of it. Keep it in your wallet or on your phone.",
+ "sc.title": "Making my space safer",
+ "sc.intro": "Print this page and keep it where you will see it, such as by your bed or on the fridge.",
+ "sc.mine": "My own steps",
+ "sc.c1": "Put anything I could use to hurt myself out of reach, or give it to someone I trust to keep for now.",
+ "sc.c2": "Tell one person that I have done this, or ask them to help me.",
+ "sc.c3": "Keep my phone charged and the crisis number saved where I can find it fast.",
+ "sc.c4": "Stay near other people tonight if I can.",
+ "sc.note": "If doing this alone feels too hard, that is okay. Ask someone to help, or call a crisis line.",
+ "fr.title": "How to be there for me",
+ "fr.intro": "I filled this in so you know how to support me. Thank you for caring about me.",
+ "fr.helpH": "What helps me",
+ "fr.h1": "Listen first. You do not need to fix anything.",
+ "fr.h2": "Stay with me or check in often, even with a short message.",
+ "fr.h3": "Ask me directly if I am thinking about suicide. Asking does not put the idea in my head.",
+ "fr.h4": "Help me reach a crisis line or a professional, if I say I want that.",
+ "fr.avoidH": "Please try not to",
+ "fr.a1": "Tell me to just cheer up, or that others have it worse.",
+ "fr.a2": "Promise to keep it secret if I am in danger.",
+ "fr.a3": "Leave me alone if I say I might act.",
+ "fr.hearH": "What I would like to hear",
+ "fr.w1": "\"Thank you for telling me.\"",
+ "fr.w2": "\"You matter to me.\"",
+ "fr.w3": "\"I am here, and we will find help together.\"",
+ "fr.safeH": "If it is not safe",
+ "fr.safe": "If I say I might act on thoughts of suicide, please stay with me and call the emergency number below, or a crisis line.",
+ "fp.label": "Add a page called \"How to be there for me\" to my PDF, for someone I trust",
+ "fp.hint": "It has none of my answers about how I feel. Only tick this if you want to share it. You choose who sees it.",
+ "rm.title": "Remind me for 7 days",
+ "rm.sub": "Pick a time. You will get one small step a day in your calendar.",
+ "rm.time": "Time of day",
+ "rm.m": "Morning (8:00)",
+ "rm.l": "Lunchtime (12:30)",
+ "rm.e": "Evening (19:00)",
+ "rm.btn": "Add 7 daily reminders",
+ "rm.done": "Calendar reminders saved. Open the file to add them.",
+ "rm.neutral": "A small step for today",
+ "rm.neutralD": "One small step, when you are ready. No pressure.",
+ "kd.1": "You reached out today. That counts.",
+ "kd.2": "You do not have to feel better to deserve care.",
+ "kd.3": "One small step is enough for today.",
+ "kd.4": "Hard moments can change, even when it does not feel that way.",
+ "kd.5": "Asking for help is a strong thing to do, not a burden.",
+ "pdf.file": "my-reflection.pdf",
+ "sg.open.1": "This page is for the first minutes. The aim is to feel a little steadier, not to fix everything.",
+ "sg.open.2": "Read your next 10 minutes list and do the first small thing.",
+ "sg.open.3": "If you are in danger or might act on thoughts of suicide, call your crisis line or emergency number now.",
+ "sg.now.1": "This shows how heavy it felt and the small steps you chose for the next minutes.",
+ "sg.now.2": "Tick one step, even if it feels small. Doing it counts.",
+ "sg.now.3": "If it feels heavier, tell someone now or use a crisis line from this page.",
+ "sg.plan.1": "This is your safety plan in your own words. You made it when you could think a little more clearly.",
+ "sg.plan.2": "Keep it where you can find it fast, and share it with one person you trust.",
+ "sg.plan.3": "If the plan is not enough tonight, call a crisis line or your emergency number.",
+ "sg.reflect.1": "These are your answers from today. They are a snapshot of one moment, not a verdict on you.",
+ "sg.reflect.2": "Notice one thing you wrote that you want to remember.",
+ "sg.reflect.3": "If anything you wrote feels too heavy to carry alone, tell someone or call a crisis line.",
+ "sg.msg.1": "Asking is hard. A ready message makes the first step smaller.",
+ "sg.msg.2": "Send it to one person you trust, or read it out loud.",
+ "sg.msg.3": "If nobody is available, a crisis line can be that first person.",
+ "sg.next.1": "These free tools fit what you shared. They are for when you feel a little steadier.",
+ "sg.next.2": "Pick one only when you feel ready. Reaching out to someone comes first.",
+ "sg.next.3": "If things feel heavier, go back to the crisis lines before using a tool.",
+ "sg.week.1": "Small steps, one a day, help more than one big effort.",
+ "sg.week.2": "Do the step for today and skip any that do not fit.",
+ "sg.week.3": "If a day feels worse, tell someone and use a crisis line. You do not have to do this alone.",
+ "sg.card.1": "This card has only a calming step, one person and the help lines. Nothing about how you feel.",
+ "sg.card.2": "Cut it out, or take a photo. Keep it in your wallet or on your phone.",
+ "sg.card.3": "If you are in danger, call your emergency number first.",
+ "sg.space.1": "Putting distance between you and anything you could use to hurt yourself can make a hard moment safer.",
+ "sg.space.2": "Do one thing from the list today, and ask someone to help if that is easier.",
+ "sg.space.3": "If you cannot do this alone or the thoughts are strong, call a crisis line or your emergency number.",
+ "sg.friend.1": "This page is for someone you choose, so they know how to be there for you.",
+ "sg.friend.2": "Share it only if you want to. You decide who sees it.",
+ "sg.friend.3": "If I say I might act, please stay with me and call the emergency number.",
+ "sg.learn.1": "These are short research ideas in plain words. They are not medical advice.",
+ "sg.learn.2": "Read one and see if it fits you. Keep what helps.",
+ "sg.learn.3": "If this stirs something up, talk to someone you trust or use a crisis line.",
+ "sg.help.1": "Phone lines and hours can change. Check them before you rely on them.",
+ "sg.help.2": "Save one number in your phone under a neutral name.",
+ "sg.help.3": "If you are in immediate danger, call your emergency number now."
+});
+  extend(I18N.es, {
+ "sg.l1": "Qué significa esto",
+ "sg.l2": "Qué probar a continuación",
+ "sg.l3": "Cuándo pedir ayuda",
+ "sg.high": "Si podrías actuar según pensamientos de suicidio, contacta ahora con una línea de crisis o con emergencias. Primero, pedir ayuda.",
+ "cd.title": "Mi tarjeta de seguridad",
+ "cd.intro": "Una tarjeta para tu móvil o cartera. Solo tiene un paso para calmarte, una persona y las líneas de ayuda. Nada sobre cómo te sientes.",
+ "cd.step": "Primer paso para calmarme:",
+ "cd.stepDef": "Inhalar contando 4 y exhalar contando 6, durante dos minutos.",
+ "cd.person": "Primera persona a quien se lo diré:",
+ "cd.personDef": "Una persona de confianza",
+ "cd.copy": "Copiar mi tarjeta",
+ "cd.copied": "Tarjeta copiada.",
+ "cd.cut": "Recorta por la línea de puntos",
+ "cd.cutsub": "Recórtala o hazle una foto. Guárdala en tu cartera o en tu móvil.",
+ "sc.title": "Hacer mi espacio más seguro",
+ "sc.intro": "Imprime esta página y ponla donde la veas, por ejemplo junto a tu cama o en la nevera.",
+ "sc.mine": "Mis propios pasos",
+ "sc.c1": "Poner fuera de mi alcance cualquier cosa con la que podría hacerme daño, o dársela a alguien de confianza para que la guarde por ahora.",
+ "sc.c2": "Decirle a una persona que lo he hecho, o pedirle que me ayude.",
+ "sc.c3": "Tener el móvil cargado y el número de crisis guardado donde lo encuentre rápido.",
+ "sc.c4": "Quedarme cerca de otras personas esta noche, si puedo.",
+ "sc.note": "Si hacerlo solo o sola resulta demasiado difícil, no pasa nada. Pide ayuda a alguien o llama a una línea de crisis.",
+ "fr.title": "Cómo estar a mi lado",
+ "fr.intro": "Rellené esto para que sepas cómo apoyarme. Gracias por preocuparte por mí.",
+ "fr.helpH": "Qué me ayuda",
+ "fr.h1": "Escucha primero. No necesitas arreglar nada.",
+ "fr.h2": "Quédate conmigo o pregúntame a menudo cómo estoy, aunque sea con un mensaje corto.",
+ "fr.h3": "Pregúntame directamente si estoy pensando en el suicidio. Preguntar no me pone la idea en la cabeza.",
+ "fr.h4": "Ayúdame a llegar a una línea de crisis o a un profesional, si digo que lo quiero.",
+ "fr.avoidH": "Por favor, intenta no",
+ "fr.a1": "Decirme que me anime sin más, o que otros lo tienen peor.",
+ "fr.a2": "Prometer guardar el secreto si estoy en peligro.",
+ "fr.a3": "Dejarme solo o sola si digo que podría actuar.",
+ "fr.hearH": "Lo que me gustaría oír",
+ "fr.w1": "\"Gracias por contármelo.\"",
+ "fr.w2": "\"Me importas.\"",
+ "fr.w3": "\"Aquí estoy, y buscaremos ayuda juntos.\"",
+ "fr.safeH": "Si no es seguro",
+ "fr.safe": "Si digo que podría actuar según pensamientos de suicidio, por favor quédate conmigo y llama al número de emergencias de abajo, o a una línea de crisis.",
+ "fp.label": "Añadir a mi PDF una página llamada \"Cómo estar a mi lado\", para alguien de confianza",
+ "fp.hint": "No incluye ninguna de mis respuestas sobre cómo me siento. Márcalo solo si quieres compartirla. Tú decides quién la ve.",
+ "rm.title": "Recuérdamelo durante 7 días",
+ "rm.sub": "Elige una hora. Recibirás un pequeño paso al día en tu calendario.",
+ "rm.time": "Hora del día",
+ "rm.m": "Mañana (8:00)",
+ "rm.l": "Mediodía (12:30)",
+ "rm.e": "Tarde (19:00)",
+ "rm.btn": "Añadir 7 recordatorios diarios",
+ "rm.done": "Recordatorios guardados. Abre el archivo para añadirlos.",
+ "rm.neutral": "Un pequeño paso para hoy",
+ "rm.neutralD": "Un pequeño paso, cuando estés listo o lista. Sin presión.",
+ "kd.1": "Hoy pediste ayuda. Eso cuenta.",
+ "kd.2": "No tienes que sentirte mejor para merecer cuidado.",
+ "kd.3": "Un pequeño paso es suficiente por hoy.",
+ "kd.4": "Los momentos difíciles pueden cambiar, aunque no lo parezca.",
+ "kd.5": "Pedir ayuda es algo valiente, no una carga.",
+ "pdf.file": "mi-reflexion.pdf",
+ "sg.open.1": "Esta página es para los primeros minutos. La meta es sentirte un poco más estable, no arreglarlo todo.",
+ "sg.open.2": "Lee tu lista de los próximos 10 minutos y haz lo primero, aunque sea pequeño.",
+ "sg.open.3": "Si estás en peligro o podrías actuar según pensamientos de suicidio, llama ahora a tu línea de crisis o a emergencias.",
+ "sg.now.1": "Aquí ves cuánto pesaba y los pequeños pasos que elegiste para los próximos minutos.",
+ "sg.now.2": "Marca un paso, aunque parezca pequeño. Hacerlo cuenta.",
+ "sg.now.3": "Si pesa más, díselo ahora a alguien o usa una línea de crisis de esta página.",
+ "sg.plan.1": "Este es tu plan de seguridad con tus propias palabras. Lo hiciste cuando podías pensar con un poco más de claridad.",
+ "sg.plan.2": "Guárdalo donde lo encuentres rápido y compártelo con una persona de confianza.",
+ "sg.plan.3": "Si el plan no es suficiente esta noche, llama a una línea de crisis o a emergencias.",
+ "sg.reflect.1": "Estas son tus respuestas de hoy. Son una foto de un momento, no un veredicto sobre ti.",
+ "sg.reflect.2": "Fíjate en algo que escribiste y quieras recordar.",
+ "sg.reflect.3": "Si algo de lo que escribiste pesa demasiado para llevarlo solo o sola, díselo a alguien o llama a una línea de crisis.",
+ "sg.msg.1": "Pedir ayuda es difícil. Un mensaje listo hace más pequeño el primer paso.",
+ "sg.msg.2": "Envíalo a una persona de confianza, o léelo en voz alta.",
+ "sg.msg.3": "Si no hay nadie disponible, una línea de crisis puede ser esa primera persona.",
+ "sg.next.1": "Estas herramientas gratuitas encajan con lo que compartiste. Son para cuando te sientas un poco más estable.",
+ "sg.next.2": "Elige una solo cuando te sientas listo o lista. Primero, acercarte a alguien.",
+ "sg.next.3": "Si todo pesa más, vuelve a las líneas de crisis antes de usar una herramienta.",
+ "sg.week.1": "Los pasos pequeños, uno al día, ayudan más que un gran esfuerzo.",
+ "sg.week.2": "Haz el paso de hoy y salta los que no encajen.",
+ "sg.week.3": "Si un día va peor, díselo a alguien y usa una línea de crisis. No tienes que hacerlo solo o sola.",
+ "sg.card.1": "Esta tarjeta solo tiene un paso para calmarte, una persona y las líneas de ayuda. Nada sobre cómo te sientes.",
+ "sg.card.2": "Recórtala o hazle una foto. Guárdala en tu cartera o en tu móvil.",
+ "sg.card.3": "Si estás en peligro, llama primero a emergencias.",
+ "sg.space.1": "Poner distancia entre tú y cualquier cosa con la que podrías hacerte daño puede hacer más segura una hora difícil.",
+ "sg.space.2": "Haz hoy una cosa de la lista y pide ayuda a alguien si te resulta más fácil.",
+ "sg.space.3": "Si no puedes hacerlo solo o sola, o los pensamientos son fuertes, llama a una línea de crisis o a emergencias.",
+ "sg.friend.1": "Esta página es para alguien que tú elijas, para que sepa cómo estar a tu lado.",
+ "sg.friend.2": "Compártela solo si quieres. Tú decides quién la ve.",
+ "sg.friend.3": "Si digo que podría actuar, por favor quédate conmigo y llama a emergencias.",
+ "sg.learn.1": "Son ideas de investigación breves, en palabras sencillas. No son consejo médico.",
+ "sg.learn.2": "Lee una y mira si encaja contigo. Quédate con lo que ayude.",
+ "sg.learn.3": "Si esto remueve algo, habla con alguien de confianza o usa una línea de crisis.",
+ "sg.help.1": "Las líneas y los horarios pueden cambiar. Compruébalos antes de depender de ellos.",
+ "sg.help.2": "Guarda un número en tu móvil con un nombre neutro.",
+ "sg.help.3": "Si estás en peligro inmediato, llama ahora a emergencias."
+});
   extend(I18N.es.hl, {
  "Lifeline text line": "Línea de texto de Lifeline",
  "Text 0477 13 11 14": "Envía un mensaje al 0477 13 11 14",
@@ -2188,6 +2386,7 @@
     TICKS = [0, 0, 0];
     pdfDone = false;
     pdfPrivTouched = false;
+    friendTouched = false; kindIdx = -1; $('friendPage').checked = false;
     wbState = { n: 0, v: null };
     $('saveScores').checked = false;
     $('saveWords').checked = false;
@@ -2361,11 +2560,31 @@
       var pageH = doc.internal.pageSize.getHeight();
       var margin = 40;
       var maxW = pageW - margin * 2;
-      var bottom = pageH - 60;
+      var bottom = pageH - 128;
       var y = margin;
 
       function ensure(h) {
         if (y + h > bottom) { doc.addPage(); y = margin; }
+      }
+
+      var firstKey = {}, lastKey = {};
+      function setKey(k) { var pg = doc.internal.getNumberOfPages(); if (!firstKey[pg]) firstKey[pg] = k; lastKey[pg] = k; }
+      function newPage() { doc.addPage(); y = margin; }
+      function drawStrip(k) {
+        var high = getSafety() === 'mightact';
+        var txt = [t('sg.' + k + '.1'), t('sg.' + k + '.2'), high ? t('sg.high') : t('sg.' + k + '.3')];
+        var labs = [t('sg.l1'), t('sg.l2'), t('sg.l3')];
+        var tints = [[232, 245, 239], [232, 240, 248], [255, 240, 228]], inks = [[45, 106, 79], [47, 59, 138], [138, 58, 16]];
+        var y0 = pageH - 120, h = 70, gap = 6, cw = (maxW - gap * 2) / 3;
+        for (var i = 0; i < 3; i++) {
+          var x = margin + i * (cw + gap);
+          doc.setFillColor(tints[i][0], tints[i][1], tints[i][2]); doc.setDrawColor(inks[i][0], inks[i][1], inks[i][2]); doc.setLineWidth(0.6);
+          doc.roundedRect(x, y0, cw, h, 4, 4, 'FD');
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(7.4); doc.setTextColor(inks[i][0], inks[i][1], inks[i][2]);
+          doc.text(clean(labs[i]).toUpperCase(), x + 7, y0 + 11);
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8); doc.setTextColor(30, 42, 53);
+          doc.text(doc.splitTextToSize(clean(txt[i]), cw - 14).slice(0, 6), x + 7, y0 + 22, { lineHeightFactor: 1.2 });
+        }
       }
 
       function heading(t) {
@@ -2462,6 +2681,7 @@
       };
 
       // Help right now, at the top of page 1
+      setKey('open');
       var nowLines = crisisLinesAsText();
       var nowWrapped = [];
       nowLines.forEach(function (l) { doc.splitTextToSize(clean(l), maxW - 28).forEach(function (w) { nowWrapped.push(w); }); });
@@ -2484,7 +2704,7 @@
       var hb = getScale('heavyBefore');
       var ha = getScale('heavyAfter');
       if (hb !== null || ha !== null) {
-        heading(t('pdf.shift'));
+        heading(t('pdf.shift')); setKey('now');
         var bar = function (label, v, rgb) {
           ensure(24);
           doc.setFont('helvetica', 'normal');
@@ -2517,7 +2737,7 @@
       }
 
       // My next 10 minutes
-      heading(t('pdf.n10'));
+      heading(t('pdf.n10')); setKey('now');
       textLines(t('pdf.n10sub'), 'italic', 9.5, [90, 106, 118], 12.5, 0);
       y += 4;
       var firstCalm = (val('sp2').split(/\r?\n/)[0] || '').trim();
@@ -2550,7 +2770,7 @@
 
       // Plan
       y += 4;
-      heading(t('pdf.h2'));
+      heading(t('pdf.h2')); setKey('plan');
       block(t('plan.sp1'), $('sp1').value);
       block(t('plan.sp2'), $('sp2').value);
       block(t('plan.sp3'), $('sp3').value);
@@ -2561,7 +2781,7 @@
       block(t('plan.q7'), $('q7').value);
 
       // Reflection
-      heading(t('pdf.h1'));
+      heading(t('pdf.h1')); setKey('reflect');
       block(t('sup.lblSafety'), getSafetyLabel(), t('pdf.ns'));
       block(t('sup.lblFeel'), selLabel('feelingNow'), t('pdf.ns'));
       block(t('pdf.loop'), selLabel('thoughtLoop', true), t('pdf.ns'));
@@ -2573,7 +2793,7 @@
 
       // A message to send
       y += 4;
-      heading(t('pdf.shareH'));
+      heading(t('pdf.shareH')); setKey('msg');
       var shareLines = doc.splitTextToSize(clean(t('pdf.shareMsg')), maxW - 28);
       var contactTxt = val('q6');
       var boxH = shareLines.length * 14 + 22 + (contactTxt ? 14 : 0);
@@ -2599,7 +2819,7 @@
 
       // Next tools (not in the private PDF)
       if (!pdfPriv) {
-      heading(t('pdf.nextH'));
+      heading(t('pdf.nextH')); setKey('next');
       textLines(getSafety() === 'mightact' ? t('pdf.nextFirst') : t('pdf.nextSub'), 'italic', 9.5, [90, 106, 118], 12.5, 0);
       y += 4;
       (NEXT_BY_FEELING[$('feelingNow').value] || ['distress', 'grounding']).forEach(function (k) {
@@ -2621,16 +2841,75 @@
       }
 
       // First 7 days
-      heading(t('pdf.weekH'));
+      heading(t('pdf.weekH')); setKey('week');
       textLines(t('pdf.weekSub'), 'italic', 9.5, [90, 106, 118], 12.5, 0);
       y += 4;
       for (var dd = 1; dd <= 7; dd++) {
         paragraph(t('pdf.d' + dd + 't'), t('pdf.d' + dd + 'b'));
       }
 
+      // Safety card page
+      newPage(); setKey('card');
+      heading(t('cd.title'));
+      textLines(t('cd.cutsub'), 'italic', 9.5, [90, 106, 118], 12.5, 0);
+      y += 8;
+      var cdL = cardLinesList().slice(1), cdW = 360, cdWrap = cdL.map(function (l) { doc.setFont('helvetica', 'normal'); doc.setFontSize(11); return doc.splitTextToSize(clean(l), cdW - 32); });
+      var cdH = 44; cdWrap.forEach(function (w) { cdH += w.length * 15 + 8; });
+      doc.setFillColor(255, 255, 255); doc.setDrawColor(45, 106, 79); doc.setLineWidth(1.2);
+      if (doc.setLineDashPattern) doc.setLineDashPattern([5, 3], 0);
+      doc.roundedRect(margin, y, cdW, cdH, 8, 8, 'FD');
+      if (doc.setLineDashPattern) doc.setLineDashPattern([], 0);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(45, 106, 79);
+      doc.text(clean(t('cd.title')), margin + 16, y + 22);
+      var cdy = y + 44;
+      cdWrap.forEach(function (w) { doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(30, 42, 53); doc.text(w, margin + 16, cdy, { lineHeightFactor: 1.3 }); cdy += w.length * 15 + 8; });
+      y += cdH + 12;
+      textLines(t('cd.cut'), 'italic', 8.5, [90, 106, 118], 11, 0);
+
+      // Making my space safer: a page to print
+      newPage(); setKey('space');
+      heading(t('sc.title'));
+      textLines(t('sc.intro'), 'italic', 9.5, [90, 106, 118], 12.5, 0);
+      y += 8;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(45, 106, 79);
+      doc.text(clean(t('sc.mine')).toUpperCase(), margin, y); y += 13;
+      var mine = val('sp6');
+      if (mine) { textLines(mine, 'normal', 10.5, [30, 42, 53], 14, 0); y += 6; } else { for (var ln = 0; ln < 3; ln++) { doc.setDrawColor(200, 208, 224); doc.setLineWidth(0.6); doc.line(margin, y + 6, pageW - margin, y + 6); y += 20; } }
+      y += 8;
+      ['sc.c1', 'sc.c2', 'sc.c3', 'sc.c4'].forEach(function (k) {
+        var ls = doc.splitTextToSize(clean(t(k)), maxW - 26);
+        ensure(ls.length * 14 + 10);
+        doc.setDrawColor(45, 106, 79); doc.setLineWidth(1.2); doc.rect(margin, y - 9, 12, 12, 'S');
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(30, 42, 53);
+        doc.text(ls, margin + 22, y, { lineHeightFactor: 1.3 });
+        y += ls.length * 14 + 10;
+      });
+      y += 4;
+      textLines(t('sc.note'), 'italic', 9.5, [74, 63, 122], 12.5, 0);
+
+      // How to be there for me (optional, for someone I choose)
+      if ($('friendPage') && $('friendPage').checked) {
+        newPage(); setKey('friend');
+        heading(t('fr.title'));
+        textLines(t('fr.intro'), 'italic', 10, [90, 106, 118], 13, 0);
+        y += 6;
+        [['fr.helpH', ['fr.h1', 'fr.h2', 'fr.h3', 'fr.h4']], ['fr.avoidH', ['fr.a1', 'fr.a2', 'fr.a3']], ['fr.hearH', ['fr.w1', 'fr.w2', 'fr.w3']]].forEach(function (g) {
+          ensure(40);
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(45, 106, 79);
+          doc.text(clean(t(g[0])), margin, y); y += 14;
+          g[1].forEach(function (k) { textLines('- ' + t(k), 'normal', 10, [30, 42, 53], 13, 6); y += 2; });
+          y += 6;
+        });
+        ensure(60);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(138, 58, 16);
+        doc.text(clean(t('fr.safeH')), margin, y); y += 14;
+        textLines(t('fr.safe'), 'normal', 10, [30, 42, 53], 13, 0); y += 4;
+        crisisLinesAsText().forEach(function (l) { textLines('- ' + l, 'normal', 9.5, [30, 42, 53], 12.5, 6); });
+      }
+
       // Education
       y += 4;
-      heading(t('pdf.h3'));
+      heading(t('pdf.h3')); setKey('learn');
       paragraph(t('pdf.t1'), t('pdf.b1'));
       paragraph(t('pdf.t2'), t('pdf.b2'));
       paragraph(t('pdf.t3'), t('pdf.b3'));
@@ -2640,7 +2919,7 @@
 
       // Why this helps, with sources
       y += 4;
-      heading(t('pdf.whyH'));
+      heading(t('pdf.whyH')); setKey('learn');
       for (var wi = 1; wi <= 4; wi++) { paragraph(t('why.' + wi + 't'), t('why.' + wi)); }
       ensure(40);
       doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(45, 106, 79);
@@ -2653,7 +2932,7 @@
 
       // Crisis lines
       y += 4;
-      heading(t('pdf.crisis') + hl(HELPLINES[currentCountry].name));
+      heading(t('pdf.crisis') + hl(HELPLINES[currentCountry].name)); setKey('help');
       crisisLinesAsText().forEach(function (line) {
         ensure(14);
         doc.setFont('helvetica', 'normal');
@@ -2669,9 +2948,10 @@
       if (!pdfPriv) doc.text(t('pdf.more') + 'emotionalintelligencedeveloper.com/wellbeing-and-self-help-tools/', margin, y);
 
       // Footer on every page
-      var pages = doc.getNumberOfPages();
+      var pages = doc.getNumberOfPages(), carryKey = 'open';
       for (var i = 1; i <= pages; i++) {
         doc.setPage(i);
+        var kk = firstKey[i] || carryKey; carryKey = lastKey[i] || kk; drawStrip(kk);
         doc.setDrawColor(168, 213, 188);
         doc.line(margin, pageH - 40, pageW - margin, pageH - 40);
         doc.setFont('helvetica', 'italic');
@@ -2942,13 +3222,88 @@
     });
     box.appendChild(grid);
     if (!high) {
+      if (kindIdx < 0) kindIdx = 1 + Math.floor(Math.random() * 5);
+      box.appendChild(make('p', 'next-kind', t('kd.' + kindIdx)));
       var sp = make('p', 'next-support', t('sup.after') + ' ');
       sp.appendChild(makeLink('https://patreon.com/clivengwenya', t('f.supBtn'), 'footer-link', true));
       box.appendChild(sp);
     }
   }
 
+  /* ---------- v4: safety card, reminders, kind message ---------- */
+  var friendTouched = false, kindIdx = -1;
+  function firstLine(s) { return (String(s || '').split(/\r?\n/)[0] || '').trim().slice(0, 90); }
+  function cardLinesList() {
+    var lines = crisisLinesAsText();
+    lines = lines.slice(0, Math.max(1, lines.length - 1)).slice(0, 4);
+    return [
+      t('cd.title'),
+      t('cd.step') + ' ' + (firstLine(val('sp2')) || t('cd.stepDef')),
+      t('cd.person') + ' ' + (firstLine(val('q6')) || t('cd.personDef'))
+    ].concat(lines);
+  }
+  function renderCard() {
+    var box = $('cardBox'); if (!box) return;
+    box.innerHTML = '';
+    box.appendChild(make('div', 'section-label', t('cd.title')));
+    box.appendChild(make('p', 'question-hint', t('cd.intro')));
+    box.appendChild(make('pre', 'card-pre', cardLinesList().join('\n')));
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn btn-outline'; b.textContent = t('cd.copy');
+    b.addEventListener('click', function () {
+      copyText(cardLinesList().join('\n')).then(function () { showToast(t('cd.copied')); }).catch(function () { showToast(t('toast.copyFail')); });
+    });
+    box.appendChild(b);
+  }
+  function icsEsc(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function icsFold(line) { var out = []; while (line.length > 73) { out.push(line.slice(0, 73)); line = ' ' + line.slice(73); } out.push(line); return out.join('\r\n'); }
+  function downloadReminders() {
+    var tv = $('remTime').value.split(':'), hh = parseInt(tv[0], 10), mm = parseInt(tv[1], 10);
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    var me = getPriv() === 'p', now = new Date();
+    var stamp = now.getUTCFullYear() + p2(now.getUTCMonth() + 1) + p2(now.getUTCDate()) + 'T' + p2(now.getUTCHours()) + p2(now.getUTCMinutes()) + p2(now.getUTCSeconds()) + 'Z';
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EID//Steps//EN'];
+    for (var i = 1; i <= 7; i++) {
+      var d = new Date(); d.setDate(d.getDate() + i);
+      var ds = d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
+      var tot = hh * 60 + mm + 10;
+      var sum = me ? t('pdf.d' + i + 't') : t('rm.neutral');
+      var desc = me ? (t('pdf.d' + i + 'b') + ' ' + SHARE_URL) : t('rm.neutralD');
+      L.push('BEGIN:VEVENT', 'UID:step' + i + '-' + now.getTime() + '@eid', 'DTSTAMP:' + stamp,
+        'DTSTART:' + ds + 'T' + p2(hh) + p2(mm) + '00', 'DTEND:' + ds + 'T' + p2(Math.floor(tot / 60) % 24) + p2(tot % 60) + '00',
+        'SUMMARY:' + icsEsc(sum), 'DESCRIPTION:' + icsEsc(desc), 'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(sum), 'END:VALARM', 'END:VEVENT');
+    }
+    L.push('END:VCALENDAR');
+    var blob = new Blob([L.map(icsFold).join('\r\n') + '\r\n'], { type: 'text/calendar' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'check-in.ics';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+    showToast(t('rm.done'));
+  }
+  function renderRem() {
+    var box = $('remBox'); if (!box) return;
+    var keep = $('remTime') ? $('remTime').value : '08:00';
+    box.innerHTML = '';
+    box.appendChild(make('div', 'section-label', t('rm.title')));
+    box.appendChild(make('p', 'question-hint', t('rm.sub')));
+    var row = make('div', 'rem-row');
+    var lab = make('label', '', t('rm.time')); lab.setAttribute('for', 'remTime');
+    var sel = document.createElement('select'); sel.id = 'remTime';
+    [['08:00', 'rm.m'], ['12:30', 'rm.l'], ['19:00', 'rm.e']].forEach(function (o) {
+      var op = document.createElement('option'); op.value = o[0]; op.textContent = t(o[1]); sel.appendChild(op);
+    });
+    sel.value = keep;
+    var b = document.createElement('button');
+    b.type = 'button'; b.id = 'remBtn'; b.className = 'btn btn-outline'; b.textContent = t('rm.btn');
+    b.addEventListener('click', downloadReminders);
+    row.appendChild(lab); row.appendChild(sel); row.appendChild(b);
+    box.appendChild(row);
+  }
+  $('friendPage').addEventListener('change', function () { friendTouched = true; });
+
   function renderFinal() {
+    renderCard(); renderRem();
+    if (!friendTouched) $('friendPage').checked = getPriv() === 'p';
     renderUrgentFinal();
     renderPlanView();
     updateShift();

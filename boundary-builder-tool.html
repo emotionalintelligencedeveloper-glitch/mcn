@@ -361,6 +361,19 @@
     .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
     .pill{background:#fff;border:1.5px solid var(--brand-mid);color:var(--text);border-radius:99px;padding:10px 16px;min-height:44px;font-family:inherit;font-size:15px;cursor:pointer}
     .pill:hover{border-color:var(--brand)}
+    .v5sec{margin-top:14px}
+    .v5card{background:var(--brand-light);border:2px dashed var(--brand);border-radius:12px;padding:12px 14px;margin:8px 0}
+    .v5card-l{font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--brand);margin-top:6px}
+    .v5card-t{font-size:1rem;color:var(--text);line-height:1.45}
+    .v5-round{border-left:4px solid var(--brand-mid);padding:6px 12px;margin:8px 0;background:var(--warm);border-radius:0 10px 10px 0}
+    .v5-they{color:var(--muted);font-size:.95rem}.v5-you{margin-top:4px;color:var(--text)}
+    .v5-wrap{background:var(--green-light);border:1px solid var(--green-mid);border-radius:10px;padding:10px 12px;color:var(--text)}
+    .v5-wheel{max-width:230px;margin:6px auto}.v5-wheel-svg{width:100%;height:auto;display:block}
+    .v5-spin-res{display:flex;gap:12px;align-items:center;background:var(--brand-light);border-radius:12px;padding:10px 14px;margin-top:10px}
+    .v5-spin-res p{margin:0;font-size:1.02rem;color:var(--text);line-height:1.45}
+    .v5-st{width:64px;height:76px;flex:none;color:var(--text);display:block}.v5-st svg{width:100%;height:100%}
+    .v5src a{color:var(--brand)}
+    #v5Time{min-height:44px;border:1.5px solid var(--brand-mid);border-radius:10px;padding:0 10px;font:inherit;background:#fff;color:var(--text)}
     .pill[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
     .starters{margin-top:14px}
     .starter-title{font-size:13.5px;color:var(--muted);margin-bottom:8px;font-style:italic}
@@ -691,11 +704,13 @@
     </div>
       <div class="debrief-line" id="debriefLine"></div>
 
+      <div id="v5Card"></div>
       <div class="section-label" style="margin-top:18px;">Actions</div>
       <label class="save-row">
         <input type="checkbox" id="discreetPdf" />
         Make my PDF private: no logo, no website, no name, and a plain file name
       </label>
+      <div id="v5Opts"></div>
       <div class="btn-row" style="margin-bottom:18px;">
         <button type="button" class="btn btn-secondary" id="downloadPdf">Download PDF</button>
         <button type="button" class="btn btn-outline" id="copyOutput">Copy summary</button>
@@ -1411,7 +1426,7 @@ function normText(s) { return String(s).replace(/[\s ]+/g, ' ').trim(); }
 
 var origTextNodes = new WeakMap();
 var origAttrs = new WeakMap();
-var SKIP_SELECTOR = '#legacyCard, #settleBox, #shareReward, #thenNow, #privNote, .listen, #welcome, #starters, #safetyCard, #consNote, #practiceNote, #milestone, #progLabel, #nextBtn, #planBox, #debriefLine, #nextTools, #saidCount, #navMsg, #result, #tonePreview, #practiceReplies, #checkinLog, #clarityBadge, #clarityTip, #clarityScore, #statementCheck, #toast, .chip, script, style, textarea, #langSelect, .lang-bar';
+var SKIP_SELECTOR = '#v5Card, #v5Opts, #legacyCard, #settleBox, #shareReward, #thenNow, #privNote, .listen, #welcome, #starters, #safetyCard, #consNote, #practiceNote, #milestone, #progLabel, #nextBtn, #planBox, #debriefLine, #nextTools, #saidCount, #navMsg, #result, #tonePreview, #practiceReplies, #checkinLog, #clarityBadge, #clarityTip, #clarityScore, #statementCheck, #toast, .chip, script, style, textarea, #langSelect, .lang-bar';
 
 function applyStaticLanguage() {
   var es = currentLang === 'es';
@@ -2082,7 +2097,7 @@ function pdfCard(doc, st, label, value) {
   var lines = doc.splitTextToSize(pdfSafe(value), st.pageW - st.margin * 2 - 22);
   var first = true;
   while (lines.length) {
-    var room = st.pageH - 60 - st.y - 28;
+    var room = st.pageH - 128 - st.y - 28;
     var maxLines = Math.floor(room / 12);
     if (maxLines < 2) { doc.addPage(); st.y = st.margin; continue; }
     var chunk = lines.splice(0, maxLines);
@@ -2103,7 +2118,7 @@ function pdfCard(doc, st, label, value) {
 }
 
 function pdfPara(doc, st, title, body) {
-  if (st.y > st.pageH - 110) { doc.addPage(); st.y = st.margin; }
+  if (st.y > st.pageH - 178) { doc.addPage(); st.y = st.margin; }
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9.5);
   doc.setTextColor(111, 82, 144);
@@ -2114,7 +2129,7 @@ function pdfPara(doc, st, title, body) {
   doc.setTextColor(30, 26, 46);
   var lines = doc.splitTextToSize(pdfSafe(body), st.pageW - st.margin * 2);
   lines.forEach(function (ln) {
-    if (st.y > st.pageH - 60) { doc.addPage(); st.y = st.margin; doc.setFont('helvetica', 'normal'); doc.setFontSize(9.2); doc.setTextColor(30, 26, 46); }
+    if (st.y > st.pageH - 128) { doc.addPage(); st.y = st.margin; doc.setFont('helvetica', 'normal'); doc.setFontSize(9.2); doc.setTextColor(30, 26, 46); }
     doc.text(ln, st.margin, st.y);
     st.y += 11.5;
   });
@@ -2125,7 +2140,7 @@ function pdfPara(doc, st, title, body) {
 function pdfStrip(doc, st, label, text, strong) {
   var lines = doc.splitTextToSize(pdfSafe(text), st.pageW - st.margin * 2 - 22);
   var bh = lines.length * 12 + 28;
-  if (st.y + bh > st.pageH - 60) { doc.addPage(); st.y = st.margin; }
+  if (st.y + bh > st.pageH - 128) { doc.addPage(); st.y = st.margin; }
   if (strong) doc.setFillColor(253, 240, 232); else doc.setFillColor(247, 234, 239);
   doc.roundedRect(st.margin, st.y, st.pageW - st.margin * 2, bh, 4, 4, 'F');
   doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
@@ -2137,7 +2152,7 @@ function pdfStrip(doc, st, label, text, strong) {
   st.y += bh + 8;
 }
 function pdfHeading(doc, st, text, need) {
-  if (st.y > st.pageH - (need || 110)) { doc.addPage(); st.y = st.margin; }
+  if (st.y > st.pageH - (need || 178)) { doc.addPage(); st.y = st.margin; }
   st.y += 4;
   doc.setDrawColor(200, 176, 224);
   doc.line(st.margin, st.y, st.pageW - st.margin, st.y);
@@ -2151,7 +2166,7 @@ function pdfText(doc, st, text, indent, bold) {
   doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(9.5);
   doc.setTextColor(30, 26, 46);
   doc.splitTextToSize(pdfSafe(text), st.pageW - st.margin * 2 - (indent || 0)).forEach(function (ln) {
-    if (st.y > st.pageH - 60) { doc.addPage(); st.y = st.margin; doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(9.5); doc.setTextColor(30, 26, 46); }
+    if (st.y > st.pageH - 128) { doc.addPage(); st.y = st.margin; doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(9.5); doc.setTextColor(30, 26, 46); }
     doc.text(ln, st.margin + (indent || 0), st.y);
     st.y += 12;
   });
@@ -2172,6 +2187,7 @@ function downloadPDF() {
   (pv ? Promise.resolve(null) : imageToDataUrl(LOGO_URL).catch(function () { return null; })).then(function (logoData) {
     var doc = new jsPDF({ unit: 'pt', format: 'a4' });
     var st = { margin: 40, y: 40, pageW: doc.internal.pageSize.getWidth(), pageH: doc.internal.pageSize.getHeight() };
+    v5PdfInit(doc);
 
     doc.setFillColor(240, 234, 247);
     doc.roundedRect(st.margin, st.y, st.pageW - st.margin * 2, 70, 6, 6, 'F');
@@ -2226,6 +2242,7 @@ function downloadPDF() {
     rows.push([tr('Clarity score'), score + '/100, ' + scoreBadge(score)]);
     rows.forEach(function (r) { pdfCard(doc, st, r[0], r[1]); });
 
+    v5Mark('practice');
     var replies = getPracticeReplies();
     if (replies.length) {
       pdfCard(doc, st, tr('Practice replies'), tr('Scenario: ') + scenarioLabel() + '\n' + replies.map(function (r, i) { return (i + 1) + '. ' + r; }).join('\n'));
@@ -2239,11 +2256,13 @@ function downloadPDF() {
       pdfCard(doc, st, L('Replies I said out loud', 'Respuestas que dije en voz alta'), saidLines.map(function (r, i) { return (i + 1) + '. ' + r; }).join('\n'));
     }
 
+    v5PdfPush(doc, st);
+    v5Mark('plan');
     pdfHeading(doc, st, L('Your 7-day follow-through plan', 'Tu plan de 7 días para cumplirlo'), 150);
     var doneN = planTicks.filter(Boolean).length;
     if (doneN) { pdfText(doc, st, L(doneN + ' of 7 days done so far.', 'Llevas ' + doneN + ' de 7 días hechos.'), 0, true); st.y += 4; }
     planDays().forEach(function (d, i) {
-      if (st.y > st.pageH - 90) { doc.addPage(); st.y = st.margin; }
+      if (st.y > st.pageH - 158) { doc.addPage(); st.y = st.margin; }
       doc.setDrawColor(111, 82, 144);
       doc.setLineWidth(0.8);
       if (planTicks[i]) { doc.setFillColor(111, 82, 144); doc.rect(st.margin, st.y - 8, 9, 9, 'FD'); } else { doc.rect(st.margin, st.y - 8, 9, 9, 'S'); }
@@ -2263,10 +2282,12 @@ function downloadPDF() {
       if (debrief.next) { st.y += 4; pdfText(doc, st, L('My next small step', 'Mi próximo paso pequeño'), 0, true); pdfText(doc, st, debrief.next, 0, false); }
     }
 
+    v5PdfPages(doc, st);
+    v5Mark('next');
     if (!pv) {
     pdfHeading(doc, st, L('Where to go next', 'A dónde ir después'), 150);
     nextToolList().forEach(function (tl) {
-      if (st.y > st.pageH - 80) { doc.addPage(); st.y = st.margin; }
+      if (st.y > st.pageH - 148) { doc.addPage(); st.y = st.margin; }
       pdfText(doc, st, tl[1], 0, true);
       doc.setTextColor(111, 82, 144);
       doc.textWithLink(pdfSafe(TOOLS_BASE.replace('https://', '') + tl[0]), st.margin, st.y, { url: TOOLS_BASE + tl[0] });
@@ -2275,6 +2296,7 @@ function downloadPDF() {
     st.y += 4;
     }
 
+    v5Mark('learn');
     if (st.y > st.pageH - 160) { doc.addPage(); st.y = st.margin; }
     st.y += 4;
     doc.setDrawColor(200, 176, 224);
@@ -2301,7 +2323,8 @@ function downloadPDF() {
     educational.forEach(function (e) { pdfPara(doc, st, tr(e[0]), tr(e[1])); });
     pdfPara(doc, st, L('Sources and further reading', 'Fuentes y lecturas'), L('Linehan, M. M. (2015). DBT Skills Training Manual (2nd ed.). Guilford Press. Gollwitzer, P. M., & Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. Advances in Experimental Social Psychology, 38, 69-119. This page gives general education only and is not therapy. If setting boundaries has become frightening or unsafe, a counsellor or helpline can help you plan.', 'Linehan, M. M. (2015). DBT Skills Training Manual (2.ª ed.). Guilford Press. Gollwitzer, P. M. y Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. Advances in Experimental Social Psychology, 38, 69-119. Esta página ofrece solo educación general y no es terapia. Si poner límites se ha vuelto aterrador o inseguro, un orientador o una línea de ayuda puede ayudarte a planearlo.'));
 
-    if (st.y > st.pageH - 110) { doc.addPage(); st.y = st.margin; }
+    v5Mark('help');
+    if (st.y > st.pageH - 178) { doc.addPage(); st.y = st.margin; }
     doc.setDrawColor(200, 176, 224);
     doc.line(st.margin, st.y, st.pageW - st.margin, st.y);
     st.y += 14;
@@ -2324,6 +2347,7 @@ function downloadPDF() {
     var total = doc.getNumberOfPages();
     for (var i = 1; i <= total; i++) {
       doc.setPage(i);
+      v5DrawStrip(doc, st, i);
       doc.setDrawColor(200, 176, 224);
       doc.line(st.margin, st.pageH - 36, st.pageW - st.margin, st.pageH - 36);
       doc.setFont('helvetica', 'italic');
@@ -2564,6 +2588,293 @@ $('nextBtn').addEventListener('click', function () { if (step === 0 && !priv) { 
 $('skipBtn').addEventListener('click', function () { if (step >= TOTAL) showStep(SUMMARY, true); else showStep(step + 1, true); });
 $('backBtn').addEventListener('click', function () { showStep(Math.max(0, step - 1), true); });
 $('changeBtn').addEventListener('click', function () { showStep(1, true); });
+
+/* ================= UPGRADE v5: boundary card, hold the line, limits, spin, reminders, PDF strips ================= */
+var V5_PT = 'https://www.psychologytoday.com/us/blog/presence-of-mind/202208/what-to-do-when-someone-pushes-your-boundaries';
+var V5_WM = 'https://www.wondermind.com/?p=15433';
+function v5Fresh() { return { limits: {}, rounds: 0, spun: -1, rot: 0, spinning: false, rem: '18:00', safe: {}, opt: { card: null, resp: null, respSentence: true, spin: null } }; }
+var V5 = v5Fresh();
+var V5_LIMITS = [
+  ['I will end the call or chat if it turns unkind', 'Terminaré la llamada o el chat si se vuelve poco amable'],
+  ['I will leave if I am treated badly', 'Me iré si me tratan mal'],
+  ['I will stay for a set time only', 'Me quedaré solo un tiempo acordado'],
+  ['Money is off the table', 'El dinero no está en discusión'],
+  ['My relationships are off the table', 'Mis relaciones no están en discusión'],
+  ['My body and appearance are off the table', 'Mi cuerpo y mi aspecto no están en discusión'],
+  ['Politics is off the table', 'La política no está en discusión'],
+  ['I will take a break and come back to it', 'Haré una pausa y volveré a esto']
+];
+var V5_SPIN = [
+  { pose: 'stop', mood: 0, en: 'Same calm sentence, said again. That is the whole skill.', es: 'La misma frase tranquila, dicha otra vez. Esa es toda la técnica.' },
+  { pose: 'heart', mood: 0, en: 'You can care about someone and still hold a limit.', es: 'Puedes querer a alguien y aun así mantener un límite.' },
+  { pose: 'rest', mood: 0, en: 'Guilt is a feeling. It is not a verdict.', es: 'La culpa es un sentimiento. No es una sentencia.' },
+  { pose: 'talk', mood: 0, en: 'You do not owe anyone a long explanation.', es: 'No le debes a nadie una explicación larga.' },
+  { pose: 'rest', mood: 0, en: 'A pause is allowed. Try: "Let me think and get back to you."', es: 'Una pausa está permitida. Prueba: "Déjame pensarlo y te respondo."' },
+  { pose: 'carry', mood: 0, boxes: 1, en: 'Small and steady beats loud and perfect.', es: 'Pequeño y constante gana a fuerte y perfecto.' },
+  { pose: 'heart', mood: 0, en: 'Someone being disappointed does not mean you did something wrong.', es: 'Que alguien se decepcione no significa que hiciste algo mal.' },
+  { pose: 'stop', mood: 0, en: 'Breathe in for 4, out for 6. Then say your sentence.', es: 'Inhala en 4, exhala en 6. Luego di tu frase.' }
+];
+var V5_SIDE = {
+  open: ['You named a limit. That is a first step, not a promise to be perfect.', 'Read your boundary sentence out loud once today.', 'Pusiste nombre a un límite. Es un primer paso, no una promesa de ser perfecta o perfecto.', 'Lee tu frase de límite en voz alta una vez hoy.'],
+  practice: ['Pushback is common. Staying calm and short works better than explaining.', 'Repeat your sentence one time, then move on.', 'Que insistan es común. Mantener la calma y ser breve funciona mejor que explicar.', 'Repite tu frase una vez y sigue adelante.'],
+  card: ['A short card helps when your mind goes blank.', 'Keep it in your pocket or in your phone notes.', 'Una tarjeta corta ayuda cuando la mente se queda en blanco.', 'Guárdala en el bolsillo o en las notas del teléfono.'],
+  respect: ['This page tells someone how they can help you keep a limit.', 'Hand it over, or read it together, when it feels safe.', 'Esta página le dice a alguien cómo puede ayudarte a mantener un límite.', 'Entrégala o léanla juntos cuando te sientas seguro o segura.'],
+  spin: ['A small kind thought to carry with you.', 'Say it to yourself before the next hard moment.', 'Un pequeño pensamiento amable para llevar contigo.', 'Dilo para ti antes del próximo momento difícil.'],
+  plan: ['Small steps, one a day, build trust in yourself.', 'Tick off today\'s step, however small.', 'Pasos pequeños, uno al día, construyen confianza en ti.', 'Marca el paso de hoy, por pequeño que sea.'],
+  next: ['Other free tools can take this further.', 'Pick one only if you want to.', 'Otras herramientas gratuitas pueden llevarlo más lejos.', 'Elige una solo si quieres.'],
+  learn: ['A boundary is about what you will do, not what others must do.', 'Aim for kind, clear and short.', 'Un límite trata de lo que tú harás, no de lo que otros deben hacer.', 'Busca ser amable, claro y breve.'],
+  help: ['Feeling uneasy after a boundary is common. It does not mean you were wrong.', 'Talk to someone you trust if it stays heavy.', 'Sentir incomodidad después de un límite es común. No significa que te equivocaras.', 'Habla con alguien de confianza si sigue pesando.']
+};
+
+function v5Hidden() { return safety === 'yes' || safety === 'maybe'; }
+function v5Script() { return ($('script').value || '').trim(); }
+function v5LimitList() { return V5_LIMITS.filter(function (x, i) { return V5.limits[i]; }).map(function (x) { return L(x[0], x[1]); }); }
+function v5CardRows() {
+  var rows = [], s = v5Script(), it = ($('ifThen').value || '').trim(), c = ($('consequence').value || '').trim(), lim = v5LimitList();
+  if (s) rows.push([L('My boundary', 'Mi límite'), s]);
+  if (it) rows.push([L('If they push back, I will say', 'Si insisten, diré'), it]);
+  if (c) rows.push([L('If it is ignored, I will', 'Si se ignora, yo'), c]);
+  if (lim.length) rows.push([L('Limits I will keep', 'Límites que mantendré'), lim.join('; ')]);
+  return rows;
+}
+function v5CardText() { return v5CardRows().map(function (r) { return r[0] + ': ' + r[1]; }).join('\n'); }
+function v5Opt(k) {
+  if (V5.opt[k] !== null && V5.opt[k] !== undefined) return V5.opt[k];
+  if (k === 'card') return priv === 'p' && v5CardRows().length > 0;
+  if (k === 'spin') return V5.spun >= 0;
+  return false;
+}
+
+/* ---------- on screen ---------- */
+function v5Wheel() {
+  var cols = ['#f0eaf7', '#e8dff3', '#f7eaef', '#eaf5ef'], s = '';
+  for (var i = 0; i < 8; i++) {
+    var a0 = (i * 45 - 90) * Math.PI / 180, a1 = ((i + 1) * 45 - 90) * Math.PI / 180;
+    var x0 = 100 + 92 * Math.cos(a0), y0 = 100 + 92 * Math.sin(a0), x1 = 100 + 92 * Math.cos(a1), y1 = 100 + 92 * Math.sin(a1);
+    var am = (i * 45 + 22.5 - 90) * Math.PI / 180;
+    s += '<path d="M100 100 L' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A92 92 0 0 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Z" fill="' + cols[i % 4] + '" stroke="#c8b0e0" stroke-width="1.5"/>';
+    s += '<circle cx="' + (100 + 62 * Math.cos(am)).toFixed(1) + '" cy="' + (100 + 62 * Math.sin(am)).toFixed(1) + '" r="5" fill="#6f5290"/>';
+  }
+  return '<svg viewBox="0 0 200 210" class="v5-wheel-svg" aria-hidden="true"><g id="v5Wheel" style="transform-origin:100px 100px;transform:rotate(' + V5.rot + 'deg)">' + s + '<circle cx="100" cy="100" r="16" fill="#fff" stroke="#6f5290" stroke-width="2"/><text x="100" y="106" text-anchor="middle" font-size="16" fill="#9a4f6e">&#9829;</text></g><path d="M100 2 L92 -10 L108 -10 Z" fill="#9a4f6e" transform="translate(0 12)"/></svg>';
+}
+function v5SpinOut() {
+  var el = $('v5SpinOut'); if (!el) return;
+  if (V5.spun < 0) { el.innerHTML = ''; return; }
+  var m = V5_SPIN[V5.spun];
+  el.innerHTML = '<div class="v5-spin-res"><span class="stick v5-st" aria-hidden="true">' + stickSVG(m.pose, m.mood, m.boxes || 0) + '</span><p>' + esc(L(m.en, m.es)) + '</p></div>';
+}
+function v5Render() {
+  var box = $('v5Card'); if (!box) return;
+  v5RenderOpts();
+  if (step !== SUMMARY) { box.innerHTML = ''; return; }
+  var h = '';
+  if (v5Hidden()) {
+    h += '<div class="practice-card v5sec"><div class="question-label">' + esc(L('Safety first', 'La seguridad primero')) + '</div>'
+      + '<p class="question-hint">' + esc(L('You do not have to say this boundary to that person. Talk to someone you trust first, think about where you could go, and call your local emergency number if you are in danger. You are not overreacting.', 'No tienes que decirle este límite a esa persona. Habla primero con alguien de confianza, piensa a dónde podrías ir y llama a tu número de emergencias si estás en peligro. No estás exagerando.')) + '</p>';
+    [['Before I say it, I know where I would go if I need to leave', 'Antes de decirlo, sé a dónde iría si necesito irme'], ['Someone I trust knows my plan', 'Alguien de confianza conoce mi plan'], ['I have a number I can call', 'Tengo un número al que puedo llamar']].forEach(function (x, i) {
+      h += '<label class="plan-item' + (V5.safe[i] ? ' done' : '') + '"><input type="checkbox" data-v5s="' + i + '"' + (V5.safe[i] ? ' checked' : '') + '><span>' + esc(L(x[0], x[1])) + '</span></label>';
+    });
+    h += '<p class="question-hint"><a href="' + FIND_HELP + '" target="_blank" rel="noopener noreferrer">' + esc(L('Find a free helpline', 'Encontrar una línea de ayuda gratuita')) + '</a> · <a href="' + TOOLS_BASE + DV_TOOL + '" target="_blank" rel="noopener noreferrer">' + esc(L('Domestic Violence Awareness Tool', 'Herramienta de concienciación sobre violencia doméstica')) + '</a></p></div>';
+    box.innerHTML = h; v5Bind(box); return;
+  }
+  /* 1 card */
+  var rows = v5CardRows();
+  h += '<div class="practice-card v5sec"><div class="question-label">' + esc(L('My boundary card', 'Mi tarjeta de límite')) + '</div>'
+    + '<p class="question-hint">' + esc(L('Short enough to remember. Copy it to your phone notes, or add it to your PDF as a cut-out page.', 'Lo bastante corta para recordarla. Cópiala a las notas del teléfono o añádela a tu PDF como una página para recortar.')) + '</p>';
+  if (rows.length) {
+    h += '<div class="v5card">' + rows.map(function (r) { return '<div class="v5card-l">' + esc(r[0]) + '</div><div class="v5card-t">' + esc(r[1]) + '</div>'; }).join('') + '</div>'
+      + '<div class="btn-row"><button type="button" class="btn btn-outline" id="v5CopyCard">' + esc(L('Copy my card', 'Copiar mi tarjeta')) + '</button></div>';
+  } else h += '<p class="question-hint">' + esc(L('Add your boundary sentence in the earlier steps and your card will appear here.', 'Añade tu frase de límite en los pasos anteriores y tu tarjeta aparecerá aquí.')) + '</p>';
+  h += '</div>';
+  /* 2 limits */
+  h += '<div class="practice-card v5sec"><div class="question-label" id="v5LimLbl">' + esc(L('Limits I will keep', 'Límites que mantendré')) + '</div>'
+    + '<p class="question-hint">' + esc(L('Clear limits on time and topics are easier to hold. Pick the ones that fit you.', 'Los límites claros de tiempo y temas son más fáciles de mantener. Elige los que te sirvan.')) + '</p>'
+    + '<div class="pill-row" role="group" aria-labelledby="v5LimLbl">' + V5_LIMITS.map(function (x, i) { return '<button type="button" class="pill" data-v5l="' + i + '" aria-pressed="' + (!!V5.limits[i]) + '">' + esc(L(x[0], x[1])) + '</button>'; }).join('') + '</div></div>';
+  /* 3 hold the line */
+  h += '<div class="practice-card v5sec"><div class="question-label">' + esc(L('Hold the line: practise the push', 'Mantén el límite: practica cuando insistan')) + '</div>'
+    + '<p class="question-hint">' + esc(L('When someone pushes again, the same calm sentence works better than a new explanation. Tap to see a few moments you might face.', 'Cuando alguien insiste otra vez, la misma frase tranquila funciona mejor que una nueva explicación. Toca para ver algunos momentos que podrías vivir.')) + '</p>'
+    + '<div id="v5Hold"></div>'
+    + '<div class="btn-row"><button type="button" class="btn btn-secondary" id="v5Push">' + esc(V5.rounds ? L('They push again', 'Insisten otra vez') : L('They push back', 'Insisten')) + '</button>' + (V5.rounds ? '<button type="button" class="btn btn-outline" id="v5PushReset">' + esc(L('Start over', 'Empezar de nuevo')) + '</button>' : '') + '</div>'
+    + '<p class="question-hint">' + esc(L('If it ever feels unsafe, you do not have to practise this with that person. Leave and get help.', 'Si alguna vez se siente inseguro, no tienes que practicarlo con esa persona. Aléjate y busca ayuda.')) + '</p></div>';
+  /* 4 spin */
+  h += '<div class="practice-card v5sec"><div class="question-label">' + esc(L('Boundary Spin', 'Giro del límite')) + '</div>'
+    + '<p class="question-hint">' + esc(L('A small calm thought, a different one each spin. Take one with you.', 'Un pequeño pensamiento tranquilo, uno distinto en cada giro. Llévate uno.')) + '</p>'
+    + '<div class="v5-wheel">' + v5Wheel() + '</div>'
+    + '<div class="btn-row" style="justify-content:center"><button type="button" class="btn btn-secondary" id="v5SpinBtn">' + esc(V5.spun >= 0 ? L('Spin again', 'Girar otra vez') : L('Spin', 'Girar')) + '</button></div>'
+    + '<div id="v5SpinOut" aria-live="polite"></div></div>';
+  /* 5 reminders */
+  h += '<div class="practice-card v5sec"><div class="question-label"><label for="v5Time">' + esc(L('Check in with yourself for 7 days', 'Cuídate durante 7 días')) + '</label></div>'
+    + '<p class="question-hint">' + esc(L('One small reminder a day for 7 days, added to your calendar. It stays on your device.', 'Un pequeño recordatorio al día durante 7 días, en tu calendario. Se queda en tu dispositivo.')) + '</p>'
+    + '<div class="btn-row"><select id="v5Time">' + [['08:00', '8:00'], ['12:00', '12:00'], ['18:00', '18:00'], ['20:00', '20:00']].map(function (t) { return '<option value="' + t[0] + '"' + (V5.rem === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select>'
+    + '<button type="button" class="btn btn-outline" id="v5Ics">' + esc(L('Add to my calendar', 'Añadir a mi calendario')) + '</button></div>'
+    + '<p class="question-hint">' + esc(priv === 'p' ? L('Each day shows that day\'s step.', 'Cada día muestra el paso de ese día.') : L('On a shared device the reminders use neutral words.', 'En un dispositivo compartido los recordatorios usan palabras neutras.')) + '</p></div>';
+  /* sources */
+  h += '<p class="question-hint v5src">' + esc(L('Ideas for holding the line come from: ', 'Las ideas para mantener el límite vienen de: ')) + '<a href="' + V5_PT + '" target="_blank" rel="noopener noreferrer">Psychology Today</a> · <a href="' + V5_WM + '" target="_blank" rel="noopener noreferrer">Wondermind</a></p>';
+  box.innerHTML = h;
+  v5Bind(box); v5HoldRender(); v5SpinOut();
+}
+function v5Bind(box) {
+  box.querySelectorAll('[data-v5s]').forEach(function (cb) { cb.addEventListener('change', function () { V5.safe[+cb.dataset.v5s] = cb.checked; cb.closest('.plan-item').classList.toggle('done', cb.checked); }); });
+  var cc = $('v5CopyCard'); if (cc) cc.addEventListener('click', function () { copyText(v5CardText(), L('Card copied.', 'Tarjeta copiada.')); });
+  box.querySelectorAll('[data-v5l]').forEach(function (b) { b.addEventListener('click', function () { var i = +b.dataset.v5l; V5.limits[i] = !V5.limits[i]; b.setAttribute('aria-pressed', String(!!V5.limits[i])); v5Render(); var nb = $('v5Card').querySelector('[data-v5l="' + i + '"]'); if (nb) nb.focus(); }); });
+  var p = $('v5Push'); if (p) p.addEventListener('click', function () { V5.rounds = Math.min(4, V5.rounds + 1); v5Render(); var np = $('v5Push'); if (np) np.focus(); });
+  var pr = $('v5PushReset'); if (pr) pr.addEventListener('click', function () { V5.rounds = 0; v5Render(); });
+  var sp = $('v5SpinBtn'); if (sp) sp.addEventListener('click', v5Spin);
+  var t = $('v5Time'); if (t) t.addEventListener('change', function () { V5.rem = t.value; });
+  var ic = $('v5Ics'); if (ic) ic.addEventListener('click', v5Ics);
+}
+function v5PushLines() {
+  var s = cleanEnd(v5Script()); var line = s ? s + '.' : L('I hear you, and my answer is still the same.', 'Te escucho, y mi respuesta sigue siendo la misma.');
+  return [
+    [L('They ask again: "Come on, just this once."', 'Piden otra vez: "Venga, solo esta vez."'), L('I hear you. ', 'Te escucho. ') + line],
+    [L('They say you are being selfish or too sensitive.', 'Dicen que eres egoísta o demasiado sensible.'), L('I understand it feels that way to you. ', 'Entiendo que te parezca así. ') + line],
+    [L('They go quiet and wait for you to give in.', 'Se quedan en silencio esperando que cedas.'), L('You do not need to fill the quiet. If you speak, keep it to one line: ', 'No hace falta llenar el silencio. Si hablas, que sea una sola frase: ') + line],
+    [L('They keep pushing.', 'Siguen insistiendo.'), L('I am going to end this here. We can talk another time.', 'Voy a dejarlo aquí. Podemos hablar en otro momento.')]
+  ];
+}
+function v5HoldRender() {
+  var el = $('v5Hold'); if (!el) return;
+  var rs = v5PushLines(), h = '';
+  for (var i = 0; i < V5.rounds && i < rs.length; i++) h += '<div class="v5-round"><div class="v5-they">' + esc(rs[i][0]) + '</div><div class="v5-you"><strong>' + esc(L('You could say', 'Podrías decir')) + ':</strong> ' + esc(rs[i][1]) + '</div></div>';
+  if (V5.rounds >= 4) h += '<p class="v5-wrap">' + esc(L('That is the whole skill: the same calm line, no new explanations. Feeling guilty is normal. It does not mean you are wrong.', 'Esa es toda la técnica: la misma frase tranquila, sin nuevas explicaciones. Sentir culpa es normal. No significa que estés equivocada o equivocado.')) + '</p>';
+  el.innerHTML = h;
+}
+function v5Spin() {
+  if (V5.spinning) return;
+  var i; do { i = Math.floor(Math.random() * 8); } while (i === V5.spun && V5_SPIN.length > 1);
+  var g = $('v5Wheel'), btn = $('v5SpinBtn');
+  var motion = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var cur = ((V5.rot % 360) + 360) % 360;
+  var target = (360 - (i + 0.5) * 45 + 360) % 360;
+  var delta = ((target - cur) + 360) % 360 + (motion ? 1440 : 0);
+  V5.rot += delta;
+  function done() { V5.spinning = false; V5.spun = i; V5.opt.spin = null; if (btn) { btn.disabled = false; btn.textContent = L('Spin again', 'Girar otra vez'); } v5SpinOut(); v5RenderOpts(); }
+  if (!motion) { if (g) { g.style.transition = 'none'; g.style.transform = 'rotate(' + V5.rot + 'deg)'; } done(); return; }
+  V5.spinning = true; if (btn) btn.disabled = true;
+  if (g) { g.style.transition = 'transform 3s cubic-bezier(.15,.7,.15,1)'; g.style.transform = 'rotate(' + V5.rot + 'deg)'; }
+  setTimeout(done, 3100);
+}
+function icsEsc5(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function icsFold5(line) { var out = '', n = 0; while (line.length > 73) { out += line.slice(0, 73) + '\r\n '; line = line.slice(73); } return out + line; }
+function v5Ics() {
+  var t = V5.rem.split(':'), hh = +t[0], mm = +t[1], now = new Date(), stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EID//Boundary Builder//EN', 'CALSCALE:GREGORIAN'];
+  var pv = priv === 'p', days = planDays();
+  for (var i = 0; i < 7; i++) {
+    var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1 + i);
+    var ds = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(hh) + pad(mm) + '00';
+    var title = pv ? days[i][0] : L('A small step for me', 'Un pequeño paso para mí');
+    var desc = pv ? days[i][1] + ' ' + TOOLS_BASE + 'boundary-builder-tool.html' : L('A small, kind step for you today.', 'Un pequeño paso amable para ti hoy.');
+    out.push('BEGIN:VEVENT', 'UID:eid-boundary-' + stamp + '-' + i + '@eid', 'DTSTAMP:' + stamp, 'DTSTART:' + ds, 'DURATION:PT10M', icsFold5('SUMMARY:' + icsEsc5(title)), icsFold5('DESCRIPTION:' + icsEsc5(desc)), 'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc5(title), 'END:VALARM', 'END:VEVENT');
+  }
+  out.push('END:VCALENDAR');
+  var blob = new Blob([out.join('\r\n') + '\r\n'], { type: 'text/calendar' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-reminders.ics'; document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  showToast(L('Calendar file ready. Open it to add the 7 reminders.', 'Archivo de calendario listo. Ábrelo para añadir los 7 recordatorios.'));
+}
+function v5RenderOpts() {
+  var box = $('v5Opts'); if (!box) return;
+  if (step !== SUMMARY || v5Hidden()) { box.innerHTML = ''; return; }
+  var h = '<label class="save-row"><input type="checkbox" id="v5oCard"' + (v5Opt('card') ? ' checked' : '') + '> ' + esc(L('Add my boundary card (a cut-out page)', 'Añadir mi tarjeta de límite (una página para recortar)')) + '</label>'
+    + '<label class="save-row"><input type="checkbox" id="v5oResp"' + (v5Opt('resp') ? ' checked' : '') + '> ' + esc(L('Add a page to hand to someone: how to respect my boundary', 'Añadir una página para entregar: cómo respetar mi límite')) + '</label>';
+  if (v5Opt('resp')) h += '<label class="save-row" style="margin-left:22px"><input type="checkbox" id="v5oRS"' + (V5.opt.respSentence ? ' checked' : '') + '> ' + esc(L('Include my boundary sentence on that page', 'Incluir mi frase de límite en esa página')) + '</label>';
+  if (V5.spun >= 0) h += '<label class="save-row"><input type="checkbox" id="v5oSpin"' + (v5Opt('spin') ? ' checked' : '') + '> ' + esc(L('Add my Boundary Spin message', 'Añadir mi mensaje del Giro del límite')) + '</label>';
+  box.innerHTML = h;
+  var map = { v5oCard: 'card', v5oResp: 'resp', v5oSpin: 'spin' };
+  Object.keys(map).forEach(function (id) { var e = $(id); if (e) e.addEventListener('change', function () { V5.opt[map[id]] = e.checked; if (id === 'v5oResp') v5RenderOpts(); }); });
+  var rs = $('v5oRS'); if (rs) rs.addEventListener('change', function () { V5.opt.respSentence = rs.checked; });
+}
+var _v5ShowStep = showStep; showStep = function (n, u) { _v5ShowStep(n, u); v5Render(); };
+var _v5OnLang = onLang; onLang = function () { _v5OnLang(); v5Render(); };
+var _v5Reset = resetTool; resetTool = function () { _v5Reset.apply(this, arguments); V5 = v5Fresh(); v5Render(); };
+
+/* ---------- PDF ---------- */
+var v5PK = {}, v5Cur = 'open';
+function v5PdfInit(doc) {
+  v5PK = { 1: 'open' }; v5Cur = 'open';
+  var orig = doc.addPage.bind(doc);
+  doc.addPage = function () { var r = orig.apply(doc, arguments); v5PK[doc.getNumberOfPages()] = v5Cur; return r; };
+}
+function v5Mark(k) { v5Cur = k; }
+function v5DrawStrip(doc, st, i) {
+  var key = v5PK[i] || 'open', e = V5_SIDE[key] || V5_SIDE.open, es = currentLang === 'es';
+  var means = es ? e[2] : e[0], next = es ? e[3] : e[1];
+  var danger = v5Hidden();
+  var reach = danger ? L('If you may be in danger, call your local emergency number. Free helplines: findahelpline.com', 'Si puedes estar en peligro, llama a tu número de emergencias. Líneas gratuitas: findahelpline.com')
+    : L('Talk to someone you trust, or find a free helpline at findahelpline.com', 'Habla con alguien de confianza o encuentra una línea gratuita en findahelpline.com');
+  var y0 = st.pageH - 122, h = 64, w = st.pageW - st.margin * 2, cw = (w - 20 - 24) / 3;
+  if (danger) doc.setFillColor(253, 240, 232); else doc.setFillColor(247, 234, 239);
+  doc.roundedRect(st.margin, y0, w, h, 4, 4, 'F');
+  var cols = [[L('What this means', 'Qué significa'), means], [L('What to try next', 'Qué probar ahora'), next], [L('When to reach out', 'Cuándo pedir ayuda'), reach]];
+  cols.forEach(function (c, ci) {
+    var x = st.margin + 10 + ci * (cw + 12);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7.8); doc.setTextColor(122, 63, 28);
+    doc.text(pdfSafe(c[0]).toUpperCase(), x, y0 + 12);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(30, 26, 46);
+    doc.text(doc.splitTextToSize(pdfSafe(c[1]), cw).slice(0, 6), x, y0 + 24);
+  });
+}
+function v5PdfPush(doc, st) {
+  var lim = v5LimitList();
+  if (lim.length) pdfCard(doc, st, L('Limits I will keep', 'Límites que mantendré'), lim.map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n'));
+  if (v5Script()) {
+    var rs = v5PushLines();
+    pdfCard(doc, st, L('If they push again', 'Si insisten otra vez'), L('Same calm line, no new explanations. Guilt is normal and does not mean you are wrong.', 'La misma frase tranquila, sin nuevas explicaciones. La culpa es normal y no significa que te equivoques.') + '\n' + rs.slice(0, 3).map(function (r) { return '- ' + r[1]; }).join('\n'));
+  }
+}
+function v5PdfPages(doc, st) {
+  if (v5Hidden()) return;
+  var added = false, w = st.pageW - st.margin * 2;
+  if (V5.spun >= 0 && v5Opt('spin')) {
+    v5Mark('spin');
+    var m = V5_SPIN[V5.spun], lines = doc.splitTextToSize(pdfSafe(L(m.en, m.es)), w - 100);
+    if (st.y > st.pageH - 128 - 84) { doc.addPage(); st.y = st.margin; }
+    doc.setFillColor(240, 234, 247); doc.roundedRect(st.margin, st.y, w, 76, 4, 4, 'F');
+    drawStick(doc, st.margin + 10, st.y + 6, 64, m.pose, m.mood, m.boxes || 0);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(111, 82, 144);
+    doc.text(pdfSafe(L('A wellbeing moment', 'Un momento de bienestar')).toUpperCase(), st.margin + 90, st.y + 20);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(30, 26, 46);
+    doc.text(lines, st.margin + 90, st.y + 36);
+    st.y += 88; added = true;
+  }
+  if (v5Opt('card') && v5CardRows().length) {
+    v5Mark('card'); doc.addPage(); st.y = st.margin; added = true;
+    pdfHeading(doc, st, L('My boundary card', 'Mi tarjeta de límite'), 100);
+    pdfText(doc, st, L('Cut along the dashed line. Fold it and keep it somewhere private.', 'Recorta por la línea de puntos. Dóblala y guárdala en un lugar privado.'), 0, false);
+    st.y += 8;
+    var cw = Math.min(w, 330), x = st.margin, top = st.y, y = top + 22;
+    var body = [];
+    v5CardRows().forEach(function (r) { body.push([r[0], doc.splitTextToSize(pdfSafe(r[1]), cw - 28)]); });
+    var ch = 18; body.forEach(function (b) { ch += 14 + b[1].length * 12 + 6; }); ch += 6;
+    doc.setLineDashPattern([4, 3], 0); doc.setDrawColor(111, 82, 144); doc.setLineWidth(0.8);
+    doc.roundedRect(x, top, cw, ch, 6, 6, 'S'); doc.setLineDashPattern([], 0);
+    body.forEach(function (b) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(111, 82, 144); doc.text(pdfSafe(b[0]).toUpperCase(), x + 14, y); y += 13;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(30, 26, 46); doc.text(b[1], x + 14, y); y += b[1].length * 12 + 6;
+    });
+    st.y = top + ch + 14;
+  }
+  if (v5Opt('resp')) {
+    v5Mark('respect'); doc.addPage(); st.y = st.margin; added = true;
+    pdfHeading(doc, st, L('How to respect my boundary', 'Cómo respetar mi límite'), 100);
+    pdfText(doc, st, L('Someone you care about has set a limit with you. This is what helps:', 'Alguien a quien quieres ha puesto un límite contigo. Esto es lo que ayuda:'), 0, false);
+    st.y += 6;
+    [['Listen to the whole sentence without interrupting.', 'Escucha la frase completa sin interrumpir.'],
+     ['You do not have to agree. You only need to respect it.', 'No tienes que estar de acuerdo. Solo tienes que respetarlo.'],
+     ['Please do not argue, bargain or ask for a long explanation.', 'Por favor, no discutas, no negocies ni pidas una explicación larga.'],
+     ['If you feel hurt, take a moment before you reply. Your feelings matter, and so do mine.', 'Si te sientes herido o herida, tómate un momento antes de responder. Tus sentimientos importan, y los míos también.'],
+     ['A calm "Thank you for telling me" helps a lot.', 'Un "Gracias por decírmelo" dicho con calma ayuda mucho.'],
+     ['If it is hard, ask what would help instead of testing the limit.', 'Si te cuesta, pregunta qué ayudaría en lugar de poner a prueba el límite.']].forEach(function (b, i) {
+      pdfText(doc, st, (i + 1) + '. ' + L(b[0], b[1]), 10, false); st.y += 4;
+    });
+    if (V5.opt.respSentence && v5Script()) { st.y += 8; pdfCard(doc, st, L('My boundary', 'Mi límite'), v5Script()); }
+    st.y += 6;
+    pdfText(doc, st, L('If this ever feels unsafe, do not hand this page over. Talk to someone you trust first.', 'Si esto alguna vez se siente inseguro, no entregues esta página. Habla primero con alguien de confianza.'), 0, false);
+  }
+  if (added) { v5Mark('next'); doc.addPage(); st.y = st.margin; }
+}
 
 initLanguage();
 updateShareLinks();

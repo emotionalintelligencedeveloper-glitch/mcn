@@ -284,6 +284,20 @@
   .cft-credit { font-size: 12px; margin-top: 12px; }
   .cft-credit .cft-link { font-size: 12px; }
   @media (max-width: 520px) { .cft-footer-share { flex-direction: column; } .cft-footer-share .cft-btn { width: 100%; } }
+  .cv5-try{display:grid;grid-template-columns:auto 120px 1fr;gap:8px;align-items:center;margin:8px 0}
+  .cv5-tick{display:flex;gap:8px;align-items:center;font-size:16px;color:var(--text);cursor:pointer;min-height:44px}
+  .cv5-tick input{width:22px;height:22px;accent-color:var(--courage)}
+  .cv5-try select,.cv5-try input[type=text],.cft-ask input[type=text],#cv5Time{font:inherit;font-size:16px;min-height:44px;border:1.5px solid #b9c6cf;border-radius:10px;padding:0 10px;background:#fff;color:var(--text);width:100%}
+  #cv5Time{width:auto}
+  .cv5-stay{background:var(--accent-light);border:1px solid #b9dcc9;border-radius:10px;padding:10px 12px;font-size:16px;margin:10px 0}
+  .cv5-lbl{display:block;font-size:16px;margin:10px 0 4px;color:var(--text)}
+  .cv5-card{background:#fff;border:2px dashed var(--courage);border-radius:12px;padding:10px 14px;margin:12px 0}
+  .cv5-cl{font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--courage);margin-top:6px}
+  .cv5-ct{font-size:1rem;line-height:1.45}
+  .cv5-wheel{max-width:230px;margin:6px auto}.cv5-wheel-svg{width:100%;height:auto;display:block}
+  .cv5-res{display:flex;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:10px 14px;margin-top:10px;border:1px solid var(--courage-mid)}
+  .cv5-res p{margin:0;line-height:1.45}.cv5-fig{width:60px;flex:none;color:var(--text)}.cv5-fig svg{width:100%;height:auto;display:block}
+  @media (max-width:520px){.cv5-try{grid-template-columns:1fr 1fr}.cv5-try input[type=text]{grid-column:1 / -1}}
 </style>
 </head>
 <body>
@@ -459,6 +473,7 @@
       <p class="cft-hint cft-ratehint" id="cftRtH1" data-i18n="qrate">How scary does this step feel, from 0 (not scary) to 10 (very scary)?</p>
       <select id="cftRt1" class="cft-rate" aria-describedby="cftRtH1"><option value="" data-i18n="rate0">Choose 0 to 10 (optional)</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
     </div>
+    <p class="cft-soft" data-i18n-html="v5_eday">This tool is for everyday fears. For panic, trauma, or fears that stop daily life, a professional is the right partner. You can find a free helpline for your country at <a href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a>.</p>
     <p class="cft-ladder-intro"><b data-i18n="lad_h">Your ladder: three rungs</b><br><span data-i18n="lad_p">Start with the smallest rung. The other two are optional, for when the first one feels okay. You can rate how scary each one feels.</span></p>
     <div class="cft-question">
       <label class="cft-question-label" for="cftMid" data-i18n="mid_l">Step 2, the next rung (optional)</label>
@@ -566,6 +581,7 @@
     <p class="cft-lead" data-i18n="plan_lead">Tick each one as you do it. Ticking is for you, it shows how far you have come.</p>
     <div class="cft-plan" id="cftPlanBox"></div>
     <button type="button" class="cft-listen" id="cftListenPlan"><span aria-hidden="true">&#128266;</span> <span data-i18n="listen_plan">Listen to my plan</span></button>
+    <div id="cv5Top"></div>
     <div class="cft-ask">
       <h3 data-i18n="ask_h">Ask someone to check in</h3>
       <p class="cft-soft" data-i18n="ask_p">Telling one person makes a step more likely to happen. Here is a message you can edit and send.</p>
@@ -581,6 +597,7 @@
       <p class="cft-soft" data-i18n="src_note">This tool supports reflection. It is not therapy, and the ideas here are general. Research on small steps and planning describes what tends to help many people, not what will happen for you.</p>
     </details>
     <label class="cft-save-row cft-privpdf"><input type="checkbox" id="cftPrivPdf"><span data-i18n="priv_pdf">Make my PDF private (no logo, website or name, and a plain file name)</span></label>
+    <div id="cv5Opts"></div>
     <div class="cft-error" id="cftError2" role="alert"></div>
     <div class="cft-section-label" data-i18n="actions">Actions</div>
     <div class="cft-btn-row">
@@ -1429,14 +1446,16 @@ function cftDownloadPDF() {
   cftShowToast(cftL('Preparing your PDF...', 'Preparando tu PDF...'));
   return (priv ? Promise.resolve(null) : cftImageToDataUrl(CFT_LOGO).catch(function () { return null; })).then(function (logoData) {
     var doc = new lib({ unit: 'pt', format: 'a4' });
+    cv5PdfInit(doc);
+    var cv5care = cv5Care(d), cv5strong = cftStrong(d);
     var pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight();
     var margin = 40, W = pageW - margin * 2, y = margin;
     var dark = [30, 42, 53], muted = [74, 94, 104], brand = [58, 111, 137], amber = [138, 95, 16], courage = [107, 95, 148];
-    function ensure(space) { if (y > pageH - 54 - space) { doc.addPage(); y = margin; } }
+    function ensure(space) { if (y > pageH - 122 - space) { doc.addPage(); y = margin; } }
     function para(t, size, style, color, lh, indent) {
       doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(color[0], color[1], color[2]);
       doc.splitTextToSize(t, W - (indent || 0)).forEach(function (ln) {
-        if (y > pageH - 54) { doc.addPage(); y = margin; }
+        if (y > pageH - 122) { doc.addPage(); y = margin; }
         doc.text(ln, margin + (indent || 0), y); y += lh;
       });
     }
@@ -1549,7 +1568,7 @@ function cftDownloadPDF() {
     cftSummaryItems(d, priv).forEach(function (r) {
       var lines = doc.splitTextToSize(r[1], W - 22);
       var bh = lines.length * 12 + 28;
-      if (y + bh > pageH - 54) { doc.addPage(); y = margin; }
+      if (y + bh > pageH - 122) { doc.addPage(); y = margin; }
       doc.setFillColor(244, 249, 252); doc.roundedRect(margin, y, W, bh, 4, 4, 'F');
       doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(amber[0], amber[1], amber[2]);
       doc.text(r[0].toUpperCase(), margin + 10, y + 14);
@@ -1572,9 +1591,10 @@ function cftDownloadPDF() {
       });
     }
 
+    cv5Mark('plan');
     /* plan */
     ensure(150);
-    cftPdfFig(doc, pageW - margin - 70, y - 4, 0.6, 'cheer', brand);
+    cftPdfFig(doc, pageW - margin - 34, y - 2, 0.38, 'cheer', brand);
     rule();
     para(cftL('My courage plan (tick each one as you do it)', 'Mi plan de valentía (marca cada una al hacerla)'), 11.5, 'bold', brand, 16);
     cftPlanItems(d).forEach(function (it, i) {
@@ -1584,6 +1604,23 @@ function cftDownloadPDF() {
       y += 2;
     });
     y += 8;
+
+    /* six tries sheet */
+    if (!cv5care && cv5Opt('tries')) {
+      ensure(230);
+      rule();
+      para(cftL('My six small tries', 'Mis seis pequeños intentos'), 11.5, 'bold', brand, 16);
+      para(cv5S(cftL('One try is rarely the whole story. Stay until the fear eases by about half if it is safe to, try without your phone, and note how scary each try felt (0 to 10).', 'Un intento rara vez es toda la historia. Quédate hasta que el miedo baje a la mitad si es seguro, prueba sin el teléfono y anota cuánto miedo dio cada intento (0 a 10).')), 9, 'italic', muted, 12);
+      y += 6;
+      CV5.tries.forEach(function (t, i) {
+        ensure(34);
+        tickBox(t.done);
+        para(cv5S(cftL('Try ' + (i + 1), 'Intento ' + (i + 1)) + (t.fear !== null ? '    ' + cftL('Fear: ', 'Miedo: ') + t.fear + '/10' : '    ' + cftL('Fear: ___/10', 'Miedo: ___/10')) + (t.note ? '    ' + t.note : '')), 10, 'normal', dark, 14, 18);
+        if (!t.note) { doc.setDrawColor(190, 214, 224); doc.setLineWidth(0.6); doc.line(margin + 18, y + 4, pageW - margin, y + 4); y += 10; }
+        y += 4;
+      });
+      y += 6;
+    }
 
     /* after my step page, to write by hand */
     ensure(220);
@@ -1598,6 +1635,20 @@ function cftDownloadPDF() {
       }
       y += 16;
     });
+
+    cv5Mark('learn');
+    /* courage spin moment */
+    if (!cv5care && !cv5strong && CV5.spun >= 0 && cv5Opt('spin')) {
+      cv5Mark('spin'); ensure(96);
+      var cm = CV5_SPIN[CV5.spun], cml = doc.splitTextToSize(cv5S(cftL(cm.en, cm.es)), W - 100);
+      doc.setFillColor(240, 238, 248); doc.roundedRect(margin, y, W, 76, 4, 4, 'F');
+      cftPdfFig(doc, margin + 10, y + 2, 0.9, cm.pose, courage);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(courage[0], courage[1], courage[2]);
+      doc.text(cv5S(cftL('A courage moment', 'Un momento de valentía')).toUpperCase(), margin + 90, y + 20);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(dark[0], dark[1], dark[2]);
+      doc.text(cml, margin + 90, y + 36);
+      y += 88;
+    }
 
     /* closing */
     ensure(70);
@@ -1614,6 +1665,49 @@ function cftDownloadPDF() {
     para(cftL('Sources', 'Fuentes'), 10, 'bold', brand, 14);
     CFT_SOURCES.forEach(function (s) { para(s, 8, 'normal', muted, 10.5); y += 2; });
     y += 8;
+
+    /* courage card page and cheer-me-on page */
+    var cv5added = false;
+    if (!cv5care && cv5Opt('card') && cv5CardRows(d).length) {
+      cv5Mark('card'); doc.addPage(); y = margin; cv5added = true;
+      para(cftL('My courage card', 'Mi tarjeta de valentía'), 12, 'bold', brand, 18);
+      para(cftL('Cut along the dashed line. Fold it and keep it somewhere private.', 'Recorta por la línea de puntos. Dóblala y guárdala en un lugar privado.'), 9.5, 'normal', muted, 13);
+      y += 8;
+      var ccw = Math.min(W, 330), ctop = y, cy = y + 22, cbody = [];
+      cv5CardRows(d).forEach(function (r) { cbody.push([r[0], doc.splitTextToSize(cv5S(r[1]), ccw - 28)]); });
+      var cch = 18; cbody.forEach(function (b) { cch += 14 + b[1].length * 12 + 6; }); cch += 6;
+      doc.setLineDashPattern([4, 3], 0); doc.setDrawColor(courage[0], courage[1], courage[2]); doc.setLineWidth(0.8);
+      doc.roundedRect(margin, ctop, ccw, cch, 6, 6, 'S'); doc.setLineDashPattern([], 0);
+      cbody.forEach(function (b) {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(courage[0], courage[1], courage[2]); doc.text(cv5S(b[0]).toUpperCase(), margin + 14, cy); cy += 13;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(dark[0], dark[1], dark[2]); doc.text(b[1], margin + 14, cy); cy += b[1].length * 12 + 6;
+      });
+      y = ctop + cch + 14;
+    }
+    if (!cv5care && cv5Opt('cheer')) {
+      cv5Mark('cheer'); doc.addPage(); y = margin; cv5added = true;
+      para(cftL('How to cheer me on', 'Cómo animarme'), 12, 'bold', brand, 18);
+      para(cftL('Someone you care about is trying something that scares them a little. This is what helps:', 'Alguien a quien quieres está intentando algo que le da un poco de miedo. Esto es lo que ayuda:'), 10, 'normal', dark, 14);
+      y += 6;
+      [['Ask which step I chose and when I plan to do it.', 'Pregúntame qué paso elegí y cuándo pienso darlo.'],
+       ['Cheer the step I took, not how well it went.', 'Anima el paso que di, no lo bien que salió.'],
+       ['Please do not do the scary part for me or take over.', 'Por favor, no hagas tú la parte que da miedo ni te hagas cargo.'],
+       ['Try not to reassure me again and again. It can keep the fear going. A short "I believe you can do this" is enough.', 'Intenta no tranquilizarme una y otra vez. Puede mantener el miedo. Un breve "creo que puedes hacerlo" es suficiente.'],
+       ['Afterwards, ask "How did it go?" before offering advice.', 'Después, pregunta "¿Cómo te fue?" antes de dar consejos.'],
+       ['If I wobble, ask what smaller version would help.', 'Si me tambaleo, pregunta qué versión más pequeña ayudaría.']].forEach(function (b, i) {
+        para((i + 1) + '. ' + cv5S(cftL(b[0], b[1])), 10, 'normal', dark, 14, 10); y += 4;
+      });
+      if (CV5.opt.cheerStep && d.courage) {
+        y += 8; ensure(60);
+        doc.setFillColor(240, 238, 248); var sl = doc.splitTextToSize(cv5S(d.courage), W - 24); var sbh = sl.length * 12 + 28;
+        doc.roundedRect(margin, y, W, sbh, 4, 4, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(courage[0], courage[1], courage[2]); doc.text(cv5S(cftL('My step', 'Mi paso')).toUpperCase(), margin + 10, y + 14);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(dark[0], dark[1], dark[2]); doc.text(sl, margin + 10, y + 26);
+        y += sbh + 10;
+      }
+      para(cftL('If this ever feels unsafe or too big, we can stop and talk to someone we trust.', 'Si esto alguna vez se siente inseguro o demasiado grande, podemos parar y hablar con alguien de confianza.'), 9.5, 'italic', muted, 13);
+    }
+    if (cv5added && !priv) { cv5Mark('next'); doc.addPage(); y = margin; }
 
     /* where next */
     if (!priv) {
@@ -1636,6 +1730,7 @@ function cftDownloadPDF() {
     var total = doc.getNumberOfPages();
     for (var p = 1; p <= total; p++) {
       doc.setPage(p);
+      cv5DrawStrip(doc, pageW, pageH, margin, p, cv5care);
       doc.setDrawColor(200, 220, 230); doc.setLineWidth(0.8);
       doc.line(margin, pageH - 40, pageW - margin, pageH - 40);
       doc.setFont('helvetica', 'italic'); doc.setFontSize(8.3); doc.setTextColor(86, 106, 120);
@@ -1770,7 +1865,7 @@ function cftDownloadReminder() {
   var desc = priv
     ? ((d.courage ? cftL('My courage step: ', 'Mi paso de valentía: ') + cftShort(d.courage, 140) + '. ' : '') + cftL('Take a calm look at how it went. Open the tool again if you like: ', 'Mira con calma cómo te fue. Abre la herramienta de nuevo si quieres: ') + window.location.href.split('#')[0])
     : cftL('Take a calm look at how my step went.', 'Mira con calma cómo me fue con mi paso.');
-  function ics(x) { return String(x).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+  function ics(x) { return String(x).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
   var title = cftL('Check in with myself', 'Revisar cómo estoy');
   var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EID//Check in//EN', 'BEGIN:VEVENT',
     'UID:checkin-' + Date.now() + '@eid', 'DTSTAMP:' + now.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + cftYmd(day), 'DTEND;VALUE=DATE:' + cftYmd(next),
@@ -1933,6 +2028,235 @@ function cftInit() {
   cftUpdateCounters();
   cftRenderStep();
 }
+Object.assign(CFT_ES, {v5_eday: 'Esta herramienta es para miedos cotidianos. Para pánico, trauma o miedos que frenan la vida diaria, un profesional es el mejor aliado. Puedes encontrar una línea de ayuda gratuita en tu país en <a href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a>.'});
+/* ================= UPGRADE v5 (courage): six tries, stay tip, courage card, spin, cheer page, reminders, PDF strips ================= */
+var CV5_TRIES_KEY = 'courageTriesV1';
+CFT_SOURCES.push('NHS Every Mind Matters. Facing your fears (self-help CBT techniques). nhs.uk/every-mind-matters. Checked December 2026.');
+CFT_SOURCES.push('Greater Good in Action, UC Berkeley. Overcoming a fear (small doses, repeated, then gradually harder; for everyday fears; cites Schiller et al., 2010, Nature). ggia.berkeley.edu. Checked December 2026.');
+function cv5Fresh() {
+  var t = []; for (var i = 0; i < 6; i++) t.push({ done: false, fear: null, note: '' });
+  return { tries: t, loaded: false, ident1: '', ident2: '', fearSays: '', iSay: '', spun: -1, rot: 0, spinning: false, time: '18:00', opt: { tries: null, card: null, cheer: null, cheerStep: true, spin: null } };
+}
+var CV5 = cv5Fresh();
+var CV5_SPIN = [
+  { pose: 'cheer', en: 'Courage is acting with care while the fear is still there. It does not wait for the fear to leave.', es: 'La valentía es actuar con cuidado mientras el miedo sigue ahí. No espera a que el miedo se vaya.' },
+  { pose: 'calm', en: 'A rough first try is a step, not a verdict.', es: 'Un primer intento torpe es un paso, no una sentencia.' },
+  { pose: 'think', en: 'Start small. A step you take beats a big one you avoid.', es: 'Empieza pequeño. Un paso que das vale más que uno grande que evitas.' },
+  { pose: 'cheer', en: 'The fear is usually smaller once you have been there once.', es: 'El miedo suele ser más pequeño cuando ya has estado ahí una vez.' },
+  { pose: 'calm', en: 'You can feel scared and still take the step.', es: 'Puedes sentir miedo y aun así dar el paso.' },
+  { pose: 'think', en: 'Do the smaller version if you need to. It still counts.', es: 'Haz la versión más pequeña si lo necesitas. También cuenta.' },
+  { pose: 'calm', en: 'Tell yourself: I can feel this and keep going, slowly.', es: 'Dite: puedo sentir esto y seguir, despacio.' },
+  { pose: 'cheer', en: 'Breathe in for 4, out for 6. Then take one small step.', es: 'Inhala en 4, exhala en 6. Luego da un pequeño paso.' }
+];
+var CV5_SIDE = {
+  open: ['You named a fear and a small step. That is how courage starts.', 'Read your step once, then pick when you will do it.', 'Nombraste un miedo y un pequeño paso. Así empieza la valentía.', 'Lee tu paso una vez y elige cuándo lo harás.'],
+  plan: ['Small steps, repeated, make a fear smaller. One try is rarely the whole story.', 'Do your step, note how scary it felt, and go again in a few days.', 'Los pasos pequeños, repetidos, hacen más pequeño un miedo. Un intento rara vez es toda la historia.', 'Da tu paso, anota cuánto miedo dio y repítelo en unos días.'],
+  spin: ['A small thought to carry with you.', 'Say it to yourself before your next step.', 'Un pequeño pensamiento para llevar contigo.', 'Dilo para ti antes de tu próximo paso.'],
+  learn: ['Courage is acting with care while the fear is there.', 'Choose the smaller version if you need to.', 'La valentía es actuar con cuidado mientras el miedo sigue ahí.', 'Elige la versión más pequeña si lo necesitas.'],
+  card: ['A short card helps when your mind goes blank.', 'Keep it in your pocket or in your phone notes.', 'Una tarjeta corta ayuda cuando la mente se queda en blanco.', 'Guárdala en el bolsillo o en las notas del teléfono.'],
+  cheer: ['This page tells someone how they can cheer you on without taking over.', 'Hand it over, or read it together, when it feels right.', 'Esta página le dice a alguien cómo animarte sin hacerse cargo.', 'Entrégala o léanla juntos cuando te parezca bien.'],
+  next: ['Other free tools can take this further.', 'Pick one only if you want to.', 'Otras herramientas gratuitas pueden llevarlo más lejos.', 'Elige una solo si quieres.']
+};
+function cv5Care(d) { return cftNeedsSafetyNote(d); }
+function cv5Done() { return CV5.tries.filter(function (t) { return t.done; }).length; }
+function cv5Opt(k) {
+  if (CV5.opt[k] !== null && CV5.opt[k] !== undefined) return CV5.opt[k];
+  if (k === 'tries') return true;
+  if (k === 'card') return cftPriv === 'private' && cv5CardRows(cftGetData()).length > 1;
+  if (k === 'spin') return CV5.spun >= 0;
+  return false;
+}
+function cv5S(s) { return String(s == null ? '' : s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u2026/g, '...').replace(/[\u2013\u2014]/g, '-').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, ''); }
+function cv5CardRows(d) {
+  var r = [];
+  if (d.courage) r.push([cftL('My first step', 'Mi primer paso'), cftShort(d.courage, 160)]);
+  if (d.when) r.push([cftL('When and where', 'Cuándo y dónde'), cftShort(d.when, 100)]);
+  if (CV5.fearSays || CV5.iSay) r.push([cftL('If the fear says...', 'Si el miedo dice...'), (CV5.fearSays || '...') + '\n' + cftL('I will say: ', 'Diré: ') + (CV5.iSay || '...')]);
+  if (CV5.ident1 || CV5.ident2) r.push([cftL('Who I am becoming', 'Quién estoy llegando a ser'), (CV5.ident1 ? cftL('Not: "I am someone who ', 'No: "Soy alguien que ') + CV5.ident1 + '"\n' : '') + (CV5.ident2 ? cftL('Instead: "I am someone who is learning to ', 'En cambio: "Soy alguien que está aprendiendo a ') + CV5.ident2 + '"' : '')]);
+  r.push([cftL('Slow breaths', 'Respiraciones lentas'), cftL('In for 4, out for 6. Three times.', 'Inhala en 4, exhala en 6. Tres veces.')]);
+  return r;
+}
+function cv5CardText(d) { return cv5CardRows(d).map(function (x) { return x[0] + ': ' + x[1]; }).join('\n'); }
+
+/* ---------- saving the tries (private device, saving on) ---------- */
+function cv5Load() {
+  if (CV5.loaded || !cftSavingOn()) return;
+  CV5.loaded = true;
+  try {
+    var o = JSON.parse(localStorage.getItem(CV5_TRIES_KEY) || 'null');
+    if (o && o.d) for (var i = 0; i < 6; i++) { CV5.tries[i].done = !!o.d[i]; CV5.tries[i].fear = (o.f && o.f[i] !== null && o.f[i] !== undefined) ? o.f[i] : null; if (o.n && o.n[i]) CV5.tries[i].note = o.n[i]; }
+  } catch (e) {}
+}
+function cv5Save() {
+  if (!cftSavingOn()) return;
+  try {
+    localStorage.setItem(CV5_TRIES_KEY, JSON.stringify({ d: CV5.tries.map(function (t) { return t.done; }), f: CV5.tries.map(function (t) { return t.fear; }), n: CV5.tries.map(function (t) { return cftWordsOn() ? t.note : ''; }) }));
+  } catch (e) {}
+}
+
+/* ---------- on screen ---------- */
+function cv5Wheel() {
+  var cols = ['#e8f4f9', '#f0eef8', '#e8f5ef', '#f7f3ee'], s = '';
+  for (var i = 0; i < 8; i++) {
+    var a0 = (i * 45 - 90) * Math.PI / 180, a1 = ((i + 1) * 45 - 90) * Math.PI / 180, am = (i * 45 + 22.5 - 90) * Math.PI / 180;
+    s += '<path d="M100 100 L' + (100 + 92 * Math.cos(a0)).toFixed(1) + ' ' + (100 + 92 * Math.sin(a0)).toFixed(1) + ' A92 92 0 0 1 ' + (100 + 92 * Math.cos(a1)).toFixed(1) + ' ' + (100 + 92 * Math.sin(a1)).toFixed(1) + ' Z" fill="' + cols[i % 4] + '" stroke="#c5dfe9" stroke-width="1.5"/>';
+    s += '<circle cx="' + (100 + 62 * Math.cos(am)).toFixed(1) + '" cy="' + (100 + 62 * Math.sin(am)).toFixed(1) + '" r="5" fill="#6b5f94"/>';
+  }
+  return '<svg viewBox="0 0 200 210" class="cv5-wheel-svg" aria-hidden="true"><g id="cv5Wheel" style="transform-origin:100px 100px;transform:rotate(' + CV5.rot + 'deg)">' + s + '<circle cx="100" cy="100" r="16" fill="#fff" stroke="#6b5f94" stroke-width="2"/><text x="100" y="106" text-anchor="middle" font-size="16" fill="#3a6f89">&#9733;</text></g><path d="M100 14 L92 2 L108 2 Z" fill="#3a6f89"/></svg>';
+}
+function cv5SpinOut() {
+  var el = cftEl('cv5SpinOut'); if (!el) return;
+  if (CV5.spun < 0) { el.innerHTML = ''; return; }
+  var m = CV5_SPIN[CV5.spun];
+  el.innerHTML = '<div class="cv5-res"><span class="cv5-fig">' + cftFigSvg([m.pose]) + '</span><p>' + cftEsc(cftL(m.en, m.es)) + '</p></div>';
+}
+function cv5CardPrev() {
+  var el = cftEl('cv5CardPrev'); if (!el) return;
+  el.innerHTML = cv5CardRows(cftGetData()).map(function (r) { return '<div class="cv5-cl">' + cftEsc(r[0]) + '</div><div class="cv5-ct">' + cftEsc(r[1]).replace(/\n/g, '<br>') + '</div>'; }).join('');
+}
+function cv5Render() {
+  var top = cftEl('cv5Top'); if (!top) return;
+  var d = cftGetData(), care = cv5Care(d), strong = cftStrong(d);
+  cv5Load();
+  if (care) { top.innerHTML = ''; cv5RenderOpts(d, care); return; }
+  var h = '';
+  /* six tries */
+  h += '<div class="cft-ask"><h3>' + cftEsc(cftL('Six small tries', 'Seis pequeños intentos')) + '</h3>'
+    + '<p class="cft-soft">' + cftEsc(cftL('One try is rarely the whole story. Many people find a fear much smaller after about six tries. A rough first try is a step, not a verdict.', 'Un intento rara vez es toda la historia. Mucha gente encuentra un miedo mucho más pequeño tras unos seis intentos. Un primer intento torpe es un paso, no una sentencia.')) + '</p>';
+  CV5.tries.forEach(function (t, i) {
+    h += '<div class="cv5-try"><label class="cv5-tick"><input type="checkbox" data-cv5t="' + i + '"' + (t.done ? ' checked' : '') + '><span>' + cftEsc(cftL('Try ' + (i + 1), 'Intento ' + (i + 1))) + '</span></label>'
+      + '<select data-cv5f="' + i + '" aria-label="' + cftEsc(cftL('How scary it felt, 0 to 10, try ' + (i + 1), 'Cuánto miedo dio, de 0 a 10, intento ' + (i + 1))) + '"><option value="">' + cftEsc(cftL('Fear 0 to 10', 'Miedo 0 a 10')) + '</option>';
+    for (var k = 0; k <= 10; k++) h += '<option value="' + k + '"' + (t.fear === k ? ' selected' : '') + '>' + k + '</option>';
+    h += '</select><input type="text" maxlength="120" data-cv5n="' + i + '" value="' + cftEsc(t.note) + '" placeholder="' + cftEsc(cftL('What I noticed (optional)', 'Lo que noté (opcional)')) + '" aria-label="' + cftEsc(cftL('What I noticed, try ' + (i + 1), 'Lo que noté, intento ' + (i + 1))) + '"></div>';
+  });
+  h += '<p class="cft-soft" id="cv5Prog">' + cftEsc(cv5ProgText()) + '</p>';
+  h += strong
+    ? '<p class="cv5-stay">' + cftEsc(cftL('The fear is high right now. Choose the smaller version, or wait for a calmer day. Going slowly is still going.', 'El miedo está alto ahora mismo. Elige la versión más pequeña o espera a un día más tranquilo. Ir despacio también es avanzar.')) + '</p>'
+    : '<p class="cv5-stay"><strong>' + cftEsc(cftL('Stay with it', 'Quédate con ello')) + '.</strong> ' + cftEsc(cftL('If it is safe to, stay until the fear eases by about half. Try without your phone, and try not to keep asking for reassurance. It is normal for it to feel tough at first. If it is too much, breathe out slowly, stop, and use the smaller version next time.', 'Si es seguro, quédate hasta que el miedo baje más o menos a la mitad. Prueba sin el teléfono e intenta no pedir tranquilidad una y otra vez. Es normal que al principio cueste. Si es demasiado, exhala despacio, para y usa la versión más pequeña la próxima vez.')) + '</p>';
+  h += '<div class="cft-btn-row"><select id="cv5Time" aria-label="' + cftEsc(cftL('Reminder time', 'Hora del recordatorio')) + '">' + [['08:00', '8:00'], ['12:00', '12:00'], ['18:00', '18:00'], ['20:00', '20:00']].map(function (t) { return '<option value="' + t[0] + '"' + (CV5.time === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select>'
+    + '<button type="button" class="cft-btn cft-btn-outline" id="cv5Ics">' + cftEsc(cftL('Add the six tries to my calendar', 'Añadir los seis intentos a mi calendario')) + '</button></div>'
+    + '<p class="cft-soft">' + cftEsc(cftL('Days 1, 3, 5, 7, 10 and 14.', 'Días 1, 3, 5, 7, 10 y 14.') + ' ' + (cftPriv === 'private' ? cftL('Each reminder shows your step.', 'Cada recordatorio muestra tu paso.') : cftL('On a shared device the reminders use neutral words.', 'En un dispositivo compartido los recordatorios usan palabras neutras.'))) + '</p></div>';
+  /* card */
+  h += '<div class="cft-ask"><h3>' + cftEsc(cftL('My courage card', 'Mi tarjeta de valentía')) + '</h3>'
+    + '<p class="cft-soft">' + cftEsc(cftL('Short enough to remember. Copy it to your phone notes, or add it to your PDF as a cut-out page. All optional.', 'Lo bastante corta para recordarla. Cópiala a las notas del teléfono o añádela a tu PDF como página para recortar. Todo es opcional.')) + '</p>'
+    + '<label class="cv5-lbl" for="cv5Says">' + cftEsc(cftL('When the fear says...', 'Cuando el miedo dice...')) + '</label><input type="text" id="cv5Says" maxlength="120" value="' + cftEsc(CV5.fearSays) + '" placeholder="' + cftEsc(cftL('I can\'t do this', 'No puedo hacerlo')) + '">'
+    + '<label class="cv5-lbl" for="cv5ISay">' + cftEsc(cftL('I will say...', 'Diré...')) + '</label><input type="text" id="cv5ISay" maxlength="120" value="' + cftEsc(CV5.iSay) + '" placeholder="' + cftEsc(cftL('I can feel afraid and still take one small step', 'Puedo sentir miedo y dar un pequeño paso')) + '">'
+    + '<label class="cv5-lbl" for="cv5Id1">' + cftEsc(cftL('I used to think: "I am not someone who..."', 'Antes pensaba: "No soy alguien que..."')) + '</label><input type="text" id="cv5Id1" maxlength="120" value="' + cftEsc(CV5.ident1) + '" placeholder="' + cftEsc(cftL('makes phone calls', 'hace llamadas')) + '">'
+    + '<label class="cv5-lbl" for="cv5Id2">' + cftEsc(cftL('Now: "I am someone who is learning to..."', 'Ahora: "Soy alguien que está aprendiendo a..."')) + '</label><input type="text" id="cv5Id2" maxlength="120" value="' + cftEsc(CV5.ident2) + '" placeholder="' + cftEsc(cftL('make calls, one at a time', 'hacer llamadas, una a la vez')) + '">'
+    + '<div class="cv5-card" id="cv5CardPrev"></div>'
+    + '<div class="cft-btn-row"><button type="button" class="cft-btn cft-btn-outline" id="cv5Copy">' + cftEsc(cftL('Copy my card', 'Copiar mi tarjeta')) + '</button></div></div>';
+  /* spin */
+  if (!strong) {
+    h += '<div class="cft-ask"><h3>' + cftEsc(cftL('Courage Spin', 'Giro de valentía')) + '</h3>'
+      + '<p class="cft-soft">' + cftEsc(cftL('A small calm thought, a different one each spin. Take one with you.', 'Un pequeño pensamiento tranquilo, uno distinto en cada giro. Llévate uno.')) + '</p>'
+      + '<div class="cv5-wheel">' + cv5Wheel() + '</div>'
+      + '<div class="cft-btn-row" style="justify-content:center"><button type="button" class="cft-btn cft-btn-courage" id="cv5SpinBtn">' + cftEsc(CV5.spun >= 0 ? cftL('Spin again', 'Girar otra vez') : cftL('Spin', 'Girar')) + '</button></div>'
+      + '<div id="cv5SpinOut" aria-live="polite"></div></div>';
+  }
+  top.innerHTML = h;
+  cv5Bind(top); cv5CardPrev(); cv5SpinOut(); cv5RenderOpts(d, care);
+}
+function cv5ProgText() {
+  var n = cv5Done();
+  return n === 0 ? cftL('Start whenever you are ready. One try at a time.', 'Empieza cuando estés lista o listo. Un intento a la vez.')
+    : n >= 6 ? cftL('Six tries done. That took real courage. Notice how the fear feels now.', 'Seis intentos hechos. Eso requirió mucha valentía. Fíjate en cómo se siente el miedo ahora.')
+    : cftL(n + ' of 6 tries done. Keep going gently.', n + ' de 6 intentos hechos. Sigue con suavidad.');
+}
+function cv5Bind(top) {
+  top.querySelectorAll('[data-cv5t]').forEach(function (cb) { cb.addEventListener('change', function () { CV5.tries[+cb.dataset.cv5t].done = cb.checked; var p = cftEl('cv5Prog'); if (p) p.textContent = cv5ProgText(); cv5Save(); }); });
+  top.querySelectorAll('[data-cv5f]').forEach(function (s) { s.addEventListener('change', function () { CV5.tries[+s.dataset.cv5f].fear = s.value === '' ? null : parseInt(s.value, 10); cv5Save(); }); });
+  top.querySelectorAll('[data-cv5n]').forEach(function (s) { s.addEventListener('input', function () { CV5.tries[+s.dataset.cv5n].note = s.value; cv5Save(); }); });
+  [['cv5Says', 'fearSays'], ['cv5ISay', 'iSay'], ['cv5Id1', 'ident1'], ['cv5Id2', 'ident2']].forEach(function (p) { var e = cftEl(p[0]); if (e) e.addEventListener('input', function () { CV5[p[1]] = e.value.trim(); cv5CardPrev(); }); });
+  var c = cftEl('cv5Copy'); if (c) c.addEventListener('click', function () { cftCopyTo(cv5CardText(cftGetData()), cftL('Card copied.', 'Tarjeta copiada.'), cftL('Could not copy. Please copy manually.', 'No se pudo copiar. Cópialo manualmente.')); });
+  var sp = cftEl('cv5SpinBtn'); if (sp) sp.addEventListener('click', cv5Spin);
+  var t = cftEl('cv5Time'); if (t) t.addEventListener('change', function () { CV5.time = t.value; });
+  var ic = cftEl('cv5Ics'); if (ic) ic.addEventListener('click', cv5Ics);
+}
+function cv5Spin() {
+  if (CV5.spinning) return;
+  var i; do { i = Math.floor(Math.random() * 8); } while (i === CV5.spun);
+  var g = cftEl('cv5Wheel'), btn = cftEl('cv5SpinBtn');
+  var motion = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var cur = ((CV5.rot % 360) + 360) % 360, target = (360 - (i + 0.5) * 45 + 360) % 360;
+  CV5.rot += ((target - cur) + 360) % 360 + (motion ? 1440 : 0);
+  function done() { CV5.spinning = false; CV5.spun = i; CV5.opt.spin = null; if (btn) { btn.disabled = false; btn.textContent = cftL('Spin again', 'Girar otra vez'); } cv5SpinOut(); cv5RenderOpts(cftGetData(), false); }
+  if (!motion) { if (g) { g.style.transition = 'none'; g.style.transform = 'rotate(' + CV5.rot + 'deg)'; } done(); return; }
+  CV5.spinning = true; if (btn) btn.disabled = true;
+  if (g) { g.style.transition = 'transform 3s cubic-bezier(.15,.7,.15,1)'; g.style.transform = 'rotate(' + CV5.rot + 'deg)'; }
+  setTimeout(done, 3100);
+}
+function cv5IcsEsc(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function cv5Fold(line) { var out = ''; while (line.length > 73) { out += line.slice(0, 73) + '\r\n '; line = line.slice(73); } return out + line; }
+function cv5Ics() {
+  var d = cftGetData(), t = CV5.time.split(':'), hh = +t[0], mm = +t[1], now = new Date(), stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var offs = [1, 3, 5, 7, 10, 14], pv = cftPriv === 'private';
+  var out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EID//Courage tries//EN', 'CALSCALE:GREGORIAN'];
+  offs.forEach(function (o, i) {
+    var dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + o);
+    var ds = dt.getFullYear() + pad(dt.getMonth() + 1) + pad(dt.getDate()) + 'T' + pad(hh) + pad(mm) + '00';
+    var title = pv ? cftL('Courage try ' + (i + 1) + ' of 6', 'Intento de valentía ' + (i + 1) + ' de 6') : cftL('A small step for me', 'Un pequeño paso para mí');
+    var desc = pv ? ((d.courage ? cftL('My step: ', 'Mi paso: ') + cftShort(d.courage, 140) + '. ' : '') + cftL('Do it, or the smaller version. Then note how scary it felt. ', 'Hazlo, o la versión más pequeña. Luego anota cuánto miedo dio. ') + CFT_BASE + 'courage-in-the-face-of-fear-tool.html') : cftL('A small, kind step for you today.', 'Un pequeño paso amable para ti hoy.');
+    out.push('BEGIN:VEVENT', 'UID:eid-courage-' + stamp + '-' + i + '@eid', 'DTSTAMP:' + stamp, 'DTSTART:' + ds, 'DURATION:PT10M', cv5Fold('SUMMARY:' + cv5IcsEsc(title)), cv5Fold('DESCRIPTION:' + cv5IcsEsc(desc)), 'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:' + cv5IcsEsc(title), 'END:VALARM', 'END:VEVENT');
+  });
+  out.push('END:VCALENDAR');
+  var blob = new Blob([out.join('\r\n') + '\r\n'], { type: 'text/calendar' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-six-tries.ics'; document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  cftShowToast(cftL('Calendar file ready. Open it to add the six reminders.', 'Archivo de calendario listo. Ábrelo para añadir los seis recordatorios.'));
+}
+function cv5RenderOpts(d, care) {
+  var box = cftEl('cv5Opts'); if (!box) return;
+  if (care) { box.innerHTML = ''; return; }
+  var strong = cftStrong(d);
+  var h = '<label class="cft-save-row"><input type="checkbox" id="cv5oTries"' + (cv5Opt('tries') ? ' checked' : '') + '><span>' + cftEsc(cftL('Add my six tries sheet', 'Añadir mi hoja de seis intentos')) + '</span></label>'
+    + '<label class="cft-save-row"><input type="checkbox" id="cv5oCard"' + (cv5Opt('card') ? ' checked' : '') + '><span>' + cftEsc(cftL('Add my courage card (a cut-out page)', 'Añadir mi tarjeta de valentía (una página para recortar)')) + '</span></label>'
+    + '<label class="cft-save-row"><input type="checkbox" id="cv5oCheer"' + (cv5Opt('cheer') ? ' checked' : '') + '><span>' + cftEsc(cftL('Add a page to hand to someone: how to cheer me on', 'Añadir una página para entregar: cómo animarme')) + '</span></label>';
+  if (cv5Opt('cheer')) h += '<label class="cft-save-row" style="margin-left:22px"><input type="checkbox" id="cv5oCS"' + (CV5.opt.cheerStep ? ' checked' : '') + '><span>' + cftEsc(cftL('Include my step on that page', 'Incluir mi paso en esa página')) + '</span></label>';
+  if (CV5.spun >= 0 && !strong) h += '<label class="cft-save-row"><input type="checkbox" id="cv5oSpin"' + (cv5Opt('spin') ? ' checked' : '') + '><span>' + cftEsc(cftL('Add my Courage Spin message', 'Añadir mi mensaje del Giro de valentía')) + '</span></label>';
+  box.innerHTML = h;
+  var map = { cv5oTries: 'tries', cv5oCard: 'card', cv5oCheer: 'cheer', cv5oSpin: 'spin' };
+  Object.keys(map).forEach(function (id) { var e = cftEl(id); if (e) e.addEventListener('change', function () { CV5.opt[map[id]] = e.checked; if (id === 'cv5oCheer') cv5RenderOpts(d, care); }); });
+  var cs = cftEl('cv5oCS'); if (cs) cs.addEventListener('change', function () { CV5.opt.cheerStep = cs.checked; });
+}
+var _cv5Build = cftBuildResults; cftBuildResults = function () { _cv5Build(); cv5Render(); };
+var _cv5Reset = cftReset; cftReset = function () { _cv5Reset.apply(this, arguments); CV5 = cv5Fresh(); };
+var _cv5Welcome = cftRenderWelcome; cftRenderWelcome = function () {
+  _cv5Welcome();
+  try {
+    if (cftPriv !== 'private' || cftEl('cftWb').hidden) return;
+    var o = JSON.parse(localStorage.getItem(CV5_TRIES_KEY) || 'null'); if (!o || !o.d) return;
+    var n = o.d.filter(Boolean).length; if (!n) return;
+    cftEl('cftWbText').textContent += ' ' + cftL('Your small tries so far: ' + n + ' of 6.', 'Tus pequeños intentos hasta ahora: ' + n + ' de 6.') + (n < 6 ? ' ' + cftL('Whenever you are ready, try again.', 'Cuando estés lista o listo, inténtalo de nuevo.') : '');
+  } catch (e) {}
+};
+
+/* ---------- PDF helpers ---------- */
+var cv5PK = {}, cv5Cur = 'open';
+function cv5PdfInit(doc) {
+  cv5PK = { 1: 'open' }; cv5Cur = 'open';
+  var orig = doc.addPage.bind(doc);
+  doc.addPage = function () { var r = orig.apply(doc, arguments); cv5PK[doc.getNumberOfPages()] = cv5Cur; return r; };
+}
+function cv5Mark(k) { cv5Cur = k; }
+function cv5DrawStrip(doc, pageW, pageH, margin, i, care) {
+  var key = cv5PK[i] || 'open', e = CV5_SIDE[key] || CV5_SIDE.open, es = cftLang === 'es';
+  var means = es ? e[2] : e[0], next = es ? e[3] : e[1];
+  var reach = care ? cftL('If you may be in danger, call your local emergency number. Free helplines: findahelpline.com', 'Si puedes estar en peligro, llama a tu número de emergencias. Líneas gratuitas: findahelpline.com')
+    : cftL('Talk to someone you trust, or find a free helpline at findahelpline.com', 'Habla con alguien de confianza o encuentra una línea gratuita en findahelpline.com');
+  var y0 = pageH - 112, h = 62, w = pageW - margin * 2, cw = (w - 20 - 24) / 3;
+  doc.setFillColor(253, 243, 224); doc.setDrawColor(216, 190, 120); doc.setLineWidth(0.6);
+  doc.roundedRect(margin, y0, w, h, 4, 4, 'FD');
+  [[cftL('What this means', 'Qué significa'), means], [cftL('What to try next', 'Qué probar ahora'), next], [cftL('When to reach out', 'Cuándo pedir ayuda'), reach]].forEach(function (c, ci) {
+    var x = margin + 10 + ci * (cw + 12);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7.8); doc.setTextColor(122, 90, 20);
+    doc.text(cv5S(c[0]).toUpperCase(), x, y0 + 12);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(30, 42, 53);
+    doc.text(doc.splitTextToSize(cv5S(c[1]), cw).slice(0, 5), x, y0 + 24);
+  });
+}
+
+cftEl('cftWbForget').addEventListener('click', function () { try { localStorage.removeItem(CV5_TRIES_KEY); } catch (e) {} CV5 = cv5Fresh(); });
 cftInit();
 
 </script>

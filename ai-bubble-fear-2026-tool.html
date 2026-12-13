@@ -281,6 +281,20 @@
     .plan { display: grid; gap: 8px; margin-bottom: 14px; }
     .plan label { display: flex; gap: 10px; align-items: flex-start; background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-sm); padding: 11px 13px; cursor: pointer; font-size: 15px; }
     .plan input { width: 20px; height: 20px; accent-color: var(--brand); margin-top: 2px; flex-shrink: 0; }
+    .path-grid { display: grid; gap: 10px; margin-top: 8px; }
+    .shield-item { background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 10px; }
+    .shield-item b { display: block; margin-bottom: 4px; }
+    .shield-count { font-size: 15px; color: var(--muted); font-style: italic; margin: 8px 0 12px; }
+    .hacklist label { display: flex; gap: 10px; align-items: flex-start; background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-sm); padding: 11px 13px; margin-bottom: 8px; line-height: 1.5; }
+    .hacklist input { margin-top: 4px; }
+    .spin-wrap { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; margin: 10px 0; }
+    .wheel svg { width: 200px; height: 200px; display: block; }
+    .spin-fig svg { width: 64px; height: 86px; color: var(--accent); }
+    .spin-msg { font-size: 17px; font-style: italic; text-align: center; background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: 12px; padding: 14px 16px; margin-top: 8px; }
+    .spin-out[hidden], #spinSec[hidden] { display: none; }
+    .rem-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0 14px; }
+    .rem-row select { font: inherit; padding: 10px; border: 1.5px solid var(--brand-mid); border-radius: 10px; min-height: 44px; background: #fff; color: var(--text); }
+    @media (prefers-reduced-motion: reduce) { #wheelG { transition: none !important; } }
     .srcbox { margin: 14px 0; }
     .srcbox summary { cursor: pointer; color: var(--brand); }
     .srcbox ul { margin: 8px 0 8px 18px; }
@@ -399,8 +413,53 @@
       <input type="text" id="pdfName" maxlength="80" placeholder="e.g. Alex" />
     </div>
 
-    <div class="btn-row">
+    <div class="question" id="pathCard">
+      <span class="question-label">What do you want help with first?</span>
+      <p class="question-hint">You can do all three. Pick the one that matters most today.</p>
+      <div class="path-grid">
+        <button type="button" class="btn btn-amber" id="pathShield">Protect my accounts and family</button>
+        <button type="button" class="btn btn-secondary" id="pathWorry">Work through my AI worries</button>
+        <button type="button" class="btn btn-outline" id="pathHacked">I think I was hacked right now</button>
+      </div>
+    </div>
+    <div class="btn-row" hidden>
       <button type="button" class="btn btn-amber" id="startBtn">Skip this one</button>
+    </div>
+  </section>
+
+  <!-- PROTECT FIRST -->
+  <section class="card step" id="secShield" hidden>
+    <div class="fig" data-fig="cheer,calm"></div>
+    <div class="step-head">Hack-proof in 10 minutes</div>
+    <p class="lead">Six free habits that stop most account takeovers and scams. Do what you can today. Even one or two help.</p>
+    <div id="shieldList" data-noi18n></div>
+    <p class="shield-count" id="shieldCount" data-noi18n aria-live="polite"></p>
+    <details class="srcbox"><summary>Where to learn how (official guides)</summary>
+      <ul>
+        <li><a href="https://www.cisa.gov/secure-our-world" target="_blank" rel="noopener">CISA Secure Our World: simple steps for everyone (cisa.gov/secure-our-world)</a></li>
+        <li><a href="https://www.ncsc.gov.uk/guidance/recovering-a-hacked-account" target="_blank" rel="noopener">UK NCSC: recovering a hacked account (ncsc.gov.uk)</a></li>
+        <li><a href="https://consumer.ftc.gov/articles/how-recover-your-hacked-email-or-social-media-account" target="_blank" rel="noopener">US FTC: how to recover a hacked email or social media account (consumer.ftc.gov)</a></li>
+      </ul>
+    </details>
+    <details class="srcbox"><summary>Real or fake? Try 4 quick ones</summary><div id="quizList" data-noi18n></div></details>
+    <div class="btn-row nav">
+      <button type="button" class="btn btn-outline" id="shBack">Back</button>
+      <button type="button" class="btn btn-secondary" id="shPdf">Make my family safety page (PDF)</button>
+      <button type="button" class="btn btn-amber" id="shGo">Continue to my AI worries</button>
+    </div>
+  </section>
+
+  <!-- I THINK I WAS HACKED -->
+  <section class="card step" id="secHacked" hidden>
+    <div class="fig" data-fig="calm"></div>
+    <div class="step-head">If you think you were hacked</div>
+    <p class="lead">Take a breath. This is common, and it can be fixed. Go one step at a time. You are not to blame.</p>
+    <div id="hackList" class="hacklist" data-noi18n></div>
+    <div class="report-box" id="hackReport" data-noi18n></div>
+    <div class="btn-row nav">
+      <button type="button" class="btn btn-outline" id="hkBack">Back</button>
+      <button type="button" class="btn btn-secondary" id="hkPdf">Make my family safety page (PDF)</button>
+      <button type="button" class="btn btn-amber" id="hkGo">Continue to my AI worries</button>
     </div>
   </section>
 
@@ -682,9 +741,35 @@
     <button type="button" class="listen" id="listenPlan"><span aria-hidden="true">&#128266;</span> <span>Listen to my plan</span></button>
     <div class="btn-row" style="margin:6px 0 14px;"><button type="button" class="btn btn-outline" id="remindBtn" data-noi18n>Remind me to check in</button></div>
 
+    <div class="section-label">Add 7 daily safety steps to my calendar</div>
+    <p class="note">Pick a time. You get one small safety step a day for 7 days.</p>
+    <div class="rem-row">
+      <label for="remTime">Time of day</label>
+      <select id="remTime"><option value="08:00">Morning (8:00)</option><option value="12:30">Lunchtime (12:30)</option><option value="19:00">Evening (19:00)</option></select>
+      <button type="button" class="btn btn-outline" id="rem7Btn">Add 7 daily reminders</button>
+    </div>
+
     <div class="section-label">Your scam safety card</div>
     <div id="scamBox" class="plan" data-noi18n></div>
     <div class="report-box" id="reportBox" data-noi18n></div>
+
+    <div id="spinSec">
+      <div class="section-label">A safety tip: spin the wheel</div>
+      <p class="note">Take a calm second. Spin for one small tip, from a safe habit to a calm line.</p>
+      <div class="spin-wrap">
+        <div class="wheel"><svg viewBox="-100 -100 200 200" aria-hidden="true"><g id="wheelG" style="transform-origin:0 0;"></g><circle r="10" fill="#1e2a35"/><path d="M-9 -104L9 -104L0 -84Z" fill="#8a5f10"/></svg></div>
+        <div class="spin-fig" id="spinFig" data-noi18n></div>
+      </div>
+      <div style="text-align:center;"><button type="button" class="btn btn-secondary" id="spinBtn"><span data-noi18n>Spin</span></button></div>
+      <div class="spin-out" id="spinOut" hidden aria-live="polite" data-noi18n></div>
+    </div>
+
+    <div class="section-label">A page you can share</div>
+    <p class="note">No names and no feelings, only safe habits, a code word box and what to do if it happens. Safe to send to family, friends or your team.</p>
+    <div class="btn-row">
+      <button type="button" class="btn btn-secondary" id="safePdfBtn">Make my family safety page (PDF)</button>
+      <button type="button" class="btn btn-share" id="safeShareBtn">Share my safety page</button>
+    </div>
 
     <div class="section-label">Words you can borrow</div>
     <div id="borrowBox" class="borrow" data-noi18n></div>
@@ -1021,6 +1106,138 @@
   ];
 
   function hasKey(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  Object.assign(ES, {
+ "What do you want help with first?": "¿Con qué quieres ayuda primero?",
+ "You can do all three. Pick the one that matters most today.": "Puedes hacer las tres. Elige la que más importe hoy.",
+ "Protect my accounts and family": "Proteger mis cuentas y a mi familia",
+ "Work through my AI worries": "Trabajar mis preocupaciones sobre la IA",
+ "I think I was hacked right now": "Creo que me han hackeado ahora mismo",
+ "Hack-proof in 10 minutes": "A prueba de hackeos en 10 minutos",
+ "Six free habits that stop most account takeovers and scams. Do what you can today. Even one or two help.": "Seis hábitos gratuitos que frenan la mayoría de robos de cuentas y estafas. Haz lo que puedas hoy. Con uno o dos ya ayudas.",
+ "Where to learn how (official guides)": "Dónde aprender cómo (guías oficiales)",
+ "CISA Secure Our World: simple steps for everyone (cisa.gov/secure-our-world)": "CISA Secure Our World: pasos sencillos para todos (cisa.gov/secure-our-world)",
+ "UK NCSC: recovering a hacked account (ncsc.gov.uk)": "NCSC del Reino Unido: recuperar una cuenta hackeada (ncsc.gov.uk)",
+ "US FTC: how to recover a hacked email or social media account (consumer.ftc.gov)": "FTC de EE. UU.: cómo recuperar un correo o una red social hackeados (consumer.ftc.gov)",
+ "Real or fake? Try 4 quick ones": "¿Real o falso? Prueba 4 rápidos",
+ "Make my family safety page (PDF)": "Crear mi página de seguridad familiar (PDF)",
+ "Continue to my AI worries": "Continuar con mis preocupaciones sobre la IA",
+ "If you think you were hacked": "Si crees que te han hackeado",
+ "Take a breath. This is common, and it can be fixed. Go one step at a time. You are not to blame.": "Respira. Es algo común y tiene arreglo. Ve paso a paso. No tienes la culpa.",
+ "A safety tip: spin the wheel": "Un consejo de seguridad: gira la rueda",
+ "Take a calm second. Spin for one small tip, from a safe habit to a calm line.": "Tómate un segundo tranquilo. Gira para recibir un consejo corto, desde un hábito seguro hasta una frase de calma.",
+ "Spin": "Girar",
+ "Spin again": "Girar otra vez",
+ "Add 7 daily safety steps to my calendar": "Añadir 7 pasos diarios de seguridad a mi calendario",
+ "Pick a time. You get one small safety step a day for 7 days.": "Elige una hora. Recibes un pequeño paso de seguridad al día durante 7 días.",
+ "Time of day": "Hora del día",
+ "Morning (8:00)": "Mañana (8:00)",
+ "Lunchtime (12:30)": "Mediodía (12:30)",
+ "Evening (19:00)": "Tarde (19:00)",
+ "Add 7 daily reminders": "Añadir 7 recordatorios diarios",
+ "A page you can share": "Una página que puedes compartir",
+ "No names and no feelings, only safe habits, a code word box and what to do if it happens. Safe to send to family, friends or your team.": "Sin nombres y sin sentimientos: solo hábitos seguros, un cuadro para la palabra clave y qué hacer si ocurre. Se puede enviar a familia, amistades o tu equipo.",
+ "Share my safety page": "Compartir mi página de seguridad",
+ "Done": "Hecho",
+ "Later": "Más tarde",
+ "Not sure": "No sé",
+ "{n} of 6 done": "{n} de 6 hechos",
+ "Nothing ticked yet. Start with the first one.": "Aún no has marcado nada. Empieza por el primero.",
+ "Every one you finish makes you harder to scam. You can come back any time.": "Cada uno que terminas te hace más difícil de estafar. Puedes volver cuando quieras.",
+ "Turn on two-step sign-in (MFA)": "Activar la verificación en dos pasos (MFA)",
+ "Start with your email, then banking and social media. Look for Security or Sign-in in each account's settings. Use an authenticator app or passkey if you can.": "Empieza por tu correo, luego la banca y las redes sociales. Busca Seguridad o Inicio de sesión en los ajustes de cada cuenta. Si puedes, usa una app de autenticación o una clave de acceso.",
+ "Turn on automatic updates": "Activar las actualizaciones automáticas",
+ "On your phone, computer and apps. Updates close holes that criminals use.": "En tu móvil, tu ordenador y tus apps. Las actualizaciones cierran las brechas que usan los delincuentes.",
+ "Use a password manager and unique passwords": "Usar un gestor de contraseñas y contraseñas únicas",
+ "Start with your email and your bank. A long passphrase beats a short complicated one. Never reuse your email password.": "Empieza por tu correo y tu banco. Una frase larga es mejor que una contraseña corta y complicada. Nunca repitas la contraseña de tu correo.",
+ "Pause before you click or reply": "Hacer una pausa antes de pulsar o responder",
+ "AI makes fake messages look clean and real. Go to the website or app yourself instead of using a link, and check the sender.": "La IA hace que los mensajes falsos parezcan limpios y reales. Entra tú mismo a la web o a la app en lugar de usar un enlace, y revisa quién lo envía.",
+ "Agree a family code word": "Acordar una palabra clave familiar",
+ "Choose it in person, never type it in a message, and practise asking for it. Use it for any urgent request for money or codes.": "Elígela en persona, nunca la escribas en un mensaje y practica pedirla. Úsala ante cualquier petición urgente de dinero o códigos.",
+ "Check your recovery email and phone number": "Revisar tu correo y teléfono de recuperación",
+ "Make sure they are yours, and check there are no unknown devices or mail forwarding rules.": "Comprueba que son tuyos y que no hay dispositivos desconocidos ni reglas de reenvío de correo.",
+ "Stop. Do not reply to the message, click the link or send money.": "Detente. No respondas al mensaje, no pulses el enlace y no envíes dinero.",
+ "Use a device you trust. If your phone or computer may be infected, use a different one.": "Usa un dispositivo de confianza. Si tu móvil o tu ordenador pueden estar infectados, usa otro.",
+ "Go to the service's own website or app by typing the address yourself, not from a link in a message.": "Entra a la web o app del servicio escribiendo tú la dirección, no desde un enlace de un mensaje.",
+ "Change the password of the hacked account, then your email password. Use a long, unique password.": "Cambia la contraseña de la cuenta hackeada y después la de tu correo. Usa una contraseña larga y única.",
+ "Sign out of all devices and turn on two-step sign-in.": "Cierra sesión en todos los dispositivos y activa la verificación en dos pasos.",
+ "Check your recovery email and phone number are yours. Delete any mail forwarding rules or devices you did not add.": "Comprueba que tu correo y teléfono de recuperación son tuyos. Elimina las reglas de reenvío o dispositivos que no añadiste.",
+ "Run a security scan on your computer or phone and install updates.": "Haz un análisis de seguridad en tu ordenador o móvil e instala las actualizaciones.",
+ "If money or card details were involved, call your bank or card provider straight away.": "Si hubo dinero o datos de tarjeta, llama enseguida a tu banco o proveedor de tarjeta.",
+ "Tell your contacts not to click links or send money if the account messaged them.": "Avisa a tus contactos de que no pulsen enlaces ni envíen dinero si la cuenta les escribió.",
+ "Then report it:": "Después, denúncialo:",
+ "Report it": "Denúncialo",
+ "The hacked-account steps follow guidance from the FTC and the UK NCSC.": "Los pasos para una cuenta hackeada siguen la guía de la FTC y del NCSC del Reino Unido.",
+ "A voice note from your daughter: \"Mum, I lost my phone. Send money to this new number now.\"": "Una nota de voz de tu hija: \"Mamá, perdí el móvil. Envía dinero a este número nuevo ahora.\"",
+ "Be careful. It is urgent, from a new number, and about money. AI can copy a voice. Call her saved number or ask for the family code word.": "Ten cuidado. Es urgente, desde un número nuevo y trata de dinero. La IA puede copiar una voz. Llama a su número guardado o pide la palabra clave familiar.",
+ "Your boss emails: \"Buy gift cards for a client. Keep it quiet and send me the codes.\"": "Tu jefe te escribe: \"Compra tarjetas regalo para un cliente. Que quede entre nosotros y envíame los códigos.\"",
+ "Be careful. Secrecy plus gift card codes is a classic scam. Check with your boss in person or on a number you already have.": "Ten cuidado. El secreto más los códigos de tarjetas regalo es una estafa clásica. Confírmalo con tu jefe en persona o en un número que ya tengas.",
+ "A text from your bank: \"Unusual login. Tap this link to secure your account.\"": "Un SMS de tu banco: \"Inicio de sesión inusual. Pulsa este enlace para proteger tu cuenta.\"",
+ "Be careful. Do not tap the link. Open your bank's app yourself or call the number on your card.": "Ten cuidado. No pulses el enlace. Abre tú la app de tu banco o llama al número de tu tarjeta.",
+ "You asked to reset your password a minute ago, and the service sends you a code. You did not click any link.": "Hace un minuto pediste cambiar tu contraseña y el servicio te envía un código. No pulsaste ningún enlace.",
+ "Looks fine. You started it, and you did not click a link. Never share the code with anyone who calls you.": "Parece normal. Lo iniciaste tú y no pulsaste ningún enlace. Nunca compartas el código con alguien que te llame.",
+ "Looks fine": "Parece normal",
+ "Be careful": "Ten cuidado",
+ "You spotted {n} of 4. The habit that matters is the pause, not being perfect.": "Acertaste {n} de 4. Lo importante es el hábito de la pausa, no ser perfecto.",
+ "Pause for ten seconds before any urgent request. Scammers need you to rush.": "Haz una pausa de diez segundos ante cualquier petición urgente. Los estafadores necesitan que te des prisa.",
+ "Turn on two-step sign-in for your email first.": "Activa primero la verificación en dos pasos de tu correo.",
+ "A real bank will not ask for your full PIN or a code by phone.": "Un banco de verdad no te pedirá tu PIN completo ni un código por teléfono.",
+ "Say the family code word out loud this week, so everyone remembers it.": "Di la palabra clave familiar en voz alta esta semana, para que todos la recuerden.",
+ "Go to the website yourself. Do not use the link in the message.": "Entra tú a la web. No uses el enlace del mensaje.",
+ "Worry about AI is normal. One small step is enough today.": "Preocuparse por la IA es normal. Un pequeño paso basta por hoy.",
+ "Breathe in for 4, out for 6. Do it three times.": "Inhala contando 4 y exhala contando 6. Hazlo tres veces.",
+ "You can say: Let me call you back on the number I have saved.": "Puedes decir: Te vuelvo a llamar al número que tengo guardado.",
+ "A safety tip": "Un consejo de seguridad",
+ "Add this to my PDF as \"My safety tip\"": "Añadir esto a mi PDF como \"Mi consejo de seguridad\"",
+ "My safety tip": "Mi consejo de seguridad",
+ "Hack-proof check": "Revisión a prueba de hackeos",
+ "My protection check": "Mi revisión de protección",
+ "Tick each one as you do it.": "Marca cada uno cuando lo hagas.",
+ "Before I act": "Antes de actuar",
+ "Cut this out, or take a photo. Keep it on your phone or fridge.": "Recórtalo o hazle una foto. Guárdalo en tu móvil o en la nevera.",
+ "Is it urgent or secret?": "¿Es urgente o secreto?",
+ "Does it ask for money, gift cards or codes?": "¿Pide dinero, tarjetas regalo o códigos?",
+ "Can I check another way, with a number I saved myself or in person?": "¿Puedo comprobarlo de otra forma, con un número que guardé yo o en persona?",
+ "Who can I ask before I act?": "¿A quién puedo preguntar antes de actuar?",
+ "If the answer is yes to any: stop, then check.": "Si la respuesta es sí a alguna: detente y comprueba.",
+ "Our family code word": "Nuestra palabra clave familiar",
+ "Write it by hand, and never send it in a message.": "Escríbela a mano y nunca la envíes en un mensaje.",
+ "If it happens to me": "Si me ocurre a mí",
+ "Official guides": "Guías oficiales",
+ "Our AI safety page": "Nuestra página de seguridad frente a la IA",
+ "Simple habits against hacking and AI scams": "Hábitos sencillos contra hackeos y estafas con IA",
+ "This page has no names and no feelings. Share it with family, friends or your team. Free tool: ": "Esta página no tiene nombres ni sentimientos. Compártela con familia, amistades o tu equipo. Herramienta gratuita: ",
+ "Spotted in Real or fake?": "Acertados en ¿Real o falso?",
+ "{n} of 4": "{n} de 4",
+ "Safety page ready.": "Página de seguridad lista.",
+ "Safety page downloaded. Send the file from your downloads.": "Página de seguridad descargada. Envía el archivo desde tus descargas.",
+ "A small step for today": "Un pequeño paso para hoy",
+ "One small step, when you are ready. No pressure.": "Un pequeño paso, cuando estés listo o lista. Sin presión.",
+ "Day 7: Review. What did I do? Pick the next one.": "Día 7: Revisión. ¿Qué hice? Elijo el siguiente.",
+ "Calendar reminder saved. Open the file to add it.": "Recordatorio guardado. Abre el archivo para añadirlo.",
+ "Day {n}: {t}": "Día {n}: {t}",
+ "What this means": "Qué significa esto",
+ "What to try next": "Qué probar a continuación",
+ "Who to ask": "A quién preguntar",
+ "If this worry feels heavy, talk to someone you trust or a helpline (findahelpline.com).": "Si esta preocupación pesa mucho, habla con alguien de confianza o con una línea de ayuda (findahelpline.com).",
+ "This page is a snapshot of how you feel about AI today. It is not a prediction.": "Esta página es una foto de cómo te sientes hoy ante la IA. No es una predicción.",
+ "Read it once. Notice one fear you can turn into a small step.": "Léela una vez. Fíjate en un miedo que puedas convertir en un pequeño paso.",
+ "If the worry feels heavy, talk to someone you trust or a helpline.": "Si la preocupación pesa, habla con alguien de confianza o con una línea de ayuda.",
+ "Small steps, repeated, calm worry more than one big push.": "Los pasos pequeños, repetidos, calman más la preocupación que un gran esfuerzo.",
+ "Tick one action this week and put the check-in in your calendar.": "Marca una acción esta semana y pon el repaso en tu calendario.",
+ "If you get stuck, talk it through with someone you trust.": "Si te atascas, habla con alguien de confianza.",
+ "These free habits stop most account takeovers and scams.": "Estos hábitos gratuitos frenan la mayoría de robos de cuentas y estafas.",
+ "Do one today, starting with your email account.": "Haz uno hoy, empezando por tu cuenta de correo.",
+ "If you were scammed or hacked, call your bank and report it. It is not your fault.": "Si te estafaron o hackearon, llama a tu banco y denúncialo. No es tu culpa.",
+ "These are short research ideas in plain words. They are not advice.": "Son ideas de investigación breves, en palabras sencillas. No son consejos.",
+ "Read one and see if it fits your situation.": "Lee una y mira si encaja con tu situación.",
+ "If this stirs up worry, talk to someone you trust.": "Si esto despierta preocupación, habla con alguien de confianza.",
+ "These free tools fit what you shared.": "Estas herramientas gratuitas encajan con lo que compartiste.",
+ "Pick one when you feel ready.": "Elige una cuando te sientas listo o lista.",
+ "If worry feels heavy, go to a helpline first (findahelpline.com).": "Si la preocupación pesa, acude primero a una línea de ayuda (findahelpline.com).",
+ "This page has no names and no feelings, so it is safe to share.": "Esta página no tiene nombres ni sentimientos, así que es seguro compartirla.",
+ "Send it to family or your team, and agree the code word in person.": "Envíala a tu familia o a tu equipo, y acuerden la palabra clave en persona.",
+ "If something happens, call your bank first and report it. It is not your fault.": "Si ocurre algo, llama primero a tu banco y denúncialo. No es tu culpa."
+});
   function T(s) {
     if (lang !== 'es' || typeof s !== 'string') return s;
     if (hasKey(ES, s)) return ES[s];
@@ -1319,7 +1536,7 @@
   }
 
   function renderStep() {
-    view = 'step';
+    view = 'step'; hideV4();
     stopSettle(true);
     STEPS.forEach(function (id, i) { $(id).hidden = (i !== step); });
     ['res1', 'res2', 'res3'].forEach(function (id) { $(id).hidden = true; });
@@ -1472,7 +1689,11 @@
     'Gallup Workplace (2026). AI does not reassure workers, managers do. gallup.com/workplace/713231/ai-not-reassure-workers-managers-do.aspx (checked December 2026)',
     'Borkovec, T. D., Wilkinson, L., Folensbee, R., & Lerman, C. (1983). Stimulus control applications to the treatment of worry. Behaviour Research and Therapy, 21(3), 247-251.',
     'Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. American Psychologist, 54(7), 493-503.',
-    'Report Fraud (UK, replaced Action Fraud on 4 December 2025), Canadian Anti-Fraud Centre, Scamwatch (Australia) and the US FTC (ReportFraud.ftc.gov): scam reporting services, checked December 2026.'
+    'Report Fraud (UK, replaced Action Fraud on 4 December 2025), Canadian Anti-Fraud Centre, Scamwatch (Australia) and the US FTC (ReportFraud.ftc.gov): scam reporting services, checked December 2026.',
+    'CISA (n.d.). 4 things you can do to keep yourself cyber safe. cisa.gov (checked December 2026).',
+    'US Federal Trade Commission (2024). How to recover your hacked email or social media account. consumer.ftc.gov (checked December 2026).',
+    'UK National Cyber Security Centre. Recovering a hacked account. ncsc.gov.uk (checked December 2026).',
+    'Scientific American. Defend yourself against AI impostor scams with a safe word. scientificamerican.com (checked December 2026).'
   ];
 
   var NEXT_BY_THEME = {
@@ -1527,10 +1748,11 @@
     buildBorrow(d); buildReport();
     $('srcList').innerHTML = SOURCES.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
     renderNext();
+    refreshSpinSec();
   }
 
   function showRes(n) {
-    view = 'res' + n;
+    view = 'res' + n; hideV4();
     STEPS.forEach(function (id) { $(id).hidden = true; });
     $('progCard').hidden = true;
     ['res1', 'res2', 'res3'].forEach(function (id, i) { $(id).hidden = (i + 1 !== n); });
@@ -1568,6 +1790,7 @@
     i0 = null; i1 = null;
     ['intensitySlider', 'afterSlider'].forEach(function (id) { $(id).value = 5; $(id).classList.add('unset'); $(id)._show(); });
     afterMsg();
+    shieldState = []; hackTicks = []; quizAns = []; spinIdx = -1; spinLast = -1; spinInPdf = true; hideV4();
     ticks = []; scamTicks = []; pdfDone = false; prevEntry = null; savedRun = false;
     $('errorMsg').style.display = 'none';
     $('nextBox').hidden = true;
@@ -1627,14 +1850,16 @@
       var pageH = doc.internal.pageSize.getHeight();
       var margin = 40;
       var W = pageW - margin * 2;
-      var y = margin;
+      var y = margin, PB = pageH - 128;
       var dark = [30, 42, 53], muted = [74, 94, 104], blue = [58, 111, 137], amber = [138, 95, 16];
 
-      function ensure(space) { if (y > pageH - 54 - space) { doc.addPage(); y = margin; } }
+      function ensure(space) { if (y > PB - space) { doc.addPage(); y = margin; } }
+      var firstKey = {}, lastKey = {};
+      function setKey(k) { var pg = doc.internal.getNumberOfPages(); if (!firstKey[pg]) firstKey[pg] = k; lastKey[pg] = k; }
       function para(t, size, style, color, lh, indent) {
         doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(color[0], color[1], color[2]);
         doc.splitTextToSize(t, W - (indent || 0)).forEach(function (ln) {
-          if (y > pageH - 54) { doc.addPage(); y = margin; }
+          if (y > PB) { doc.addPage(); y = margin; }
           doc.text(ln, margin + (indent || 0), y); y += lh;
         });
       }
@@ -1653,6 +1878,7 @@
       doc.text(who + dateText(Date.now()) + (priv ? '' : '   |   emotionalintelligencedeveloper.com'), margin + 76, y + 56);
       y += 84;
 
+      setKey('reflect');
       /* support strip */
       var sBody = T('If you feel overwhelmed or unsafe, please reach out to someone you trust or a helpline in your country. Free help in most countries: findahelpline.com. If you are in immediate danger, call your local emergency number.');
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
@@ -1706,7 +1932,7 @@
         ensure(60);
         var lines = doc.splitTextToSize(r[1], W - 22);
         var bh = lines.length * 12 + 28;
-        if (y + bh > pageH - 54) { doc.addPage(); y = margin; }
+        if (y + bh > PB) { doc.addPage(); y = margin; }
         doc.setFillColor(244, 249, 252);
         doc.roundedRect(margin, y, W, bh, 4, 4, 'F');
         doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(amber[0], amber[1], amber[2]);
@@ -1729,7 +1955,7 @@
       ensure(150);
       pdfFig(doc, pageW - margin - 70, y - 4, 0.6, 'cheer', blue);
       rule();
-      para(T('Your week plan (tick each one as you do it)'), 11.5, 'bold', blue, 16);
+      para(T('Your week plan (tick each one as you do it)'), 11.5, 'bold', blue, 16); setKey('plan');
       planItems(d).forEach(function (it, i) {
         ensure(30);
         doc.setDrawColor(58, 111, 137); doc.setLineWidth(1);
@@ -1755,10 +1981,25 @@
         y += 8;
       }
 
+      /* protection check, safety tip and pocket card: one page to keep */
+      doc.addPage(); y = margin; setKey('shield');
+      para(T('My protection check'), 12, 'bold', blue, 17);
+      para(T('Tick each one as you do it.'), 9, 'italic', muted, 12);
+      if (shieldDone()) para(P('{n} of 6 done', { n: shieldDone() }), 9.5, 'bold', dark, 13);
+      y += 4;
+      V4.shield.forEach(function (it, i) { tickBox(doc, margin, y, shieldState[i] === 'done'); para(T(it[0]), 10, 'normal', dark, 14, 18); y += 3; });
+      var qsc = quizScore();
+      if (qsc !== null) { y += 4; para(T('Spotted in Real or fake?') + ': ' + P('{n} of 4', { n: qsc }), 9.5, 'normal', dark, 13); }
+      if (spinIdx >= 0 && spinInPdf && !strongCare(d)) { y += 8; para(T('My safety tip'), 10, 'bold', blue, 14); para(T(V4.spin[spinIdx][0]), 10.5, 'italic', dark, 14); }
+      y += 14;
+      y = drawPocketCard(doc, margin, y);
+      para(T('Cut this out, or take a photo. Keep it on your phone or fridge.'), 8.5, 'italic', muted, 11);
+      doc.addPage(); y = margin;
+
       /* understanding */
       ensure(160);
       rule();
-      para(T('Understanding AI, work and life anxiety'), 11.5, 'bold', blue, 16);
+      para(T('Understanding AI, work and life anxiety'), 11.5, 'bold', blue, 16); setKey('learn');
       EDU().forEach(function (item) {
         ensure(90);
         para(item[0], 9.5, 'bold', blue, 12);
@@ -1777,7 +2018,7 @@
       if (!priv) {
         ensure(130);
         rule();
-        para(T('Where to go next'), 11, 'bold', blue, 15);
+        para(T('Where to go next'), 11, 'bold', blue, 15); setKey('next');
         nextList(d).forEach(function (f) {
           ensure(34);
           var i = TOOL_INFO[f];
@@ -1792,8 +2033,10 @@
       }
 
       var total = doc.getNumberOfPages();
+      var carry = 'reflect';
       for (var p = 1; p <= total; p++) {
         doc.setPage(p);
+        var kk = firstKey[p] || carry; carry = lastKey[p] || kk; drawStripOn(doc, kk, strongCare(d));
         doc.setDrawColor(190, 214, 224); doc.setLineWidth(0.8);
         doc.line(margin, pageH - 40, pageW - margin, pageH - 40);
         doc.setFont('helvetica', 'italic'); doc.setFontSize(8.3); doc.setTextColor(86, 106, 120);
@@ -1821,6 +2064,7 @@
     updateShareLinks();
     if (lastReward) renderReward(lastReward[0], lastReward[1]);
     if (view === 'step') renderStep();
+    else if (view === 'secShield' || view === 'secHacked') renderV4();
     else { buildResults(); }
     renderSettle();
   }
@@ -1988,7 +2232,7 @@
     var desc = privMode === 'private'
       ? T('Took a calm look at how I am doing with the AI worry. Open the tool again if you like: ') + window.location.href.split('#')[0]
       : T('Took a calm look at how I am doing with the worry.');
-    function ics(x) { return String(x).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+    function ics(x) { return String(x).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
     var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EID//Check in//EN', 'BEGIN:VEVENT',
       'UID:checkin-' + Date.now() + '@eid', 'DTSTAMP:' + ymd(now) + 'T090000Z', 'DTSTART;VALUE=DATE:' + ymd(day), 'DTEND;VALUE=DATE:' + ymd(next),
       'SUMMARY:' + ics(T('Check in with myself')), 'DESCRIPTION:' + ics(desc),
@@ -2124,6 +2368,280 @@
     escN++; clearTimeout(escT); escT = setTimeout(function () { escN = 0; }, 1500);
     if (escN >= 3) quickExit();
   });
+
+  /* ================= v4: protect first, hack-proof habits, shareable safety page ================= */
+  var V4 = {"shield": [["Turn on two-step sign-in (MFA)", "Start with your email, then banking and social media. Look for Security or Sign-in in each account's settings. Use an authenticator app or passkey if you can."], ["Turn on automatic updates", "On your phone, computer and apps. Updates close holes that criminals use."], ["Use a password manager and unique passwords", "Start with your email and your bank. A long passphrase beats a short complicated one. Never reuse your email password."], ["Pause before you click or reply", "AI makes fake messages look clean and real. Go to the website or app yourself instead of using a link, and check the sender."], ["Agree a family code word", "Choose it in person, never type it in a message, and practise asking for it. Use it for any urgent request for money or codes."], ["Check your recovery email and phone number", "Make sure they are yours, and check there are no unknown devices or mail forwarding rules."]], "hack": ["Stop. Do not reply to the message, click the link or send money.", "Use a device you trust. If your phone or computer may be infected, use a different one.", "Go to the service's own website or app by typing the address yourself, not from a link in a message.", "Change the password of the hacked account, then your email password. Use a long, unique password.", "Sign out of all devices and turn on two-step sign-in.", "Check your recovery email and phone number are yours. Delete any mail forwarding rules or devices you did not add.", "Run a security scan on your computer or phone and install updates.", "If money or card details were involved, call your bank or card provider straight away.", "Tell your contacts not to click links or send money if the account messaged them."], "quiz": [["A voice note from your daughter: \"Mum, I lost my phone. Send money to this new number now.\"", null, true, "Be careful. It is urgent, from a new number, and about money. AI can copy a voice. Call her saved number or ask for the family code word."], ["Your boss emails: \"Buy gift cards for a client. Keep it quiet and send me the codes.\"", null, true, "Be careful. Secrecy plus gift card codes is a classic scam. Check with your boss in person or on a number you already have."], ["A text from your bank: \"Unusual login. Tap this link to secure your account.\"", null, true, "Be careful. Do not tap the link. Open your bank's app yourself or call the number on your card."], ["You asked to reset your password a minute ago, and the service sends you a code. You did not click any link.", null, false, "Looks fine. You started it, and you did not click a link. Never share the code with anyone who calls you."]], "spin": [["Pause for ten seconds before any urgent request. Scammers need you to rush.", "think"], ["Turn on two-step sign-in for your email first.", "cheer"], ["A real bank will not ask for your full PIN or a code by phone.", "think"], ["Say the family code word out loud this week, so everyone remembers it.", "cheer"], ["Go to the website yourself. Do not use the link in the message.", "think"], ["Worry about AI is normal. One small step is enough today.", "calm"], ["Breathe in for 4, out for 6. Do it three times.", "calm"], ["You can say: Let me call you back on the number I have saved.", "cheer"]], "pause": ["Is it urgent or secret?", "Does it ask for money, gift cards or codes?", "Can I check another way, with a number I saved myself or in person?", "Who can I ask before I act?"], "strip": {"reflect": ["This page is a snapshot of how you feel about AI today. It is not a prediction.", "Read it once. Notice one fear you can turn into a small step.", "If the worry feels heavy, talk to someone you trust or a helpline."], "plan": ["Small steps, repeated, calm worry more than one big push.", "Tick one action this week and put the check-in in your calendar.", "If you get stuck, talk it through with someone you trust."], "shield": ["These free habits stop most account takeovers and scams.", "Do one today, starting with your email account.", "If you were scammed or hacked, call your bank and report it. It is not your fault."], "learn": ["These are short research ideas in plain words. They are not advice.", "Read one and see if it fits your situation.", "If this stirs up worry, talk to someone you trust."], "next": ["These free tools fit what you shared.", "Pick one when you feel ready.", "If worry feels heavy, go to a helpline first (findahelpline.com)."], "safety": ["This page has no names and no feelings, so it is safe to share.", "Send it to family or your team, and agree the code word in person.", "If something happens, call your bank first and report it. It is not your fault."]}};
+  var V4_SECS = ['secShield', 'secHacked'];
+  var shieldState = [], hackTicks = [], quizAns = [], spinIdx = -1, spinLast = -1, spinRot = 0, spinBusy = false, spinInPdf = true;
+  var REPORT_KEYS = ['United States: reportfraud.ftc.gov', 'England, Wales and Northern Ireland: Report Fraud, reportfraud.police.uk or 0300 123 2040. Scotland: call Police Scotland on 101', 'Canada: Canadian Anti-Fraud Centre, 1-888-495-8501', 'Australia: Scamwatch, scamwatch.gov.au/report-a-scam'];
+  function hideV4() { V4_SECS.forEach(function (id) { var e = $(id); if (e) e.hidden = true; }); }
+  function showV4(id) {
+    view = id;
+    STEPS.forEach(function (s) { $(s).hidden = true; });
+    ['res1', 'res2', 'res3'].forEach(function (s) { $(s).hidden = true; });
+    $('progCard').hidden = true;
+    stopSettle(true);
+    V4_SECS.forEach(function (s) { $(s).hidden = (s !== id); });
+    renderV4();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function shieldDone() { return shieldState.filter(function (v) { return v === 'done'; }).length; }
+  function reportHtml() {
+    return '<b>' + esc(T('Contact your bank or card provider straight away, then report it:')) + '</b><ul>' +
+      REPORT_KEYS.map(function (k) { return '<li>' + esc(T(k)) + '</li>'; }).join('') + '</ul>' + esc(T('Elsewhere: report it to your local police and keep screenshots of the message or call.'));
+  }
+  function renderShield() {
+    var box = $('shieldList'); if (!box) return;
+    box.innerHTML = '';
+    V4.shield.forEach(function (it, i) {
+      var w = document.createElement('div'); w.className = 'shield-item';
+      var h = document.createElement('b'); h.textContent = (i + 1) + '. ' + T(it[0]);
+      var p = document.createElement('p'); p.className = 'question-hint'; p.textContent = T(it[1]);
+      var row = document.createElement('div'); row.className = 'chip-grid';
+      [['done', 'Done'], ['later', 'Later'], ['unsure', 'Not sure']].forEach(function (o) {
+        var l = document.createElement('label'); l.className = 'chip' + (shieldState[i] === o[0] ? ' selected' : '');
+        var r = document.createElement('input'); r.type = 'radio'; r.name = 'sh' + i; r.value = o[0]; r.checked = shieldState[i] === o[0];
+        r.addEventListener('change', function () { shieldState[i] = o[0]; renderShieldCount(); Array.prototype.forEach.call(row.children, function (c) { c.classList.toggle('selected', c.firstChild.checked); }); });
+        l.appendChild(r); l.appendChild(document.createTextNode(' ' + T(o[1]))); row.appendChild(l);
+      });
+      w.appendChild(h); w.appendChild(p); w.appendChild(row); box.appendChild(w);
+    });
+    renderShieldCount();
+    renderQuiz();
+  }
+  function renderShieldCount() {
+    var n = shieldDone(), el = $('shieldCount'); if (!el) return;
+    el.textContent = n ? (P('{n} of 6 done', { n: n }) + '. ' + T('Every one you finish makes you harder to scam. You can come back any time.')) : T('Nothing ticked yet. Start with the first one.');
+  }
+  function quizScore() {
+    if (quizAns.length < V4.quiz.length || quizAns.some(function (a) { return a === undefined; })) return null;
+    return V4.quiz.filter(function (q, i) { return quizAns[i] === q[2]; }).length;
+  }
+  function renderQuiz() {
+    var box = $('quizList'); if (!box) return;
+    box.innerHTML = '';
+    V4.quiz.forEach(function (q, i) {
+      var w = document.createElement('div'); w.className = 'shield-item';
+      var p = document.createElement('p'); p.textContent = T(q[0]);
+      w.appendChild(p);
+      var row = document.createElement('div'); row.className = 'btn-row';
+      var fb = document.createElement('p'); fb.className = 'soft'; fb.setAttribute('aria-live', 'polite');
+      function show() { if (quizAns[i] !== undefined) fb.textContent = T(q[3]); }
+      [[true, 'Be careful'], [false, 'Looks fine']].forEach(function (o) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-outline'; b.textContent = T(o[1]);
+        b.addEventListener('click', function () { quizAns[i] = o[0]; show(); renderQuizScore(); });
+        row.appendChild(b);
+      });
+      w.appendChild(row); w.appendChild(fb); show(); box.appendChild(w);
+    });
+    var s = document.createElement('p'); s.id = 'quizScore'; s.className = 'soft'; box.appendChild(s); renderQuizScore();
+  }
+  function renderQuizScore() { var s = $('quizScore'); if (!s) return; var n = quizScore(); s.textContent = n === null ? '' : P('You spotted {n} of 4. The habit that matters is the pause, not being perfect.', { n: n }); }
+  function renderHack() {
+    var box = $('hackList'); if (!box) return;
+    box.innerHTML = '';
+    V4.hack.forEach(function (tx, i) {
+      var l = document.createElement('label');
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!hackTicks[i];
+      cb.addEventListener('change', function () { hackTicks[i] = cb.checked; });
+      var sp = document.createElement('span'); sp.textContent = T(tx);
+      l.appendChild(cb); l.appendChild(sp); box.appendChild(l);
+    });
+    $('hackReport').innerHTML = reportHtml();
+  }
+  function renderV4() {
+    if (view === 'secShield') renderShield();
+    if (view === 'secHacked') renderHack();
+  }
+
+  /* ---- safety tip spin ---- */
+  function spinFig(pose) {
+    var P2 = POSES[pose] || POSES.calm;
+    var s = '<svg viewBox="0 0 60 80" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="30" cy="12" r="8"/>';
+    P2.forEach(function (l) { s += '<line x1="' + l[0] + '" y1="' + l[1] + '" x2="' + l[2] + '" y2="' + l[3] + '"/>'; });
+    return s + '</svg>';
+  }
+  function buildWheel() {
+    var g = $('wheelG'); if (!g || g.childNodes.length) return;
+    var fills = ['#e6f0f5', '#fdf3df', '#e8f5ef', '#eee9f7'], h = '';
+    function pt(a, r) { var t = a * Math.PI / 180; return [(r * Math.sin(t)).toFixed(2), (-r * Math.cos(t)).toFixed(2)]; }
+    for (var i = 0; i < 8; i++) {
+      var p0 = pt(i * 45 - 22.5, 96), p1 = pt(i * 45 + 22.5, 96), c = pt(i * 45, 66);
+      h += '<path d="M0 0L' + p0[0] + ' ' + p0[1] + 'A96 96 0 0 1 ' + p1[0] + ' ' + p1[1] + 'Z" fill="' + fills[i % 4] + '" stroke="#9fc0cf" stroke-width="1.5"/><circle cx="' + c[0] + '" cy="' + c[1] + '" r="5" fill="#3a6f89"/>';
+    }
+    g.innerHTML = h;
+  }
+  function renderSpin() {
+    var out = $('spinOut'), fig = $('spinFig'); if (!out) return;
+    buildWheel();
+    $('spinBtn').querySelector('span').textContent = T(spinIdx < 0 ? 'Spin' : 'Spin again');
+    if (spinIdx < 0) { out.hidden = true; fig.innerHTML = spinFig('calm'); return; }
+    fig.innerHTML = spinFig(V4.spin[spinIdx][1]);
+    out.hidden = false; out.innerHTML = '';
+    var m = document.createElement('div'); m.className = 'spin-msg'; m.textContent = T(V4.spin[spinIdx][0]);
+    var lab = document.createElement('label'); lab.className = 'save-row';
+    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = spinInPdf; cb.id = 'spinPdf';
+    cb.addEventListener('change', function () { spinInPdf = cb.checked; });
+    var sp = document.createElement('span'); sp.textContent = T('Add this to my PDF as "My safety tip"');
+    lab.appendChild(cb); lab.appendChild(sp); out.appendChild(m); out.appendChild(lab);
+  }
+  function doSpin() {
+    if (spinBusy) return;
+    var k; do { k = Math.floor(Math.random() * 8); } while (k === spinLast);
+    spinLast = k;
+    var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    var g = $('wheelG'), off = Math.random() * 20 - 10, base = Math.floor(spinRot / 360) * 360;
+    spinRot = base + 1440 + ((360 - k * 45) % 360) + off;
+    function fin() { spinBusy = false; spinIdx = k; renderSpin(); }
+    if (reduce) { g.style.transition = 'none'; g.style.transform = 'rotate(' + spinRot + 'deg)'; fin(); return; }
+    spinBusy = true; g.style.transition = 'transform 2.4s cubic-bezier(.2,.7,.2,1)'; g.style.transform = 'rotate(' + spinRot + 'deg)';
+    setTimeout(fin, 2500);
+  }
+  function refreshSpinSec() { var s = $('spinSec'); if (!s) return; s.hidden = strongCare(getData()); renderSpin(); }
+
+  /* ---- 7-day safety reminders ---- */
+  function icsEsc(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function icsFold(line) { var out = []; while (line.length > 73) { out.push(line.slice(0, 73)); line = ' ' + line.slice(73); } out.push(line); return out.join('\r\n'); }
+  function download7() {
+    var tv = $('remTime').value.split(':'), hh = parseInt(tv[0], 10), mm = parseInt(tv[1], 10);
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    var me = privMode === 'private', now = new Date();
+    var stamp = now.getUTCFullYear() + p2(now.getUTCMonth() + 1) + p2(now.getUTCDate()) + 'T' + p2(now.getUTCHours()) + p2(now.getUTCMinutes()) + p2(now.getUTCSeconds()) + 'Z';
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EID//Safety steps//EN'];
+    for (var i = 1; i <= 7; i++) {
+      var d = new Date(); d.setDate(d.getDate() + i);
+      var ds = d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()), tot = hh * 60 + mm + 10;
+      var stepTxt = i <= 6 ? P('Day {n}: {t}', { n: i, t: T(V4.shield[i - 1][0]) }) : T('Day 7: Review. What did I do? Pick the next one.');
+      var sum = me ? stepTxt : T('A small step for today');
+      var desc = me ? (i <= 6 ? T(V4.shield[i - 1][1]) : stepTxt) + ' ' + window.location.href.split('#')[0] : T('One small step, when you are ready. No pressure.');
+      L.push('BEGIN:VEVENT', 'UID:safe' + i + '-' + now.getTime() + '@eid', 'DTSTAMP:' + stamp, 'DTSTART:' + ds + 'T' + p2(hh) + p2(mm) + '00', 'DTEND:' + ds + 'T' + p2(Math.floor(tot / 60) % 24) + p2(tot % 60) + '00',
+        'SUMMARY:' + icsEsc(sum), 'DESCRIPTION:' + icsEsc(desc), 'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(sum), 'END:VALARM', 'END:VEVENT');
+    }
+    L.push('END:VCALENDAR');
+    var blob = new Blob([L.map(icsFold).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'safety-steps.ics';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+    showToast('Calendar reminder saved. Open the file to add it.');
+  }
+
+  /* ---- PDF helpers shared by both PDFs ---- */
+  function drawStripOn(doc, key, care) {
+    var pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight(), margin = 40, W = pageW - margin * 2;
+    var s = V4.strip[key]; if (!s) return;
+    var third = (care && key !== 'shield' && key !== 'safety') ? T('If this worry feels heavy, talk to someone you trust or a helpline (findahelpline.com).') : s[2];
+    var txt = [s[0], s[1], third], labs = ['What this means', 'What to try next', 'Who to ask'];
+    var tints = [[232, 245, 239], [232, 240, 248], [255, 240, 228]], inks = [[45, 106, 79], [47, 59, 138], [138, 58, 16]];
+    var y0 = pageH - 122, h = 68, gap = 6, cw = (W - gap * 2) / 3;
+    for (var i = 0; i < 3; i++) {
+      var x = margin + i * (cw + gap);
+      doc.setFillColor(tints[i][0], tints[i][1], tints[i][2]); doc.setDrawColor(inks[i][0], inks[i][1], inks[i][2]); doc.setLineWidth(0.6);
+      doc.roundedRect(x, y0, cw, h, 4, 4, 'FD');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(7.4); doc.setTextColor(inks[i][0], inks[i][1], inks[i][2]);
+      doc.text(T(labs[i]).toUpperCase(), x + 7, y0 + 11);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8); doc.setTextColor(30, 42, 53);
+      doc.text(doc.splitTextToSize(T(txt[i]), cw - 14).slice(0, 6), x + 7, y0 + 22, { lineHeightFactor: 1.2 });
+    }
+  }
+  function tickBox(doc, x, y, on) {
+    doc.setDrawColor(58, 111, 137); doc.setLineWidth(1); doc.rect(x, y - 8, 9, 9, 'S');
+    if (on) { doc.line(x + 1.5, y - 3.5, x + 4, y - 0.5); doc.line(x + 4, y - 0.5, x + 8, y - 7); }
+  }
+  /* pocket card, used by both PDFs. Returns the new y. */
+  function drawPocketCard(doc, x, y) {
+    var cw = 360, lines = V4.pause.map(function (q) { return doc.splitTextToSize('- ' + T(q), cw - 32); });
+    var foot = doc.splitTextToSize(T('If the answer is yes to any: stop, then check.'), cw - 32);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
+    var ch = 40; lines.forEach(function (l) { ch += l.length * 14 + 6; }); ch += foot.length * 14 + 12;
+    doc.setFillColor(255, 255, 255); doc.setDrawColor(58, 111, 137); doc.setLineWidth(1.2);
+    if (doc.setLineDashPattern) doc.setLineDashPattern([5, 3], 0);
+    doc.roundedRect(x, y, cw, ch, 8, 8, 'FD');
+    if (doc.setLineDashPattern) doc.setLineDashPattern([], 0);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(58, 111, 137);
+    doc.text(T('Before I act'), x + 16, y + 22);
+    var yy = y + 42; doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(30, 42, 53);
+    lines.forEach(function (l) { doc.text(l, x + 16, yy, { lineHeightFactor: 1.3 }); yy += l.length * 14 + 6; });
+    doc.setFont('helvetica', 'bolditalic'); doc.text(foot, x + 16, yy + 4, { lineHeightFactor: 1.3 });
+    return y + ch + 8;
+  }
+
+  /* ---- the shareable safety page ---- */
+  function makeSafetyDoc() {
+    var doc = new jsPDF({ unit: 'pt', format: 'a4' });
+    var pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight(), margin = 40, W = pageW - margin * 2, y = margin, PB = pageH - 128;
+    var dark = [30, 42, 53], muted = [74, 94, 104], blue = [58, 111, 137];
+    function ensure(sp) { if (y > PB - sp) { doc.addPage(); y = margin; } }
+    function para(t, size, style, color, lh, indent) {
+      doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(color[0], color[1], color[2]);
+      doc.splitTextToSize(t, W - (indent || 0)).forEach(function (ln) { if (y > PB) { doc.addPage(); y = margin; } doc.text(ln, margin + (indent || 0), y); y += lh; });
+    }
+    doc.setFillColor(253, 246, 232); doc.roundedRect(margin, y, W, 62, 6, 6, 'F');
+    pdfFig(doc, margin + 12, y + 4, 0.7, 'cheer', blue);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.setTextColor(dark[0], dark[1], dark[2]);
+    doc.text(T('Our AI safety page'), margin + 72, y + 27);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(muted[0], muted[1], muted[2]);
+    doc.text(T('Simple habits against hacking and AI scams'), margin + 72, y + 44);
+    y += 74;
+    para(T('This page has no names and no feelings. Share it with family, friends or your team. Free tool: ') + window.location.href.split('#')[0].replace(/^https?:\/\//, ''), 8.5, 'italic', muted, 11.5);
+    y += 8;
+    para(T('My protection check'), 11.5, 'bold', blue, 16);
+    para(T('Tick each one as you do it.'), 9, 'italic', muted, 12); y += 2;
+    V4.shield.forEach(function (it, i) {
+      ensure(48); tickBox(doc, margin, y, shieldState[i] === 'done');
+      para(T(it[0]), 10, 'bold', dark, 13, 18); para(T(it[1]), 8.8, 'normal', muted, 11.5, 18); y += 4;
+    });
+    y += 6; ensure(90);
+    para(T('Our family code word'), 11, 'bold', blue, 15);
+    para(T('Write it by hand, and never send it in a message.'), 9, 'italic', muted, 12);
+    doc.setDrawColor(150, 170, 180); doc.setLineWidth(0.8); doc.roundedRect(margin, y + 2, 260, 30, 4, 4, 'S'); y += 46;
+    ensure(170);
+    y = drawPocketCard(doc, margin, y) + 10;
+    ensure(220);
+    para(T('If it happens to me'), 11, 'bold', blue, 15);
+    V4.hack.forEach(function (tx, i) { ensure(30); para((i + 1) + '. ' + T(tx), 9.2, 'normal', dark, 12, 14); y += 2; });
+    y += 4; ensure(110);
+    para(T('Then report it:'), 9.5, 'bold', dark, 13);
+    REPORT_KEYS.forEach(function (k) { para('- ' + T(k), 9, 'normal', dark, 12, 8); });
+    para(T('Elsewhere: report it to your local police and keep screenshots of the message or call.'), 9, 'normal', dark, 12);
+    y += 8; ensure(70);
+    para(T('Official guides'), 10, 'bold', blue, 14);
+    ['cisa.gov/secure-our-world', 'ncsc.gov.uk', 'consumer.ftc.gov'].forEach(function (u) { para('- ' + u, 9, 'normal', dark, 12, 8); });
+    var total = doc.getNumberOfPages();
+    for (var p = 1; p <= total; p++) {
+      doc.setPage(p); drawStripOn(doc, 'safety', false);
+      doc.setDrawColor(190, 214, 224); doc.setLineWidth(0.8); doc.line(margin, pageH - 40, pageW - margin, pageH - 40);
+      doc.setFont('helvetica', 'italic'); doc.setFontSize(8.3); doc.setTextColor(86, 106, 120);
+      doc.text(T('This tool supports reflection and self-awareness. It is not medical or financial advice. If you feel unsafe, please seek urgent help.'), margin, pageH - 27);
+      doc.text(P('Page {p} of {n}', { p: p, n: total }), pageW - margin - 52, pageH - 15);
+    }
+    return doc;
+  }
+  function safetyName() { return lang === 'es' ? 'pagina-seguridad-familiar.pdf' : 'family-safety-page.pdf'; }
+  function ensurePdfLib() { jsPDF = jsPDF || (window.jspdf && window.jspdf.jsPDF); if (!jsPDF) { showToast('PDF library unavailable. Please retry.'); return false; } return true; }
+  function downloadSafety() { if (!ensurePdfLib()) return; makeSafetyDoc().save(safetyName()); showToast('Safety page downloaded. Send the file from your downloads.'); }
+  function shareSafety() {
+    if (!ensurePdfLib()) return;
+    var doc = makeSafetyDoc(), blob = doc.output('blob');
+    try {
+      var file = new File([blob], safetyName(), { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: T('Our AI safety page'), text: T('Simple habits against hacking and AI scams') }).then(function () { onShared(); }).catch(function () {});
+        return;
+      }
+    } catch (e) {}
+    doc.save(safetyName()); showToast('Safety page downloaded. Send the file from your downloads.');
+  }
+
+  $('pathShield').addEventListener('click', function () { showV4('secShield'); });
+  $('pathHacked').addEventListener('click', function () { showV4('secHacked'); });
+  $('pathWorry').addEventListener('click', function () { goStep(1); });
+  ['shBack', 'hkBack'].forEach(function (id) { $(id).addEventListener('click', function () { goStep(0); }); });
+  ['shGo', 'hkGo'].forEach(function (id) { $(id).addEventListener('click', function () { goStep(1); }); });
+  ['shPdf', 'hkPdf', 'safePdfBtn'].forEach(function (id) { $(id).addEventListener('click', downloadSafety); });
+  $('safeShareBtn').addEventListener('click', shareSafety);
+  $('spinBtn').addEventListener('click', doSpin);
+  $('rem7Btn').addEventListener('click', download7);
+
 
   updateShareLinks();
   initLanguage();

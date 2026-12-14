@@ -188,6 +188,39 @@
 
     body.safer #wbCard { display: none !important; }
     .gate-save .btn { margin-top: 6px; }
+
+    /* ---------- v5 ---------- */
+    .v5-collapse .card-title { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 0; }
+    .v5-collapse .card-title::after { content: '\25BE'; font-size: 14px; transition: transform .15s; }
+    .v5-collapse.v5-open .card-title { margin-bottom: 14px; }
+    .v5-collapse.v5-open .card-title::after { transform: rotate(180deg); }
+    .v5-collapse .v5-cbody { display: none; }
+    .v5-collapse.v5-open .v5-cbody { display: block; }
+    .v5-start { margin: 6px 0 12px; }
+    .v5-start .btn { flex: 1 1 200px; }
+    .v5-hl { margin-bottom: 4px; }
+    .v5-box { background: var(--teal-light); border: 1px solid var(--teal-mid); border-radius: var(--radius-md); padding: 14px 16px; margin: 12px 0; font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .v5-box h4 { margin: 0 0 8px; font-size: 1rem; font-weight: normal; color: var(--teal); }
+    .v5-box ul { margin: 6px 0 6px 18px; }
+    .v5-box li { margin-bottom: 6px; }
+    .v5-say { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; margin: 8px 0; }
+    .v5-say span { flex: 1 1 220px; color: var(--text); }
+    .v5-say .btn { min-height: 38px; padding: 6px 14px; font-size: 13px; }
+    .v5-note { margin-top: 12px; }
+    .v5-circle { width: 84px; height: 84px; border-radius: 50%; background: var(--teal); opacity: .8; transform: scale(.6); margin: 10px auto; }
+    #v5CalmTxt { text-align: center; min-height: 24px; color: var(--teal); font-size: 15px; }
+    .v5-calmwrap { text-align: center; }
+    .v5-opts { margin-top: 10px; display: grid; gap: 8px; }
+    .v5-opts .save-row { align-items: flex-start; line-height: 1.5; }
+    .v5-opts .save-row input { margin-top: 3px; flex: 0 0 auto; }
+    .v5-support { background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 12px 14px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+    .v5-support p { margin-bottom: 8px; }
+    .v5-gift { display: none; background: var(--teal-light); border: 1px solid var(--teal-mid); border-radius: var(--radius-md); padding: 12px 14px; margin: 14px auto 0; max-width: 480px; font-size: 14px; color: var(--muted); text-align: center; }
+    .v5-gift p { margin-bottom: 6px; }
+    .v5-gt { color: var(--teal); font-size: 1rem; }
+    .v5-gl { font-style: italic; color: var(--text); }
+    .v5-src { font-size: 13px; margin-top: 8px; }
+    .v5-src a { color: var(--brand); }
   </style>
 </head>
 <body>
@@ -225,6 +258,14 @@
 
     <div class="quick-actions">
       <button type="button" class="btn btn-reset" id="hideResetBtn">Clear everything</button>
+    </div>
+    <div class="v5-start">
+      <p class="field-label">Where would you like to start?</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-teal" id="v5GoHelp">I need a phone number now</button>
+        <button type="button" class="btn btn-primary hide-safer" id="v5GoTalk">Talk it through, step by step</button>
+        <button type="button" class="btn btn-primary hide-safer" id="v5GoPlan">Quiet safety planning</button>
+      </div>
     </div>
     <p class="shortcut-note">Shortcut: press the Escape key 3 times to exit fast.</p>
   </header>
@@ -291,6 +332,7 @@
       <label class="check-item"><input type="checkbox" class="abuse-check" value="physical harm" /> Physical harm or threats of harm</label>
       <label class="check-item"><input type="checkbox" class="abuse-check" value="walking on eggshells" /> Constantly walking on eggshells</label>
     </div>
+    <div class="soft-note v5-note" id="abuseNote" role="status"></div>
   </section>
 
   <section class="card hide-safer" aria-labelledby="reflect-heading">
@@ -339,6 +381,14 @@
       </div>
     </div>
 
+    <div class="v5-box v5-calmwrap" id="v5Calm" style="display:none;">
+      <h4>A calm minute</h4>
+      <p>Breathe in for 4, out for 6. No holding your breath. Stop whenever you like.</p>
+      <div class="v5-circle" id="v5Circle" aria-hidden="true"></div>
+      <div id="v5CalmTxt" aria-live="polite"></div>
+      <button type="button" class="btn btn-teal" id="v5CalmGo">Start</button>
+    </div>
+
     <div class="wiz-nav">
       <button type="button" class="btn btn-reset" id="wizBack"><span>Back</span></button>
       <div class="wiz-mid"><div class="wdots" id="wizDots" aria-hidden="true"></div><span class="wiz-count" id="wizCount" aria-live="polite"></span></div>
@@ -354,6 +404,7 @@
       <ul>
         <li>Having one person who believes you and does not pressure you often helps people feel less alone. Calling a helpline does not commit you to anything.</li>
         <li>Planning ahead, such as a safe contact, a code word and essentials kept ready, is a common part of safety planning with advocates. Only do what is safe for you.</li>
+        <li>Many people worry about calling a stranger. Hotlines say you can stay anonymous, share as little as you like, and do not have to leave or involve the police.</li>
         <li>Some situations carry a higher risk of serious harm. In a large study, about 4 in 10 women who were killed or nearly killed by a partner had been strangled before, compared with 1 in 10 of other abused women. This is not a prediction about you.</li>
       </ul>
       <p><b>What is happening to you is not your fault.</b></p>
@@ -361,7 +412,11 @@
       <ul>
         <li>Glass, N., et al. (2008). Non-fatal strangulation is an important risk factor for homicide of women. Journal of Emergency Medicine, 35(3), 329-335.</li>
         <li>Campbell, J. C., et al. (2003). Risk factors for femicide in abusive relationships. American Journal of Public Health, 93(7), 1089-1097. <a href="https://pubmed.ncbi.nlm.nih.gov/12835191/" target="_blank" rel="noopener noreferrer">PubMed 12835191</a></li>
+        <li><a href="https://techsafety.org/resources-survivors/technology-safety-plan" target="_blank" rel="noopener noreferrer">NNEDV Safety Net: technology safety plan</a></li>
+        <li><a href="https://thehotline.org/what-to-expect-when-you-contact-us/" target="_blank" rel="noopener noreferrer">The National Domestic Violence Hotline: what to expect when you contact us</a></li>
+        <li><a href="https://www.domesticshelters.org/domestic-violence-articles-information/calling-a-hotline-what-you-can-expect" target="_blank" rel="noopener noreferrer">DomesticShelters.org: calling a hotline, what you can expect</a></li>
       </ul>
+      <p class="v5-src">Checked December 2026.</p>
     </details>
     <div class="section-label" style="margin-top:18px;">Actions</div>
     <div class="btn-row">
@@ -371,11 +426,17 @@
     <p class="privacy-note" style="margin-top:10px;">The PDF downloads with a neutral file name. If your device is shared, delete it from your downloads after you use it.</p>
     <label class="save-row" style="margin-top:10px;"><input type="checkbox" id="discreetPdf" /> <span>Make this PDF discreet</span></label>
     <p class="privacy-note">A discreet PDF has a neutral title, no logo, no website, and lists phone numbers without words that show why you made it. Your own written words still appear in it.</p>
+    <div class="v5-opts">
+      <label class="save-row"><input type="checkbox" id="v5oList" /> <span>In a discreet PDF, add a plain list page: a contact, things to keep ready and a code word</span></label>
+      <label class="save-row"><input type="checkbox" id="v5oRec" /> <span>Add a blank page to fill in by hand for a record of what happened (not in a discreet PDF)</span></label>
+      <label class="save-row"><input type="checkbox" id="v5oFriend" /> <span>Add a page for a friend or family member who wants to help (not in a discreet PDF)</span></label>
+    </div>
     <p class="privacy-note" id="saveNote" aria-live="polite"></p>
+    <div class="v5-support hide-safer" id="v5Support" style="display:none;"></div>
     </div>
   </section>
 
-  <section class="card hide-safer" aria-labelledby="draft-heading">
+  <section class="card hide-safer v5-collapse" aria-labelledby="draft-heading">
     <p class="card-title" id="draft-heading">Create a reach-out message</p>
     <p class="card-intro">Choose a template, edit it freely, and copy it when you are ready. No pressure.</p>
     <div class="draft-card">
@@ -432,7 +493,26 @@
 
     <div class="toggle-item">
       <button type="button" class="toggle-head" aria-expanded="false"><span>Device and browser safety</span><span class="toggle-arrow" aria-hidden="true">&#9660;</span></button>
-      <div class="toggle-body">If your device may be monitored, use private browsing, clear your history after use, and sign out of shared accounts. Where you can, use a device the other person cannot access, such as a library computer or a trusted friend's phone. Be aware that private browsing does not hide activity from spyware or a shared account.</div>
+      <div class="toggle-body">If your device may be monitored, use private browsing, clear your history after use, and sign out of shared accounts. Where you can, use a device the other person cannot access, such as a library computer or a trusted friend's phone. Be aware that private browsing does not hide activity from spyware or a shared account.
+        <h4 style="margin:12px 0 4px;font-weight:normal;color:var(--brand);">More ways to protect your phone and accounts</h4>
+        <ul>
+          <li>Change passwords and security settings from a device the other person has never used, then stay off the watched device for those accounts.</li>
+          <li>Check location sharing on your phone, apps, family phone plans and any car service.</li>
+          <li>Look for apps you do not know, and for the phone using much more data than usual.</li>
+          <li>Plan before you remove anything. Cutting off access can make things worse. Keep a record first, and ask an advocate to help.</li>
+          <li>If you can, open a new email account from a safer device, with a name that does not identify you.</li>
+        </ul>
+        <p class="v5-src"><span>Source:</span> <a href="https://techsafety.org/resources-survivors/technology-safety-plan" target="_blank" rel="noopener noreferrer">NNEDV technology safety plan</a></p>
+      </div>
+    </div>
+
+    <div class="toggle-item">
+      <button type="button" class="toggle-head" aria-expanded="false"><span>Keep a record (optional)</span><span class="toggle-arrow" aria-hidden="true">&#9660;</span></button>
+      <div class="toggle-body">
+        <p>A dated record can show a pattern if you ever need one, for example for police or a court. Write only facts: the date, what happened, who saw or heard it.</p>
+        <p style="margin-top:8px;">Keep copies of photos, messages and papers where the other person cannot reach them, such as with a trusted person. Do not keep the only copy on a device that may be watched.</p>
+        <p style="margin-top:8px;">This tool does not store a record. You can add a blank page to the PDF and fill it in by hand.</p>
+      </div>
     </div>
 
     <div class="toggle-item">
@@ -448,32 +528,64 @@
     </div>
   </section>
 
+  <section class="card hide-safer v5-collapse" aria-labelledby="friend-heading">
+    <p class="card-title" id="friend-heading">I am worried about someone else</p>
+    <p class="card-intro">You can help without having all the answers.</p>
+    <ul class="v5-friend-list" style="margin:0 0 12px 18px;font-size:14px;color:var(--muted);line-height:1.6;">
+      <li>Listen first. Believe them. Tell them it is not their fault.</li>
+      <li>Avoid asking why they do not leave. The time around leaving can carry extra risk, and the choice is theirs.</li>
+      <li>Do not confront the person who is hurting them. It can make things more dangerous.</li>
+      <li>Let them set the pace. Offer a safe place to talk, a lift, or to sit with them while they call.</li>
+      <li>Many helplines also talk to friends and family who want to know how to help.</li>
+    </ul>
+    <div class="v5-say"><span id="v5f1">I am worried about you, and I am here. No pressure. If you want, there are free helplines where you can just talk.</span><button type="button" class="btn btn-reset" data-v5copy="v5f1">Copy a message</button></div>
+  </section>
+
   <section class="card" aria-labelledby="help-heading">
     <p class="card-title" id="help-heading">Find support in your country</p>
     <p class="card-intro">Free, confidential helplines are available in most countries. You do not need to be ready to leave. You can just call to talk.</p>
 
-    <div class="toggle-item">
-      <button type="button" class="toggle-head" aria-expanded="false"><span>Some helplines (please check they are current)</span><span class="toggle-arrow" aria-hidden="true">&#9660;</span></button>
-      <div class="toggle-body">
-        <label class="field-label" for="hlCountry">Choose your country</label>
-        <select id="hlCountry"></select>
-        <ul class="helpline-list" id="hlBox" style="margin-top:10px;"></ul>
-        <p style="margin-top:8px;">Numbers can change. Use the button below to confirm the right one for your country.</p>
-      </div>
+    <div class="v5-hl">
+      <label class="field-label" for="hlCountry">Choose your country</label>
+      <select id="hlCountry"></select>
+      <p class="privacy-note" id="hlGuess" style="display:none;margin-top:6px;">We picked your country from your device clock. Change it if this is not right.</p>
+      <ul class="helpline-list" id="hlBox" style="margin-top:10px;"></ul>
+      <p style="margin:8px 0 12px;font-size:14px;color:var(--muted);">Numbers can change. Use the button below to confirm the right one for your country.</p>
     </div>
 
     <div class="btn-row">
       <a class="btn btn-teal" href="https://findahelpline.com/" target="_blank" rel="noopener noreferrer">Find a helpline in your country</a>
     </div>
+    <div style="margin-top:14px;">
+    <div class="toggle-item">
+      <button type="button" class="toggle-head" aria-expanded="false"><span>What happens when I call</span><span class="toggle-arrow" aria-hidden="true">&#9660;</span></button>
+      <div class="toggle-body" id="v5CallBox">
+      <ul>
+        <li>You can stay anonymous or use a made-up name. You choose how much to say.</li>
+        <li>You do not have to leave, and you do not have to involve the police.</li>
+        <li>They usually ask first if it is safe to talk. If someone comes in, hang up and call back later.</li>
+        <li>The people who answer do not make decisions for you.</li>
+        <li>Afterwards you can delete the number from your call history.</li>
+      </ul>
+      <h4 style="margin:12px 0 4px;font-weight:normal;color:var(--brand);">Words you can use on a call</h4>
+      <p>Read one out, or tap Copy.</p>
+      <div class="v5-say"><span id="v5s1">I am not sure if what is happening is abuse. Can I describe it?</span><button type="button" class="btn btn-reset" data-v5copy="v5s1">Copy</button></div>
+      <div class="v5-say"><span id="v5s2">I do not want to leave right now. I just want to talk.</span><button type="button" class="btn btn-reset" data-v5copy="v5s2">Copy</button></div>
+      <div class="v5-say"><span id="v5s3">Is it safe to talk? I will hang up if someone comes in.</span><button type="button" class="btn btn-reset" data-v5copy="v5s3">Copy</button></div>
+      <p class="privacy-note">Based on what the National Domestic Violence Hotline and DomesticShelters.org say about calling. Other helplines may work a little differently.</p>
+      </div>
+    </div>
+
+    </div>
   </section>
 
-  <section class="card hide-safer" aria-labelledby="course-heading">
+  <section class="card hide-safer v5-collapse" aria-labelledby="course-heading">
     <p class="card-title" id="course-heading">Build emotional resilience and boundaries: free course</p>
     <p class="card-intro">This free course supports emotional intelligence skills including boundaries, self-trust, safer decision-making, and communication. A certificate is available on completion.</p>
     <a class="btn btn-primary" href="https://emotionalintelligencedeveloper-glitch.github.io/mcn/index.html" target="_blank" rel="noopener noreferrer">Start the free course</a>
   </section>
 
-  <section class="card" aria-labelledby="privacy-heading">
+  <section class="card v5-collapse" aria-labelledby="privacy-heading">
     <p class="card-title" id="privacy-heading">Privacy</p>
     <div class="privacy-card">
       This tool stores your reflections only in this browser, and only if you turn on save. On shared or monitored devices, keep save off and use Quick Exit, Cover screen, or Clear everything. The screen also covers itself after a few minutes of no activity. Nothing you type here is sent to any server.
@@ -498,6 +610,7 @@
       <a class="btn btn-share" id="tgShare" target="_blank" rel="noopener noreferrer">Telegram</a>
       <a class="btn btn-share" id="emailShare" target="_blank" rel="noopener noreferrer">Email</a>
     </div>
+    <div class="v5-gift hide-safer" id="v5Gift" aria-live="polite"></div>
     <p class="footer-credit">
       Created by <a class="footer-link" href="https://emotionalintelligencedeveloper.com/">Emotional Intelligence Developer</a>
       &nbsp;·&nbsp; Reflection support only. If you are in danger, please seek urgent help now.
@@ -958,7 +1071,121 @@
     "Copy this text:": "Copia este texto:",
     "0 means not safe at all. 10 means very safe. Your rating is only saved if you choose to save on this device.": "0 significa nada de seguridad. 10 significa mucha seguridad. Tu valoración solo se guarda si eliges guardar en este dispositivo.",
     "After this reflection, rate it again. 0 means not safe at all. 10 means very safe. Your rating is only saved if you choose to save on this device.": "Después de esta reflexión, valóralo de nuevo. 0 significa nada de seguridad. 10 significa mucha seguridad. Tu valoración solo se guarda si eliges guardar en este dispositivo.",
-    "Where this comes from": "De dónde viene esto"
+    "Where this comes from": "De dónde viene esto",
+    "What happens when I call": "Qué pasa cuando llamo",
+    "You can stay anonymous or use a made-up name. You choose how much to say.": "Puedes mantenerte en el anonimato o usar un nombre inventado. Tú eliges cuánto contar.",
+    "You do not have to leave, and you do not have to involve the police.": "No tienes que irte, y no tienes que involucrar a la policía.",
+    "They usually ask first if it is safe to talk. If someone comes in, hang up and call back later.": "Normalmente te preguntan primero si es seguro hablar. Si entra alguien, cuelga y vuelve a llamar más tarde.",
+    "The people who answer do not make decisions for you.": "Las personas que atienden no deciden por ti.",
+    "Afterwards you can delete the number from your call history.": "Después puedes borrar el número de tu historial de llamadas.",
+    "Words you can use on a call": "Palabras que puedes usar en una llamada",
+    "Read one out, or tap Copy.": "Lee una en voz alta, o toca Copiar.",
+    "I am not sure if what is happening is abuse. Can I describe it?": "No sé si lo que está pasando es abuso. ¿Puedo describirlo?",
+    "I do not want to leave right now. I just want to talk.": "Ahora mismo no quiero irme. Solo quiero hablar.",
+    "Is it safe to talk? I will hang up if someone comes in.": "¿Es seguro hablar? Colgaré si entra alguien.",
+    "Based on what the National Domestic Violence Hotline and DomesticShelters.org say about calling. Other helplines may work a little differently.": "Basado en lo que dicen la Línea Nacional de Violencia Doméstica de EE. UU. y DomesticShelters.org sobre las llamadas. Otras líneas de ayuda pueden funcionar de forma un poco distinta.",
+    "Copy": "Copiar",
+    "Copied.": "Copiado.",
+    "You ticked {0} of the 10 signs.": "Marcaste {0} de las 10 señales.",
+    "Advocates hear these every day, and you can name them on a call. You do not need to call it abuse to ask for help.": "Las personas que atienden oyen esto todos los días, y puedes nombrarlo en una llamada. No necesitas llamarlo abuso para pedir ayuda.",
+    "More ways to protect your phone and accounts": "Más formas de proteger tu teléfono y tus cuentas",
+    "Change passwords and security settings from a device the other person has never used, then stay off the watched device for those accounts.": "Cambia las contraseñas y los ajustes de seguridad desde un dispositivo que la otra persona nunca haya usado, y no uses el dispositivo vigilado para esas cuentas.",
+    "Check location sharing on your phone, apps, family phone plans and any car service.": "Revisa si compartes tu ubicación en el teléfono, las apps, los planes familiares de telefonía y cualquier servicio del coche.",
+    "Look for apps you do not know, and for the phone using much more data than usual.": "Busca apps que no conozcas y si el teléfono gasta muchos más datos de lo normal.",
+    "Plan before you remove anything. Cutting off access can make things worse. Keep a record first, and ask an advocate to help.": "Planifica antes de quitar nada. Cortar el acceso puede empeorar las cosas. Guarda primero un registro y pide ayuda a una persona especializada.",
+    "If you can, open a new email account from a safer device, with a name that does not identify you.": "Si puedes, abre una cuenta de correo nueva desde un dispositivo más seguro, con un nombre que no te identifique.",
+    "Source:": "Fuente:",
+    "NNEDV technology safety plan": "Plan de seguridad tecnológica de NNEDV",
+    "Keep a record (optional)": "Llevar un registro (opcional)",
+    "A dated record can show a pattern if you ever need one, for example for police or a court. Write only facts: the date, what happened, who saw or heard it.": "Un registro con fechas puede mostrar un patrón si alguna vez lo necesitas, por ejemplo ante la policía o un tribunal. Escribe solo hechos: la fecha, lo que pasó y quién lo vio o lo oyó.",
+    "Keep copies of photos, messages and papers where the other person cannot reach them, such as with a trusted person. Do not keep the only copy on a device that may be watched.": "Guarda copias de fotos, mensajes y papeles donde la otra persona no pueda alcanzarlos, por ejemplo con alguien de confianza. No guardes la única copia en un dispositivo que pueda estar vigilado.",
+    "This tool does not store a record. You can add a blank page to the PDF and fill it in by hand.": "Esta herramienta no guarda ningún registro. Puedes añadir una página en blanco al PDF y rellenarla a mano.",
+    "I am worried about someone else": "Me preocupa otra persona",
+    "You can help without having all the answers.": "Puedes ayudar sin tener todas las respuestas.",
+    "Listen first. Believe them. Tell them it is not their fault.": "Escucha primero. Créele. Dile que no es su culpa.",
+    "Avoid asking why they do not leave. The time around leaving can carry extra risk, and the choice is theirs.": "Evita preguntar por qué no se va. La época alrededor de irse puede tener más riesgo, y la decisión es suya.",
+    "Do not confront the person who is hurting them. It can make things more dangerous.": "No te enfrentes a la persona que le hace daño. Puede hacer las cosas más peligrosas.",
+    "Let them set the pace. Offer a safe place to talk, a lift, or to sit with them while they call.": "Deja que marque su ritmo. Ofrece un lugar seguro para hablar, un traslado, o acompañarle mientras llama.",
+    "Many helplines also talk to friends and family who want to know how to help.": "Muchas líneas de ayuda también hablan con amistades y familiares que quieren saber cómo ayudar.",
+    "I am worried about you, and I am here. No pressure. If you want, there are free helplines where you can just talk.": "Me preocupo por ti y estoy aquí. Sin presión. Si quieres, hay líneas de ayuda gratuitas donde puedes simplemente hablar.",
+    "Copy a message": "Copiar un mensaje",
+    "A calm minute": "Un minuto de calma",
+    "Breathe in for 4, out for 6. No holding your breath. Stop whenever you like.": "Inspira contando 4 y espira contando 6. Sin retener el aire. Para cuando quieras.",
+    "Start": "Empezar",
+    "Stop": "Parar",
+    "Round {0} of 6": "Ronda {0} de 6",
+    "Breathe in": "Inspira",
+    "Breathe out slowly": "Espira despacio",
+    "Well done. Notice how you feel now.": "Bien hecho. Fíjate en cómo te sientes ahora.",
+    "In a discreet PDF, add a plain list page: a contact, things to keep ready and a code word": "En un PDF discreto, añadir una página de lista sencilla: un contacto, cosas que tener listas y una palabra clave",
+    "Add a blank page to fill in by hand for a record of what happened (not in a discreet PDF)": "Añadir una página en blanco para rellenar a mano con un registro de lo que pasó (no va en un PDF discreto)",
+    "Add a page for a friend or family member who wants to help (not in a discreet PDF)": "Añadir una página para una amistad o un familiar que quiere ayudar (no va en un PDF discreto)",
+    "This tool is free because people like you keep it going. If it helped, consider supporting it on Patreon.": "Esta herramienta es gratis gracias a personas como tú. Si te ayudó, considera apoyarla en Patreon.",
+    "Support this tool": "Apoya esta herramienta",
+    "Thank you for sharing": "Gracias por compartir",
+    "You helped this tool and the people you share it with grow and get wellbeing support.": "Has ayudado a esta herramienta y a las personas con quienes la compartes a crecer y recibir apoyo para su bienestar.",
+    "You have shared this tool {0} times. Thank you.": "Has compartido esta herramienta {0} veces. Gracias.",
+    "Someone out there may find a calm next step because of you.": "Alguien por ahí puede encontrar un paso tranquilo gracias a ti.",
+    "A small reminder for you too: you deserve safety and respect.": "Un pequeño recordatorio para ti también: mereces seguridad y respeto.",
+    "Slow breath: in for 4, out for 6. Well done for caring.": "Respira despacio: 4 al inspirar, 6 al espirar. Bien por preocuparte.",
+    "Passing this on is a kind act. Kindness spreads quietly.": "Compartir esto es un acto amable. La amabilidad se contagia en silencio.",
+    "You do not have to fix everything. One small step is enough.": "No tienes que arreglarlo todo. Un pequeño paso es suficiente.",
+    "Thank you for helping this free tool reach people who may need it.": "Gracias por ayudar a que esta herramienta gratuita llegue a quienes la necesiten.",
+    "Being believed helps. Thank you for being someone who believes.": "Que te crean ayuda. Gracias por ser alguien que cree.",
+    "Your care counts. Take a moment to rest today.": "Tu cuidado cuenta. Tómate un momento para descansar hoy.",
+    "Many people worry about calling a stranger. Hotlines say you can stay anonymous, share as little as you like, and do not have to leave or involve the police.": "Muchas personas temen llamar a alguien desconocido. Las líneas de ayuda dicen que puedes mantenerte anónima o anónimo, contar solo lo que quieras, y que no tienes que irte ni involucrar a la policía.",
+    "Checked December 2026.": "Revisado en diciembre de 2026.",
+    "What this means": "Qué significa esto",
+    "What to try next": "Qué puedo intentar ahora",
+    "When to reach out": "Cuándo pedir ayuda",
+    "These are my own notes.": "Estas son mis notas personales.",
+    "One small step that feels safe for me.": "Un pequeño paso que me parece seguro.",
+    "Phone numbers are on the first page. In an emergency, call your local emergency number.": "Los números de teléfono están en la primera página. En una emergencia, llama al número de emergencias de tu zona.",
+    "Please keep the numbers on the first page close. In an emergency, call your local emergency number.": "Ten cerca los números de la primera página. En una emergencia, llama al número de emergencias de tu zona.",
+    "This page is a starting point. It is not a verdict about you or your relationship.": "Esta página es un punto de partida. No es un veredicto sobre ti ni sobre tu relación.",
+    "Choose one small step you picked below, and keep the helpline numbers close.": "Elige el pequeño paso que marcaste más abajo y ten cerca los números de ayuda.",
+    "A quiet plan is a set of choices made in advance. Only do what is safe for you.": "Un plan discreto es un conjunto de decisiones tomadas de antemano. Haz solo lo que sea seguro para ti.",
+    "Fill in what feels safe, and keep this page where only you can reach it, or do not print it.": "Rellena lo que te parezca seguro y guarda esta página donde solo tú puedas llegar, o no la imprimas.",
+    "Your ratings are a snapshot of how safe you felt, not a verdict.": "Tus valoraciones son una foto de lo segura o seguro que te sentiste, no un veredicto.",
+    "Rate again in a day or two, and keep your plan close.": "Valora otra vez en uno o dos días y ten cerca tu plan.",
+    "These are your own words and choices in one place.": "Aquí están tus propias palabras y elecciones en un solo lugar.",
+    "Pick one small step and do only that.": "Elige un pequeño paso y haz solo ese.",
+    "The next ten minutes are about steadying yourself, nothing more.": "Los próximos diez minutos son solo para estabilizarte, nada más.",
+    "Do the first tick, then the next, in your own time.": "Haz la primera casilla, luego la siguiente, a tu ritmo.",
+    "A call is a conversation. You choose how much to say.": "Una llamada es una conversación. Tú eliges cuánto contar.",
+    "If the first words are hard, read one of the lines out.": "Si las primeras palabras cuestan, lee una de las frases.",
+    "A dated record can show a pattern if you ever need one.": "Un registro con fechas puede mostrar un patrón si alguna vez lo necesitas.",
+    "Write facts only, and keep copies where the other person cannot reach them.": "Escribe solo hechos y guarda copias donde la otra persona no pueda alcanzarlas.",
+    "Support from a friend works best when it follows their pace.": "El apoyo de una amistad funciona mejor cuando sigue su ritmo.",
+    "Listen, believe, and offer the helpline numbers without pressure.": "Escucha, cree y ofrece los números de ayuda sin presionar.",
+    "Other tools can help with how you feel. Pick one, or none.": "Otras herramientas pueden ayudar con cómo te sientes. Elige una, o ninguna.",
+    "Choose the one that fits today.": "Elige la que encaje hoy.",
+    "This explains patterns many people recognise. It cannot say what is true for you.": "Esto explica patrones que muchas personas reconocen. No puede decir qué es cierto para ti.",
+    "Read what helps, and skip the rest.": "Lee lo que te ayude y omite el resto.",
+    "You noted signs that may mean more danger. Please call a helpline or your local emergency number soon.": "Anotaste señales que pueden indicar más peligro. Por favor, llama pronto a una línea de ayuda o al número de emergencias de tu zona.",
+    "If you are in danger, call your local emergency number. You can call a helpline just to talk.": "Si estás en peligro, llama al número de emergencias de tu zona. Puedes llamar a una línea de ayuda solo para hablar.",
+    "You can hang up at any time and call back when it is safe.": "Puedes colgar en cualquier momento y volver a llamar cuando sea seguro.",
+    "An advocate can build a plan with you. You do not have to be ready to leave.": "Una persona especializada puede armar un plan contigo. No tienes que estar lista o listo para irte.",
+    "A helpline or legal advice service can explain what a record can be used for.": "Una línea de ayuda o un servicio de asesoría legal puede explicar para qué sirve un registro.",
+    "If I decide to call": "Si decido llamar",
+    "Lines I can use:": "Frases que puedo usar:",
+    "My list": "Mi lista",
+    "A person I can call": "Una persona a quien puedo llamar",
+    "Things I could keep ready (only if safe)": "Cosas que podría tener listas (solo si es seguro)",
+    "A word we agree on:": "Una palabra que acordamos:",
+    "A place I could go:": "Un lugar adonde podría ir:",
+    "My record (fill in by hand)": "Mi registro (rellenar a mano)",
+    "Add only facts. Keep this page where only you can reach it, or take a photo and store it with someone you trust.": "Añade solo hechos. Guarda esta página donde solo tú puedas llegar, o hazle una foto y guárdala con alguien de confianza.",
+    "Entry {0}": "Anotación {0}",
+    "Date and time:": "Fecha y hora:",
+    "What happened:": "Lo que pasó:",
+    "Who saw or heard:": "Quién lo vio o lo oyó:",
+    "Photos, messages or papers kept at:": "Fotos, mensajes o papeles guardados en:",
+    "How to be there for someone": "Cómo acompañar a alguien",
+    "Where would you like to start?": "¿Por dónde te gustaría empezar?",
+    "I need a phone number now": "Necesito un número de teléfono ahora",
+    "Talk it through, step by step": "Hablarlo paso a paso",
+    "We picked your country from your device clock. Change it if this is not right.": "Elegimos tu país según el reloj de tu dispositivo. Cámbialo si no es correcto."
 
   };
 
@@ -976,7 +1203,7 @@
   var attrOrig = new WeakMap();   // element -> { attribute: original English }
   var ATTRS = ['placeholder', 'aria-label', 'alt', 'title'];
   var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, SELECT: 1, OPTION: 1 };
-  var SKIP_SEL = '#eidLangBar, #resultBox, #toast, #dangerNote, #shiftBox, #beforeNote, #wizCount, #wizNext, #tickBox, #hlBox, #wbReply, #wbThen, #saveNote';   // these are written in the right language by the tool itself
+  var SKIP_SEL = '#eidLangBar, #resultBox, #toast, #dangerNote, #shiftBox, #beforeNote, #wizCount, #wizNext, #tickBox, #hlBox, #wbReply, #wbThen, #saveNote, #abuseNote, #v5CalmTxt, #v5CalmGo, #v5Support, #v5Gift';   // these are written in the right language by the tool itself
 
   function swapTextNodes() {
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
@@ -1158,6 +1385,8 @@
     pdfTouched = false; pdfDone = false; ticks = {};
     $('discreetPdf').checked = (priv !== 'safe');
     wizSkipped = false;
+    ['v5oRec','v5oFriend'].forEach(id => { if ($(id)) $(id).checked = false; });
+    try { calmStop(true); } catch (_) {}
     try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(LEGACY_KEY); } catch (_) {}
     updateSaveNote();
     refreshDynamic();
@@ -1320,7 +1549,69 @@
 
     const safe = s => String(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...');
     const color = c => doc.setTextColor(c[0], c[1], c[2]);
-    const ensure = need => { if (y > pageH - 50 - need) { doc.addPage(); y = margin; } };
+    const ensure = need => { if (y > pageH - 142 - need) { doc.addPage(); y = margin; } };
+    let curKey = 'top'; const pk = { 1: 'top' };
+    const _ap = doc.addPage.bind(doc);
+    doc.addPage = function () { const r = _ap.apply(null, arguments); pk[doc.getNumberOfPages()] = curKey; return r; };
+    const mark = k => { curKey = k; const pg = doc.getNumberOfPages(); if (pg > 1 && (y <= margin + 1 || y < pageH * 0.6)) pk[pg] = k; };
+    const dangerNow = (d.dangers && d.dangers.length > 0) || (before !== null && before <= 2) || (after !== null && after <= 2);
+    function drawStrip(i) {
+      const lines = v5StripText(pk[i] || 'learn', discreet, dangerNow);
+      const labels = [tr('What this means'), tr('What to try next'), tr('When to reach out')];
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3);
+      const tw = W - 128;
+      const wr = lines.map(l => doc.splitTextToSize(safe(l), tw).slice(0, 2));
+      let h = 12; wr.forEach(a => { h += a.length * 10 + 4; });
+      const y0 = pageH - 50 - h;
+      doc.setFillColor(238, 243, 250); doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.6);
+      doc.roundedRect(margin, y0, W, h, 4, 4, 'FD');
+      let yy = y0 + 14;
+      wr.forEach((a, k) => {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(7.6); color(BRAND);
+        doc.text(safe(labels[k]).toUpperCase(), margin + 10, yy);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3); color(INK);
+        doc.text(a, margin + 118, yy);
+        yy += a.length * 10 + 4;
+      });
+    }
+    function newPage(key) { doc.addPage(); y = margin; mark(key); }
+    function v5PdfExtras() {
+      const ITEMS = [tr('ID and important papers'), tr('Keys'), tr('Medications'), tr('Some cash or a bank card'), tr('Phone charger'), tr('Items for my children'), tr('Spare clothes'), tr('Other:') + ' ______________'];
+      if (!discreet) {
+        mark('call');
+        heading(tr('If I decide to call'), 150);
+        ['You can stay anonymous or use a made-up name. You choose how much to say.', 'You do not have to leave, and you do not have to involve the police.', 'They usually ask first if it is safe to talk. If someone comes in, hang up and call back later.', 'The people who answer do not make decisions for you.', 'Afterwards you can delete the number from your call history.'].forEach(t => para('- ' + tr(t), 9.4, INK, 3));
+        para(tr('Lines I can use:'), 9.8, BRAND, 4, true);
+        ['I am not sure if what is happening is abuse. Can I describe it?', 'I do not want to leave right now. I just want to talk.', 'Is it safe to talk? I will hang up if someone comes in.'].forEach(t => para('"' + tr(t) + '"', 9.4, INK, 3));
+        y += 6;
+        if ($('v5oRec').checked) {
+          newPage('record');
+          heading(tr('My record (fill in by hand)'), 100);
+          para(tr('Add only facts. Keep this page where only you can reach it, or take a photo and store it with someone you trust.'), 9.2, MUTED, 8);
+          for (let n = 1; n <= 3; n++) {
+            para(tf('Entry {0}', n), 10, BRAND, 4, true);
+            fillLine(tr('Date and time:') + ' '); fillLine(tr('What happened:') + ' '); fillLine(''); fillLine(tr('Who saw or heard:') + ' '); fillLine(tr('Photos, messages or papers kept at:') + ' ');
+            y += 4;
+          }
+        }
+        if ($('v5oFriend').checked) {
+          newPage('friend');
+          heading(tr('How to be there for someone'), 100);
+          ['Listen first. Believe them. Tell them it is not their fault.', 'Avoid asking why they do not leave. The time around leaving can carry extra risk, and the choice is theirs.', 'Do not confront the person who is hurting them. It can make things more dangerous.', 'Let them set the pace. Offer a safe place to talk, a lift, or to sit with them while they call.', 'Many helplines also talk to friends and family who want to know how to help.'].forEach(t => para('- ' + tr(t), 9.6, INK, 5));
+          para('"' + tr('I am worried about you, and I am here. No pressure. If you want, there are free helplines where you can just talk.') + '"', 9.8, BRAND, 8, true);
+          para(tr('Find a helpline in your country: findahelpline.com'), 9.2, MUTED, 4);
+        }
+      } else if ($('v5oList').checked) {
+        newPage('learn');
+        heading(tr('My list'), 100);
+        para(tr('A person I can call'), 10.5, BRAND, 6, true);
+        fillLine(tr('Name:') + ' '); fillLine(tr('Number:') + ' ');
+        para(tr('Things I could keep ready (only if safe)'), 10.5, BRAND, 6, true);
+        checkGrid(ITEMS);
+        fillLine(tr('A word we agree on:') + ' ');
+        fillLine(tr('A place I could go:') + ' ');
+      }
+    }
 
     function heading(t, need) {
       ensure(need || 70);
@@ -1459,6 +1750,7 @@
 
     if (!discreet) {
       /* ----- My quiet safety plan ----- */
+      mark('plan');
       heading(tr('My quiet safety plan'), 100);
       para(tr('Only do what feels safe. Keep this page somewhere only you can reach, or do not print it.'), 9.5, MUTED, 8);
 
@@ -1493,6 +1785,7 @@
 
     /* ----- How safe I felt ----- */
     if (before !== null || after !== null) {
+      mark('felt');
       heading(tr('How safe I felt'));
       bar(tr('Before'), before, BRAND);
       bar(tr('After'), after, TEAL);
@@ -1501,12 +1794,15 @@
     }
 
     /* ----- Summary ----- */
+    mark('summary');
     const rows = summaryRows(d, 'Not provided', !discreet);
     rows.push([tr('Message draft'), d.reachOutDraft || tr('Not written')]);
     rows.forEach(([label, value]) => row(label, value));
+    if (!discreet && d.checks.length) para(tf('You ticked {0} of the 10 signs.', d.checks.length) + ' ' + tr('Advocates hear these every day, and you can name them on a call. You do not need to call it abuse to ask for help.'), 9.4, MUTED, 8);
     y += 4;
 
     /* ----- My next 10 minutes ----- */
+    mark('next10');
     heading(tr('My next 10 minutes'), 120);
     checkList([
       tr('Take 3 slow breaths, breathing out for longer than in.'),
@@ -1518,8 +1814,11 @@
     ]);
     y += 4;
 
+    v5PdfExtras();
+
     if (!discreet) {
       /* ----- Where to go next ----- */
+      mark('next');
       heading(tr('Where to go next'), 110);
       para(tr('Free tools that match how you feel. Pick one, or none. There is no rush.'), 9.5, MUTED, 8);
       const keys = nextToolKeys(d).concat(['t1']);
@@ -1546,6 +1845,7 @@
         doc.setFont('helvetica', 'normal'); doc.setFontSize(9.2); color(INK);
         doc.text(lines, margin, y); y += lines.length * 11.5 + 9;
       }
+      mark('learn');
       heading(tr('Understanding domestic violence'), 120);
       block('What it is',
         'Domestic violence is not only physical. It can include emotional, financial, digital, sexual and psychological abuse. What defines it is a pattern of behaviour used to gain power and control over another person, not a single bad moment. Many people do not recognise their own experience as abuse because it does not look like what they expected. Fear, control and coercion are the main signs.');
@@ -1566,11 +1866,16 @@
       para(tr('Having one person who believes you and does not pressure you often helps people feel less alone. Calling a helpline does not commit you to anything.'), 9.2, INK, 4);
       para(tr('Planning ahead, such as a safe contact, a code word and essentials kept ready, is a common part of safety planning with advocates. Only do what is safe for you.'), 9.2, INK, 4);
       para(tr('Some situations carry a higher risk of serious harm. In a large study, about 4 in 10 women who were killed or nearly killed by a partner had been strangled before, compared with 1 in 10 of other abused women. This is not a prediction about you.'), 9.2, INK, 4);
+      para(tr('Many people worry about calling a stranger. Hotlines say you can stay anonymous, share as little as you like, and do not have to leave or involve the police.'), 9.2, INK, 4);
       para(tr('What is happening to you is not your fault.'), 9.6, BRAND, 6, true);
 
       heading(tr('Where this comes from'), 70);
       para('Glass, N., et al. (2008). Non-fatal strangulation is an important risk factor for homicide of women. Journal of Emergency Medicine, 35(3), 329-335.', 8.4, MUTED, 4);
       para('Campbell, J. C., et al. (2003). Risk factors for femicide in abusive relationships: results from a multisite case control study. American Journal of Public Health, 93(7), 1089-1097.', 8.4, MUTED, 4);
+      para('NNEDV Safety Net. Technology safety plan. techsafety.org/resources-survivors/technology-safety-plan', 8.4, MUTED, 4);
+      para('The National Domestic Violence Hotline. What to expect when you contact us. thehotline.org/what-to-expect-when-you-contact-us', 8.4, MUTED, 4);
+      para('DomesticShelters.org. Calling a hotline: what you can expect. domesticshelters.org', 8.4, MUTED, 4);
+      para(tr('Checked December 2026.'), 8.4, MUTED, 4);
       y += 4;
 
       heading(tr('Support resources'), 60);
@@ -1585,6 +1890,7 @@
     const total = doc.getNumberOfPages();
     for (let i = 1; i <= total; i++) {
       doc.setPage(i);
+      drawStrip(i);
       doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.6);
       doc.line(margin, pageH - 44, pageW - margin, pageH - 44);
       doc.setFont('helvetica', 'italic'); doc.setFontSize(8.3); doc.setTextColor(86, 100, 128);
@@ -1597,7 +1903,7 @@
     }
 
     doc.save('my-notes.pdf');
-    pdfDone = true;
+    pdfDone = true; renderSupport();
     if ($('resultBox').style.display === 'block') renderSummary(false);
     showToast('Saved as my-notes.pdf. Delete it from downloads if your device is shared.');
   }
@@ -1627,11 +1933,10 @@
   }
 
   function openHelplines() {
-    const item = document.getElementById('help-heading').parentElement.querySelector('.toggle-item');
-    if (!item) return;
-    item.classList.add('open');
-    item.querySelector('.toggle-head').setAttribute('aria-expanded', 'true');
-    item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const sel = $('hlCountry');
+    if (!sel) return;
+    sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    try { sel.focus({ preventScroll: true }); } catch (_) {}
   }
 
   /* ----- Danger signs (optional) ----- */
@@ -1721,6 +2026,7 @@
 
   function refreshDynamic() {
     renderDanger(); renderBeforeNote(); renderShift(); renderWiz(); renderTicks();
+    if (typeof v5Refresh === 'function') v5Refresh();
   }
 
   function initWiz() {
@@ -1774,7 +2080,7 @@
   function buildHlSelect() {
     const sel = $('hlCountry');
     if (!sel) return;
-    const cur = sel.value || 'all';
+    const cur = sel.value || v5Guess || 'all';
     sel.innerHTML = '';
     const opts = [['all', tr('All countries')]].concat(HL.map(h => [h[0], tr(h[1])])).concat([['other', tr('Another country')]]);
     opts.forEach(o => { const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); });
@@ -1822,7 +2128,7 @@
     }
   }
 
-  function syncDiscreet() { if (!pdfTouched) $('discreetPdf').checked = priv !== 'safe'; }
+  function syncDiscreet() { if (!pdfTouched) $('discreetPdf').checked = priv !== 'safe'; if (!v5ListTouched && $('v5oList')) $('v5oList').checked = priv === 'safe'; }
 
   function loadSaved() {
     try {
@@ -1936,6 +2242,193 @@
   }
 
 
+  /* ======== v5: call box, call lines, abuse note, calm minute, friend page, PDF strip, gift, support ======== */
+  var PATREON = 'https://patreon.com/clivengwenya';
+  var v5ListTouched = false, v5Session = 0, calmTimer = null, calmRunning = false;
+
+  function v5Dang() {
+    var d = gatherState(), b = ratingOf('safeBefore'), a = ratingOf('safeAfter');
+    return (d.dangers && d.dangers.length > 0) || (b !== null && b <= 2) || (a !== null && a <= 2);
+  }
+
+  /* Copy buttons for call lines and the friend message */
+  function v5BindCopy() {
+    document.querySelectorAll('[data-v5copy]').forEach(function (b) {
+      if (b._v5) return; b._v5 = true;
+      b.addEventListener('click', function () {
+        var src = document.getElementById(b.getAttribute('data-v5copy'));
+        if (src) copyText(src.textContent.trim(), 'Copied.', false);
+      });
+    });
+  }
+
+  /* Abuse ticks: gentle note */
+  function renderAbuseNote() {
+    var box = $('abuseNote'); if (!box) return;
+    var n = document.querySelectorAll('.abuse-check:checked').length;
+    if (!n) { box.style.display = 'none'; box.textContent = ''; return; }
+    box.textContent = tf('You ticked {0} of the 10 signs.', n) + ' ' + tr('Advocates hear these every day, and you can name them on a call. You do not need to call it abuse to ask for help.');
+    box.style.display = 'block';
+  }
+
+  /* Calm minute: 4 in, 6 out, no hold */
+  function renderCalm() {
+    var box = $('v5Calm'); if (!box) return;
+    var d = gatherState(), b = ratingOf('safeBefore');
+    var show = (b !== null && b <= 3) || d.feelings.indexOf('Scared') > -1 || d.feelings.indexOf('Anxious') > -1;
+    box.style.display = show ? 'block' : 'none';
+    if (!show) calmStop(true);
+    var btn = $('v5CalmGo'); if (btn && !calmRunning) btn.textContent = tr('Start');
+  }
+  function calmStop(silent) {
+    clearTimeout(calmTimer); calmRunning = false;
+    var c = $('v5Circle'); if (c) { c.style.transition = 'none'; c.style.transform = 'scale(.6)'; }
+    var t = $('v5CalmTxt'); if (t && silent) t.textContent = '';
+    var btn = $('v5CalmGo'); if (btn) btn.textContent = tr('Start');
+  }
+  function calmStart() {
+    if (calmRunning) { calmStop(false); $('v5CalmTxt').textContent = ''; return; }
+    calmRunning = true;
+    $('v5CalmGo').textContent = tr('Stop');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var round = 0, c = $('v5Circle'), t = $('v5CalmTxt');
+    function inhale() {
+      round++;
+      if (round > 6) { calmRunning = false; t.textContent = tr('Well done. Notice how you feel now.'); $('v5CalmGo').textContent = tr('Start'); return; }
+      t.textContent = tf('Round {0} of 6', round) + '. ' + tr('Breathe in');
+      c.style.transition = reduce ? 'none' : 'transform 4s ease-in-out'; c.style.transform = 'scale(1)';
+      calmTimer = setTimeout(exhale, 4000);
+    }
+    function exhale() {
+      t.textContent = tf('Round {0} of 6', round) + '. ' + tr('Breathe out slowly');
+      c.style.transition = reduce ? 'none' : 'transform 6s ease-in-out'; c.style.transform = 'scale(.6)';
+      calmTimer = setTimeout(inhale, 6000);
+    }
+    inhale();
+  }
+
+  /* Support line after the PDF (hidden when things look dangerous) */
+  function renderSupport() {
+    var box = $('v5Support'); if (!box) return;
+    if (!pdfDone || v5Dang() || document.body.classList.contains('safer')) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    box.innerHTML = '<p>' + esc(tr('This tool is free because people like you keep it going. If it helped, consider supporting it on Patreon.')) + '</p>' +
+      '<a class="btn btn-reset" href="' + PATREON + '" target="_blank" rel="noopener">' + esc(tr('Support this tool')) + '</a>';
+    box.style.display = 'block';
+  }
+
+  /* Gentle share thank-you (counts kept only on a private device with saving on) */
+  var GIFTS = [
+    'Someone out there may find a calm next step because of you.',
+    'A small reminder for you too: you deserve safety and respect.',
+    'Slow breath: in for 4, out for 6. Well done for caring.',
+    'Passing this on is a kind act. Kindness spreads quietly.',
+    'You do not have to fix everything. One small step is enough.',
+    'Thank you for helping this free tool reach people who may need it.',
+    'Being believed helps. Thank you for being someone who believes.',
+    'Your care counts. Take a moment to rest today.'
+  ];
+  function v5CanCount() { return priv === 'safe' && $('saveToggle').checked; }
+  function v5Shared() {
+    var n = ++v5Session, total = null;
+    if (v5CanCount()) {
+      try {
+        var mine = (parseInt(localStorage.getItem('eidShareDvV1'), 10) || 0) + 1;
+        localStorage.setItem('eidShareDvV1', String(mine));
+        localStorage.setItem('eidShareTotalV1', String((parseInt(localStorage.getItem('eidShareTotalV1'), 10) || 0) + 1));
+        total = mine;
+      } catch (_) {}
+    }
+    var idx = ((total || n) - 1) % GIFTS.length;
+    var box = $('v5Gift'); if (!box) return;
+    box.setAttribute('data-idx', idx); box.setAttribute('data-total', total === null ? '' : total);
+    renderGift();
+  }
+  function renderGift() {
+    var box = $('v5Gift'); if (!box || box.getAttribute('data-idx') === null || box.getAttribute('data-idx') === '') return;
+    var idx = parseInt(box.getAttribute('data-idx'), 10), total = parseInt(box.getAttribute('data-total'), 10);
+    var h = '<p class="v5-gt">' + esc(tr('Thank you for sharing')) + '</p>' +
+      '<p>' + esc(tr('You helped this tool and the people you share it with grow and get wellbeing support.')) + '</p>' +
+      '<p class="v5-gl">' + esc(tr(GIFTS[idx])) + '</p>';
+    if (total && [1, 3, 5, 10, 25].indexOf(total) > -1) h += '<p>' + esc(tf('You have shared this tool {0} times. Thank you.', total)) + '</p>';
+    box.innerHTML = h; box.style.display = 'block';
+  }
+
+  function v5Refresh() {
+    renderAbuseNote(); renderCalm(); renderSupport(); renderGift();
+  }
+
+  function v5Init() {
+    v5GuessCountry(); v5Collapse(); v5StartInit();
+    v5BindCopy();
+    document.querySelectorAll('.abuse-check').forEach(function (c) { c.addEventListener('change', renderAbuseNote); });
+    document.querySelectorAll('#feelingChips, #barrierChips, #smallStepChips').forEach(function (w) { w.addEventListener('click', renderCalm); });
+    document.querySelectorAll('.scale input').forEach(function (i) { i.addEventListener('change', function () { renderCalm(); renderSupport(); }); });
+    document.querySelectorAll('.danger-check').forEach(function (c) { c.addEventListener('change', renderSupport); });
+    $('v5CalmGo').addEventListener('click', calmStart);
+    ['copyLinkBtn', 'waShare', 'fbShare', 'xShare', 'liShare', 'tgShare', 'emailShare'].forEach(function (id) { $(id).addEventListener('click', v5Shared); });
+    $('v5oList').addEventListener('change', function () { v5ListTouched = true; });
+    $('v5oList').checked = false;
+    document.addEventListener('eid:langchange', v5Refresh);
+    v5Refresh();
+  }
+
+
+  /* ---- shorter page: collapsible cards, start-here buttons, country guess ---- */
+  var v5Guess = '';
+  function v5GuessCountry() {
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+    var map = { 'Africa/Johannesburg': 'ZA', 'Africa/Harare': 'ZW', 'Europe/London': 'GB', 'Europe/Belfast': 'GB', 'Australia/Sydney': 'AU', 'Australia/Melbourne': 'AU', 'Australia/Brisbane': 'AU', 'Australia/Perth': 'AU', 'Australia/Adelaide': 'AU', 'Australia/Hobart': 'AU', 'Australia/Darwin': 'AU', 'America/New_York': 'US', 'America/Chicago': 'US', 'America/Denver': 'US', 'America/Los_Angeles': 'US', 'America/Phoenix': 'US', 'America/Anchorage': 'US', 'Pacific/Honolulu': 'US', 'America/Detroit': 'US' };
+    v5Guess = map[tz] || '';
+    if (v5Guess) $('hlGuess').style.display = 'block';
+  }
+  function v5Collapse() {
+    document.querySelectorAll('.v5-collapse').forEach(function (sec) {
+      var title = sec.querySelector('.card-title'); if (!title || sec._c) return; sec._c = true;
+      var body = document.createElement('div'); body.className = 'v5-cbody';
+      while (title.nextSibling) body.appendChild(title.nextSibling);
+      sec.appendChild(body);
+      title.setAttribute('role', 'button'); title.setAttribute('tabindex', '0'); title.setAttribute('aria-expanded', 'false');
+      var tog = function () { var o = sec.classList.toggle('v5-open'); title.setAttribute('aria-expanded', String(o)); };
+      title.addEventListener('click', tog);
+      title.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } });
+    });
+  }
+  function v5Go(id) { var e = $(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function v5StartInit() {
+    $('v5GoHelp').addEventListener('click', openHelplines);
+    $('v5GoTalk').addEventListener('click', function () { v5Go('reflect-heading'); });
+    $('v5GoPlan').addEventListener('click', function () { v5Go('safety-heading'); });
+  }
+
+  /* ---- PDF helpers (used inside downloadPDF) ---- */
+  function v5StripText(key, discreet, danger) {
+    var m, t, r;
+    if (discreet) {
+      m = 'These are my own notes.'; t = 'One small step that feels safe for me.';
+      r = danger ? 'Please keep the numbers on the first page close. In an emergency, call your local emergency number.' : 'Phone numbers are on the first page. In an emergency, call your local emergency number.';
+      return [tr(m), tr(t), tr(r)];
+    }
+    var M = {
+      top: ['This page is a starting point. It is not a verdict about you or your relationship.', 'Choose one small step you picked below, and keep the helpline numbers close.'],
+      plan: ['A quiet plan is a set of choices made in advance. Only do what is safe for you.', 'Fill in what feels safe, and keep this page where only you can reach it, or do not print it.'],
+      felt: ['Your ratings are a snapshot of how safe you felt, not a verdict.', 'Rate again in a day or two, and keep your plan close.'],
+      summary: ['These are your own words and choices in one place.', 'Pick one small step and do only that.'],
+      next10: ['The next ten minutes are about steadying yourself, nothing more.', 'Do the first tick, then the next, in your own time.'],
+      call: ['A call is a conversation. You choose how much to say.', 'If the first words are hard, read one of the lines out.'],
+      record: ['A dated record can show a pattern if you ever need one.', 'Write facts only, and keep copies where the other person cannot reach them.'],
+      friend: ['Support from a friend works best when it follows their pace.', 'Listen, believe, and offer the helpline numbers without pressure.'],
+      next: ['Other tools can help with how you feel. Pick one, or none.', 'Choose the one that fits today.'],
+      learn: ['This explains patterns many people recognise. It cannot say what is true for you.', 'Read what helps, and skip the rest.']
+    };
+    var k = M[key] || M.learn;
+    r = danger ? 'You noted signs that may mean more danger. Please call a helpline or your local emergency number soon.' : 'If you are in danger, call your local emergency number. You can call a helpline just to talk.';
+    if (key === 'call') r = 'You can hang up at any time and call back when it is safe.';
+    if (key === 'plan' && !danger) r = 'An advocate can build a plan with you. You do not have to be ready to leave.';
+    if (key === 'record' && !danger) r = 'A helpline or legal advice service can explain what a record can be used for.';
+    return [tr(k[0]), tr(k[1]), tr(r)];
+  }
+
   // Auto save listeners
   ['feelingOther','recentEvent','wishUnderstood','reachOutDraft'].forEach(id => $(id).addEventListener('input', persistIfEnabled));
   $('saveToggle').addEventListener('change', () => {
@@ -1990,6 +2483,7 @@
   initFigs();
   $('hlCountry').addEventListener('change', renderHelplines);
   initWelcome();
+  v5Init();
   renderHelplines();
   renderTicks();
   updateSaveNote();

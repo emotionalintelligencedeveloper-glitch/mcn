@@ -153,6 +153,12 @@ input[type=range]{flex:1;accent-color:var(--brand);height:34px}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--text);color:#fff;padding:11px 20px;border-radius:99px;font-size:14.5px;opacity:0;pointer-events:none;transition:all .25s;z-index:60;max-width:calc(100vw - 32px);white-space:normal;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media print{.lang-bar,.nav,.prog,.footer,.eid-credit,.btnrow,.toast,.fig,.header,.follow input{display:none!important}.card{border:0}}
+.v5-card{background:#fff;border:2px dashed var(--brand);border-radius:12px;padding:10px 14px;margin:8px 0}
+.v5-cl{font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--brand);margin-top:6px}
+.v5-ct{font-size:15.5px;line-height:1.45;color:var(--text)}
+.v5-wheel{max-width:230px;margin:6px auto}.v5-wheel-svg{width:100%;height:auto;display:block}
+.v5-res{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--brand-mid);border-radius:12px;padding:10px 14px;margin-top:10px}
+.v5-res p{margin:0;line-height:1.45}.v5-fig{width:56px;flex:none;display:block}.v5-fig svg{width:100%;height:auto;display:block}
 </style>
 </head>
 <body>
@@ -507,7 +513,7 @@ var SOURCES=[
  ['Han, Quadflieg and Ludwig (2023). Decision avoidance and post-decision regret: a systematic review and meta-analysis. PLOS ONE, 18.','https://research-information.bris.ac.uk/en/publications/decision-avoidance-and-post-decision-regret-a-systematic-review-a/']
 ];
 var S=newState();
-function newState(){return{priv:null,saveScores:false,saveWords:false,remember:false,name:'',theme:'',situation:'',worry:'',heavy:null,q:['','',''],opts:[{n:'',g:'',c:''},{n:'',g:'',c:''},{n:'',g:'',c:''}],vals:[],friend:'',outcome:'',step:'',stepChip:-1,when:'',review:'none',stuckCost:'',worst:'',undo:'',lean:'',because:'',second:'',secChip:-1,decideBy:'',askText:'',askEdited:false,after:null,plan:[0,0,0],privPdf:false,pdfDone:false,planned:''};}
+function newState(){return{priv:null,saveScores:false,saveWords:false,remember:false,name:'',theme:'',situation:'',worry:'',heavy:null,q:['','',''],opts:[{n:'',g:'',c:''},{n:'',g:'',c:''},{n:'',g:'',c:''}],vals:[],friend:'',outcome:'',step:'',stepChip:-1,when:'',review:'none',stuckCost:'',worst:'',undo:'',lean:'',because:'',second:'',secChip:-1,decideBy:'',askText:'',askEdited:false,after:null,plan:[0,0,0],privPdf:false,pdfDone:false,planned:'',v5:v5Fresh()};}
 var part=0,errMsg='',hasSaved=null,legacy=false,speaking=false;
 function $(id){return document.getElementById(id);}
 function T(k){if(LANG==='es'&&ES27[k]!==undefined)return ES27[k];return k;}
@@ -677,9 +683,9 @@ function resultHTML(){
   '<div class="btnrow">'+listenBtn('plan','Listen to my plan')+'</div>';
  }
  h+='<div class="follow"><b>'+esc(T('After my step, how heavy does it feel?'))+'</b>'+slider('after',S.after,T('After my step, how heavy does it feel?'))+'<div class="fmsg" id="fuMsg" aria-live="polite">'+fuMsg()+'</div></div>';
- h+=askHTML();
+ h+=askHTML();h+='<div id="v5Box">'+v5HTML()+'</div>';
  h+='<div class="box"><label class="chk"><input type="checkbox" id="privPdf"'+(S.privPdf?' checked':'')+'><span>'+esc(T('Make my PDF private (no name, no logo, no website)'))+'<small>'+esc(T('The private file is saved as my-notes.pdf.'))+'</small></span></label></div>'+
- '<div class="btnrow"><button type="button" class="btn btn-secondary" id="btnPdf">'+esc(T('Download PDF'))+'</button><button type="button" class="btn btn-outline" id="btnCopy">'+esc(T('Copy as text'))+'</button><button type="button" class="btn btn-outline" id="btnPrint">'+esc(T('Print'))+'</button></div>';
+ '<div id="v5Opts">'+v5OptsHTML()+'</div>'+'<div class="btnrow"><button type="button" class="btn btn-secondary" id="btnPdf">'+esc(T('Download PDF'))+'</button><button type="button" class="btn btn-outline" id="btnCopy">'+esc(T('Copy as text'))+'</button><button type="button" class="btn btn-outline" id="btnPrint">'+esc(T('Print'))+'</button></div>';
  if(S.pdfDone)h+=nextHTML();
  h+='<div class="btnrow"><button type="button" class="btn btn-outline btn-small" id="btnEdit">'+esc(T('Edit my answers'))+'</button><button type="button" class="btn btn-danger btn-small" id="btnAgain">'+esc(T('Start again'))+'</button>'+(S.priv==='p'?'<button type="button" class="btn btn-danger btn-small" id="btnWipe2">'+esc(T('Clear everything saved on this device'))+'</button>':'')+'</div>'+whyHTML();
  return h;
@@ -784,7 +790,7 @@ async function downloadPDF(){
  if(!lib){toast(T('PDF library unavailable. Please retry.'));return;}
  toast(T('Preparing your PDF...'));
  var priv=!!S.privPdf;
- var doc=new lib({unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=40,CW=W-M*2,BOT=H-56,y=M,g=guide();
+ var doc=new lib({unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=40,CW=W-M*2,BOT=H-124,y=M,g=guide();v5PdfInit(doc);
  function np(n){if(y+n>BOT){doc.addPage();y=M;}}
  function wt(text,x,w,lh){var ls=doc.splitTextToSize(pdfSafe(text),w);for(var i=0;i<ls.length;i++){if(y+lh>BOT){doc.addPage();y=M;}doc.text(ls[i],x,y);y+=lh;}}
  function blk(l,v){if(!v)return;np(46);doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(44,90,61);wt(String(l).toUpperCase(),M,CW,11);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(30,45,31);wt(v,M,CW,13);y+=6;doc.setDrawColor(195,214,198);doc.line(M,y-3,W-M,y-3);y+=7;}
@@ -801,6 +807,7 @@ async function downloadPDF(){
  var strong=(S.heavy!==null&&S.heavy>=8)||CRISIS_REGEX.test(typedText())||(S.after!==null&&S.heavy!==null&&S.after>S.heavy);
  strip(strong?T('It feels heavy. Talking to someone can help. You can find a free helpline in your country at')+' findahelpline.com':T('Support is free, and you do not have to wait until it is bad. If it helps to talk to someone, you can find a free helpline in your country at')+' findahelpline.com');
  if(S.heavy!==null||S.after!==null){bar(T('Before my step'),S.heavy);if(S.after!==null)bar(T('After my step'),S.after);y+=4;}
+ v5Mark('reason');
  var rcl=reasonLines();
  if(rcl.length){var rls=[];rcl.forEach(function(t){rls=rls.concat(doc.splitTextToSize(pdfSafe(t),CW-24));});var rh=rls.length*13+30;np(rh+10);doc.setFillColor(234,243,236);doc.roundedRect(M,y,CW,rh,6,6,'F');doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(44,90,61);doc.text(pdfSafe(T('MY REASON CARD')),M+12,y+16);doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(30,45,31);rls.forEach(function(l,i){doc.text(l,M+12,y+32+i*13);});y+=rh+14;}
  blk(T('Focus area'),themeName());blk(T('What is happening'),S.situation);blk(T('Main worry'),S.worry);blk(T('What staying stuck costs me'),S.stuckCost);
@@ -808,20 +815,58 @@ async function downloadPDF(){
  var os=S.opts.filter(function(o){return o.n||o.g||o.c;}).map(function(o,i){return (o.n||T('Option')+' '+(i+1))+(o.g?'\n  '+T('Gain')+': '+o.g:'')+(o.c?'\n  '+T('Cost')+': '+o.c:'');}).join('\n');blk(T('Your options and what each one means'),os);
  if(S.vals.length)blk(T('What matters most to me'),S.vals.map(function(v){return T(v);}).join(', '));
  blk(T('What I would say to a friend'),S.friend);blk(T('Good-enough outcome'),S.outcome);blk(T('Worst realistic case, and what I would do'),S.worst);if(S.undo)blk(T('How easy this is to undo'),undoLabel());
+ v5Mark('step');
  if(S.step){np(80);doc.setFillColor(234,243,236);var sl=doc.splitTextToSize(pdfSafe(S.step),CW-24),extra=S.when?18:0,rv=reviewDate();if(rv)extra+=14;var bh=sl.length*13+36+extra;doc.roundedRect(M,y,CW,bh,6,6,'F');doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(44,90,61);doc.text(pdfSafe(T('Your next step').toUpperCase()),M+12,y+16);doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(30,45,31);sl.forEach(function(l,i){doc.text(l,M+12,y+32+i*13);});var yy=y+32+sl.length*13;if(S.when){doc.setFontSize(9.5);doc.text(pdfSafe(T('If')+' '+S.when+', '+T('then I will')+' ...'),M+12,yy+6);yy+=18;}if(rv){doc.setFontSize(9.5);doc.text(pdfSafe(T('Review on')+' '+rv),M+12,yy);}y+=bh+14;
   np(120);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(44,90,61);wt(T('Your 3 day plan'),M,CW,14);y+=4;
   planDays().forEach(function(d){np(44);doc.setDrawColor(59,110,77);doc.rect(M,y-9,11,11);if(S.plan[planDays().indexOf(d)]){doc.line(M+2,y-3,M+5,y);doc.line(M+5,y,M+10,y-8);}doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(30,45,31);doc.text(pdfSafe(T(d[0])+': '+T(d[1])),M+20,y);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(60,80,62);y+=12;wt(T(d[2]),M+20,CW-20,11);doc.setDrawColor(195,214,198);doc.line(M+20,y+8,W-M,y+8);y+=18;});
  }
+ /* v5 extras */
+ if(!v5Care()){
+  v5Mark('step');
+  blk(Lx('My think-time box','Mi tiempo límite para pensar'),v5BoxLine());
+  if(S.v5.feel)blk(Lx('Trying it on for a day','Probándolo por un día'),v5TryText()+' '+v5FeelMsg(S.v5.feel));
+  v5Mark('learn');
+  blk(Lx('Judge it by what I knew','Júzgalo por lo que sabía'),v5JudgeText());
+  if(!v5Strong()&&S.v5.spun>=0&&v5Opt('spin')){
+   v5Mark('spin');np(96);
+   var vm=V5_SPIN[S.v5.spun],vl=doc.splitTextToSize(pdfSafe(Lx(vm.en,vm.es)),CW-100);
+   doc.setFillColor(234,243,236);doc.roundedRect(M,y,CW,76,4,4,'F');v5PdfFig(doc,M+10,y+2,0.9,vm.pose);
+   doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(44,90,61);doc.text(pdfSafe(Lx('A moment to move','Un momento para avanzar')).toUpperCase(),M+90,y+20);
+   doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(30,45,31);doc.text(vl,M+90,y+36);y+=88;
+  }
+ }
  y+=6;np(60);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(44,90,61);wt(T('Why this helps'),M,CW,14);y+=4;
  WHY.forEach(function(w){np(50);doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(44,90,61);wt(T(w[0]),M,CW,12);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(30,45,31);wt(T(w[1]),M,CW,11.5);y+=6;});
  np(70);doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(44,90,61);wt(T('Sources'),M,CW,12);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(60,80,62);SOURCES.forEach(function(s){wt(T(s[0]),M,CW,10);});y+=8;
+ /* v5 card and helper pages */
+ var v5added=false;
+ if(!v5Care()&&v5Opt('card')){
+  v5Mark('card');doc.addPage();y=M;v5added=true;
+  doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(44,90,61);doc.text(pdfSafe(Lx('My decision card','Mi tarjeta de decisión')),M,y+4);y+=22;
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(60,80,62);wt(Lx('Cut along the dashed line. Fold it and keep it somewhere you will see it.','Recorta por la línea de puntos. Dóblala y guárdala donde la veas.'),M,CW,13);y+=8;
+  var cw=Math.min(CW,340),ctop=y,cy=y+22,cb=[];
+  v5CardRows().forEach(function(r){cb.push([r[0],doc.splitTextToSize(pdfSafe(r[1]),cw-28)]);});
+  var ch=18;cb.forEach(function(b){ch+=14+b[1].length*12+6;});ch+=6;
+  doc.setLineDashPattern([4,3],0);doc.setDrawColor(59,110,77);doc.setLineWidth(0.8);doc.roundedRect(M,ctop,cw,ch,6,6,'S');doc.setLineDashPattern([],0);
+  cb.forEach(function(b){doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(59,110,77);doc.text(pdfSafe(b[0]).toUpperCase(),M+14,cy);cy+=13;doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(30,45,31);doc.text(b[1],M+14,cy);cy+=b[1].length*12+6;});
+  y=ctop+ch+14;
+ }
+ if(!v5Care()&&v5Opt('helper')){
+  v5Mark('helper');doc.addPage();y=M;v5added=true;
+  doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(44,90,61);doc.text(pdfSafe(Lx('How to help me decide','Cómo ayudarme a decidir')),M,y+4);y+=22;
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(30,45,31);wt(Lx('Someone you care about is stuck on a decision. This is what helps:','Alguien a quien quieres está atascado con una decisión. Esto es lo que ayuda:'),M,CW,14);y+=6;
+  [['Ask what matters most to me about this.','Pregúntame qué es lo más importante para mí en esto.'],['Ask "what would you tell a friend?" instead of "just pick".','Pregunta "¿qué le dirías a un amigo?" en lugar de "elige ya".'],['Please do not decide for me, or push me to hurry.','Por favor, no decidas por mí ni me apures.'],['Share your view once, briefly. Then let me think.','Comparte tu opinión una vez, brevemente. Luego déjame pensar.'],['Ask what small step I could take today.','Pregunta qué pequeño paso podría dar hoy.'],['If I change my mind, ask what I learned. Please do not say "I told you so".','Si cambio de opinión, pregunta qué aprendí. Por favor, no digas "te lo dije".']].forEach(function(b,i){wt((i+1)+'. '+Lx(b[0],b[1]),M,CW,14);y+=4;});
+  if(S.v5.opt.helperReason&&reasonLines().length){y+=8;np(70);var hl=[];reasonLines().forEach(function(t){hl=hl.concat(doc.splitTextToSize(pdfSafe(t),CW-24));});var hh=hl.length*13+30;doc.setFillColor(234,243,236);doc.roundedRect(M,y,CW,hh,6,6,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(44,90,61);doc.text(pdfSafe(Lx('My reason so far','Mi razón hasta ahora')).toUpperCase(),M+12,y+15);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(30,45,31);doc.text(hl,M+12,y+29);y+=hh+10;}
+  doc.setFont('helvetica','italic');doc.setFontSize(9.5);doc.setTextColor(60,80,62);wt(Lx('If this ever feels too heavy, we can stop and talk to someone we trust.','Si esto alguna vez se siente demasiado pesado, podemos parar y hablar con alguien de confianza.'),M,CW,13);
+ }
+ if(v5added&&!priv){v5Mark('next');doc.addPage();y=M;}
  if(!priv){var list=NEXT[S.theme]||NEXT['default'];np(70);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(44,90,61);wt(T('Where to go next'),M,CW,14);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(30,45,31);list.forEach(function(x){wt(T(x[1])+': '+BASE+x[0],M,CW,12);});y+=8;}
  np(70);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(44,90,61);wt(T('More free wellbeing resources'),M,CW,14);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(30,45,31);
  var res=[T('Need to talk to someone? Find a free helpline: findahelpline.com')];
  if(!priv)res=[T('Main site: emotionalintelligencedeveloper.com'),T('Free tools: emotionalintelligencedeveloper.com/wellbeing-and-self-help-tools/'),T('Audio books: emotionalintelligencedeveloper.com/recommended-books/')].concat(res);
  res.forEach(function(l){wt(l,M,CW,13);});
  var n=doc.internal.getNumberOfPages();
- for(var p=1;p<=n;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(74,90,76);doc.text(pdfSafe(T('This tool supports reflection and self-awareness. It is not a substitute for professional advice.')),M,H-30,{maxWidth:CW-80});doc.text(pdfSafe(T('Page')+' '+p+' / '+n),W-M,H-30,{align:'right'});if(!priv)doc.text('emotionalintelligencedeveloper.com',M,H-18);}
+ for(var p=1;p<=n;p++){doc.setPage(p);v5DrawStrip(doc,W,H,M,p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(74,90,76);doc.text(pdfSafe(T('This tool supports reflection and self-awareness. It is not a substitute for professional advice.')),M,H-30,{maxWidth:CW-80});doc.text(pdfSafe(T('Page')+' '+p+' / '+n),W-M,H-30,{align:'right'});if(!priv)doc.text('emotionalintelligencedeveloper.com',M,H-18);}
  var fname=priv?'my-notes.pdf':(LANG==='es'?'mi-reflexion.pdf':'my-reflection.pdf');
  doc.save(fname);toast(T('PDF downloaded!'));
  S.pdfDone=true;render();
@@ -867,7 +912,7 @@ function downloadReminder(){
  var n=S.decideBy?+S.decideBy:(S.review!=='none'?+S.review:7),now=new Date();
  var day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+n),next=new Date(day.getFullYear(),day.getMonth(),day.getDate()+1);
  var desc=S.priv==='p'?(T('Come back to my decision')+'. '+(S.step?T('My step')+': '+S.step.slice(0,140)+'. ':'')+T('Open the tool again if you like')+': '+location.href.split('#')[0]):T('Come back to my decision and take a calm look at where I am.');
- function ics(x){return String(x).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
+ function ics(x){return String(x).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
  var title=T('Come back to my decision');
  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//EID//Decision//EN','BEGIN:VEVENT','UID:decision-'+Date.now()+'@eid','DTSTAMP:'+now.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;VALUE=DATE:'+ymd(day),'DTEND;VALUE=DATE:'+ymd(next),'SUMMARY:'+ics(title),'DESCRIPTION:'+ics(desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ics(title),'TRIGGER:PT9H','END:VALARM','END:VEVENT','END:VCALENDAR'];
  var blob=new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}),a=document.createElement('a');
@@ -970,6 +1015,232 @@ function init(){
  ['hfWa','hfFb','hfX','hfLi','hfTg','hfEm'].forEach(function(id){var e=$(id);if(e)e.addEventListener('click',onShared);});
  detectSaved();applyStatic();render();
 }
+/* ================= UPGRADE v5 (decision): think-time box, try it on, ask three, decision card, judge by what I knew, spin, helper page, follow-ups, PDF strips ================= */
+SOURCES.push(['NPR (2025). A surprising trick to making hard choices: try thinking less. One decision coach\'s view, not research. npr.org','https://www.npr.org/2025/06/03/nx-s1-5406260/a-surprising-trick-to-making-hard-choices-try-thinking-less']);
+SOURCES.push(['Healthline. Analysis paralysis: what it is and how to get unstuck (general health guide). healthline.com','https://www.healthline.com/health/mental-health/analysis-paralysis']);
+function v5Fresh() { return { box: '30', tryOpt: -1, feel: '', spun: -1, rot: 0, spinning: false, opt: { card: null, helper: null, helperReason: true, spin: null } }; }
+var V5_SPIN = [
+  { pose: 'think', en: 'What would you tell a friend in your shoes? Say it out loud.', es: '¿Qué le dirías a un amigo en tu lugar? Dilo en voz alta.' },
+  { pose: 'stand', en: 'Set a ten minute timer. Think about it only until it rings.', es: 'Pon un temporizador de diez minutos. Piénsalo solo hasta que suene.' },
+  { pose: 'walk', en: 'Decide the smallest piece first. Not the whole thing.', es: 'Decide primero la parte más pequeña. No todo de una vez.' },
+  { pose: 'stand', en: 'Sleep on it, then pick. Things often look clearer in the morning.', es: 'Duérmelo y luego elige. Por la mañana todo suele verse más claro.' },
+  { pose: 'cheer', en: 'Good enough is enough. You do not need the perfect choice.', es: 'Lo suficientemente bueno es suficiente. No necesitas la elección perfecta.' },
+  { pose: 'think', en: 'Write your reason in one line. Then stop researching.', es: 'Escribe tu razón en una línea. Luego deja de investigar.' },
+  { pose: 'heart', en: 'Name the feeling under the worry: fear, guilt or pressure? Naming it helps.', es: 'Ponle nombre al sentimiento bajo la preocupación: ¿miedo, culpa o presión? Nombrarlo ayuda.' },
+  { pose: 'stand', en: 'Breathe in for 4, out for 6. Then read your reason card.', es: 'Inhala en 4, exhala en 6. Luego lee tu tarjeta de razón.' }
+];
+var V5_SIDE = {
+  open: ['You put a hard choice into words. That already helps.', 'Read your reason card once, then pick your decide-by date.', 'Pusiste una elección difícil en palabras. Eso ya ayuda.', 'Lee tu tarjeta de razón una vez y elige tu fecha límite.'],
+  reason: ['Your reason is what you come back to when doubt shows up.', 'Read it before you reopen the question.', 'Tu razón es a lo que vuelves cuando aparece la duda.', 'Léela antes de volver a abrir la pregunta.'],
+  step: ['A small step turns thinking into doing.', 'Do it at the time you planned, then note how it felt.', 'Un paso pequeño convierte el pensar en hacer.', 'Hazlo en el momento que planeaste y anota cómo se sintió.'],
+  spin: ['A small prompt to get moving again.', 'Try it today, even for ten minutes.', 'Una pequeña idea para volver a moverte.', 'Pruébala hoy, aunque sean diez minutos.'],
+  learn: ['More options do not always make choosing easier. Good enough is enough.', 'Judge the choice by what you knew at the time.', 'Más opciones no siempre facilitan elegir. Lo suficientemente bueno es suficiente.', 'Juzga la elección por lo que sabías en ese momento.'],
+  card: ['A short card helps when doubt comes back.', 'Keep it where you will see it before you reopen the question.', 'Una tarjeta corta ayuda cuando vuelve la duda.', 'Guárdala donde la veas antes de volver a abrir la pregunta.'],
+  helper: ['This page tells someone how to help you decide without deciding for you.', 'Hand it over, or read it together, when it feels right.', 'Esta página le dice a alguien cómo ayudarte a decidir sin decidir por ti.', 'Entrégala o léanla juntos cuando te parezca bien.'],
+  next: ['Other free tools can take this further.', 'Pick one only if you want to.', 'Otras herramientas gratuitas pueden llevarlo más lejos.', 'Elige una solo si quieres.']
+};
+var V5_PL = {
+  stand: [[30, 20, 30, 46], [30, 27, 19, 39], [30, 27, 41, 39], [30, 46, 22, 68], [30, 46, 38, 68]],
+  walk: [[30, 20, 30, 46], [30, 27, 19, 39], [30, 27, 41, 39], [30, 46, 22, 68], [30, 46, 38, 68]],
+  heart: [[30, 20, 30, 46], [30, 27, 19, 39], [30, 27, 41, 39], [30, 46, 22, 68], [30, 46, 38, 68]],
+  cheer: [[30, 20, 30, 46], [30, 27, 17, 13], [30, 27, 43, 13], [30, 46, 22, 68], [30, 46, 38, 68]],
+  think: [[30, 20, 30, 46], [30, 27, 19, 40], [30, 27, 40, 30], [40, 30, 32, 22], [30, 46, 22, 68], [30, 46, 38, 68]]
+};
+function v5Care() { return CRISIS_REGEX.test(typedText()); }
+function v5Strong() { return v5Care() || (S.heavy !== null && S.heavy >= 8) || (S.after !== null && S.heavy !== null && S.after > S.heavy); }
+function v5Opt(k) {
+  var o = S.v5.opt[k]; if (o !== null && o !== undefined) return o;
+  if (k === 'card') return S.priv === 'p' && reasonLines().length > 0;
+  if (k === 'spin') return S.v5.spun >= 0;
+  return false;
+}
+function v5UntilText() { var n = S.decideBy ? +S.decideBy : 7; return dateFromDays(n); }
+function v5BoxLine() { return Lx('I will think about this for ' + S.v5.box + ' minutes a day until ' + v5UntilText() + ', then I park it. When it comes back I will say: "Parked. I will look again tomorrow."', 'Pensaré en esto ' + S.v5.box + ' minutos al día hasta el ' + v5UntilText() + ' y luego lo dejo en pausa. Cuando vuelva diré: "En pausa. Mañana lo miro otra vez."'); }
+function v5TryName() { var i = S.v5.tryOpt; return (i >= 0 && S.opts[i] && S.opts[i].n.trim()) ? S.opts[i].n.trim() : ''; }
+function v5FeelMsg(f) {
+  if (f === 'relief') return Lx('Relief is useful information. Does it match the reason on your card?', 'El alivio es información útil. ¿Coincide con la razón de tu tarjeta?');
+  if (f === 'dread') return Lx('Dread is information too. Is it about the choice itself, or about the change or what others may think? You could try a smaller version of it.', 'El temor también es información. ¿Es por la elección en sí, o por el cambio o lo que otros puedan pensar? Podrías probar una versión más pequeña.');
+  if (f === 'mixed') return Lx('Mixed is normal. Write down one thing you noticed, then read your reason card again.', 'Sentimientos mezclados es normal. Anota algo que notaste y vuelve a leer tu tarjeta de razón.');
+  return '';
+}
+function v5FeelWord(f) { return f === 'relief' ? Lx('relief', 'alivio') : f === 'dread' ? Lx('dread', 'temor') : f === 'mixed' ? Lx('mixed', 'mezclado') : ''; }
+function v5TryText() { var n = v5TryName(); return S.v5.feel ? Lx('I tried "' + (n || 'my leaning') + '" on for a day. It felt: ' + v5FeelWord(S.v5.feel) + '.', 'Probé "' + (n || 'mi inclinación') + '" por un día. Se sintió: ' + v5FeelWord(S.v5.feel) + '.') : ''; }
+function v5JudgeText() { return Lx('A good decision is judged by what I knew at the time, not by how it turns out. Later I can say: "With what I knew then, this was a fair choice."', 'Una buena decisión se juzga por lo que sabía en ese momento, no por cómo resulta. Más adelante puedo decir: "Con lo que sabía entonces, fue una elección razonable."'); }
+function v5CardRows() {
+  var r = [], rl = reasonLines();
+  if (rl.length) r.push([Lx('My reason card', 'Mi tarjeta de razón'), rl.join('\n')]);
+  r.push([Lx('Think-time box', 'Tiempo para pensar'), Lx(S.v5.box + ' minutes a day until ' + v5UntilText() + ', then park it.', S.v5.box + ' minutos al día hasta el ' + v5UntilText() + ', luego en pausa.')]);
+  var t = v5TryText(); if (t) r.push([Lx('Trying it on', 'Probándolo'), t]);
+  r.push([Lx('Remember', 'Recuerda'), Lx('Judge the choice by what I knew at the time.', 'Juzga la elección por lo que sabía en ese momento.')]);
+  return r;
+}
+function v5CardText() { return v5CardRows().map(function (x) { return x[0] + ': ' + x[1]; }).join('\n'); }
+
+/* ---------- on screen ---------- */
+function v5Wheel() {
+  var cols = ['#eaf3ec', '#e4f2e8', '#f7f3e8', '#fff7ef'], s = '';
+  for (var i = 0; i < 8; i++) {
+    var a0 = (i * 45 - 90) * Math.PI / 180, a1 = ((i + 1) * 45 - 90) * Math.PI / 180, am = (i * 45 + 22.5 - 90) * Math.PI / 180;
+    s += '<path d="M100 100 L' + (100 + 92 * Math.cos(a0)).toFixed(1) + ' ' + (100 + 92 * Math.sin(a0)).toFixed(1) + ' A92 92 0 0 1 ' + (100 + 92 * Math.cos(a1)).toFixed(1) + ' ' + (100 + 92 * Math.sin(a1)).toFixed(1) + ' Z" fill="' + cols[i % 4] + '" stroke="#a9cfb0" stroke-width="1.5"/>';
+    s += '<circle cx="' + (100 + 62 * Math.cos(am)).toFixed(1) + '" cy="' + (100 + 62 * Math.sin(am)).toFixed(1) + '" r="5" fill="#3b6e4d"/>';
+  }
+  return '<svg viewBox="0 0 200 210" class="v5-wheel-svg" aria-hidden="true"><g id="v5Wheel" style="transform-origin:100px 100px;transform:rotate(' + S.v5.rot + 'deg)">' + s + '<circle cx="100" cy="100" r="16" fill="#fff" stroke="#3b6e4d" stroke-width="2"/><text x="100" y="106" text-anchor="middle" font-size="16" fill="#2f6b57">&#10003;</text></g><path d="M100 14 L92 2 L108 2 Z" fill="#2f6b57"/></svg>';
+}
+function v5SpinOut() {
+  var el = $('v5SpinOut'); if (!el) return;
+  if (S.v5.spun < 0) { el.innerHTML = ''; return; }
+  var m = V5_SPIN[S.v5.spun];
+  el.innerHTML = '<div class="v5-res"><span class="v5-fig"><svg viewBox="0 0 60 80" fill="none" stroke="#3b6e4d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + FIGS[m.pose] + '</svg></span><p>' + esc(Lx(m.en, m.es)) + '</p></div>';
+}
+function v5CopyBtn(id, label) { return '<button type="button" class="btn btn-outline btn-small" data-v5copy="' + id + '">' + esc(label) + '</button>'; }
+function v5HTML() {
+  if (v5Care()) return '';
+  var strong = v5Strong(), h = '';
+  /* think-time box */
+  h += '<div class="box"><b>' + esc(Lx('A think-time box', 'Un tiempo límite para pensar')) + '</b><p style="margin:4px 0 8px">' + esc(Lx('Thinking in circles tires you out. Give this decision a set time each day, then park it.', 'Pensar en círculos cansa. Dale a esta decisión un tiempo fijo cada día y luego déjala en pausa.')) + '</p>'
+    + '<div class="field"><label for="v5Mins">' + esc(Lx('Minutes a day', 'Minutos al día')) + '</label><select id="v5Mins">' + ['10', '20', '30', '45'].map(function (m) { return '<option value="' + m + '"' + (S.v5.box === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div>'
+    + '<p style="margin:6px 0 0;font-style:italic" id="v5BoxLine">' + esc(v5BoxLine()) + '</p></div>';
+  /* try it on */
+  h += '<div class="box"><b>' + esc(Lx('Try it on for a day', 'Pruébalo por un día')) + '</b>';
+  if (S.undo === 'final') h += '<p style="margin:4px 0 0">' + esc(Lx('You marked this as something that cannot be undone, so I would not pretend to have decided. Try a smaller version of it, or talk it through with someone you trust.', 'Marcaste esto como algo que no se puede deshacer, así que no te sugiero fingir que ya decidiste. Prueba una versión más pequeña o habla con alguien de confianza.')) + '</p>';
+  else if (strong) h += '<p style="margin:4px 0 0">' + esc(Lx('It feels heavy right now. Come back to this when it feels lighter.', 'Ahora se siente pesado. Vuelve a esto cuando se sienta más ligero.')) + '</p>';
+  else {
+    var named = S.opts.map(function (o, i) { return [i, o.n.trim()]; }).filter(function (x) { return x[1]; });
+    if (!named.length) h += '<p style="margin:4px 0 0">' + esc(Lx('Add your options earlier in the tool to use this.', 'Añade tus opciones antes en la herramienta para usar esto.')) + '</p>';
+    else {
+      h += '<p style="margin:4px 0 6px">' + esc(Lx('Imagining is not the same as trying. Pick the option you lean towards and live as if it is decided for 24 hours, in your head and in small ways. Then notice how it feels.', 'Imaginar no es lo mismo que probar. Elige la opción hacia la que te inclinas y vive 24 horas como si ya estuviera decidida, en tu mente y en cosas pequeñas. Luego nota cómo se siente.')) + '</p>'
+        + '<div class="chips">' + named.map(function (x) { return '<button type="button" class="chip" data-v5try="' + x[0] + '" aria-pressed="' + (S.v5.tryOpt === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
+      if (S.v5.tryOpt >= 0) {
+        h += '<p style="margin:4px 0 6px">' + esc(Lx('After a day, how did it feel?', 'Después de un día, ¿cómo se sintió?')) + '</p><div class="chips">'
+          + [['relief', Lx('Relief', 'Alivio')], ['dread', Lx('Dread', 'Temor')], ['mixed', Lx('Mixed', 'Mezclado')]].map(function (f) { return '<button type="button" class="chip" data-v5feel="' + f[0] + '" aria-pressed="' + (S.v5.feel === f[0]) + '">' + esc(f[1]) + '</button>'; }).join('') + '</div>';
+        if (S.v5.feel) h += '<p style="margin:4px 0 0;font-style:italic">' + esc(v5FeelMsg(S.v5.feel)) + '</p>';
+      }
+    }
+  }
+  h += '</div>';
+  /* ask up to three */
+  var by = S.decideBy ? dateFromDays(+S.decideBy) : '';
+  var m2 = Lx('Thank you for your view. It helps. I will use it as information, and I will let you know what I decide.', 'Gracias por tu opinión. Me ayuda. La usaré como información y te contaré qué decido.');
+  var m3 = Lx('One thing that would help: tell me what you would do, once, and then let me think. The decision is mine.', 'Algo que ayudaría: dime qué harías, una sola vez, y luego déjame pensar. La decisión es mía.');
+  h += '<div class="box"><b>' + esc(Lx('Asking more than one person: up to three', 'Preguntar a más de una persona: hasta tres')) + '</b><p style="margin:4px 0 6px">' + esc(Lx('Choose up to three people who listen and want the best for you. More than three can add noise. Their view is information, not orders.', 'Elige hasta tres personas que escuchen y quieran lo mejor para ti. Más de tres puede añadir ruido. Su opinión es información, no órdenes.')) + '</p>'
+    + '<p style="margin:4px 0"><span class="rsub">' + esc(Lx('1. Ask for their view', '1. Pedir su opinión')) + '</span> ' + v5CopyBtn('m1', Lx('Copy', 'Copiar')) + '</p>'
+    + '<p style="margin:4px 0"><span class="rsub">' + esc(Lx('2. Say thanks', '2. Dar las gracias')) + '</span><br>' + esc(m2) + ' ' + v5CopyBtn('m2', Lx('Copy', 'Copiar')) + '</p>'
+    + '<p style="margin:4px 0"><span class="rsub">' + esc(Lx('3. Keep the decision yours', '3. Mantener la decisión en tus manos')) + '</span><br>' + esc(m3) + ' ' + v5CopyBtn('m3', Lx('Copy', 'Copiar')) + '</p></div>';
+  /* judge */
+  h += '<div class="advice"><b style="font-style:normal">' + esc(Lx('Judge it by what you knew', 'Júzgalo por lo que sabías')) + '</b><br>' + esc(v5JudgeText()) + '</div>';
+  /* decision card */
+  h += '<div class="box"><b>' + esc(Lx('My decision card', 'Mi tarjeta de decisión')) + '</b><p style="margin:4px 0 6px">' + esc(Lx('Short enough to keep. Copy it to your phone notes, or add it to your PDF as a cut-out page.', 'Lo bastante corta para guardarla. Cópiala a las notas del teléfono o añádela a tu PDF como página para recortar.')) + '</p>'
+    + '<div class="v5-card">' + v5CardRows().map(function (r) { return '<div class="v5-cl">' + esc(r[0]) + '</div><div class="v5-ct">' + esc(r[1]).replace(/\n/g, '<br>') + '</div>'; }).join('') + '</div>'
+    + '<div class="btnrow">' + v5CopyBtn('card', Lx('Copy my card', 'Copiar mi tarjeta')) + '</div></div>';
+  /* spin */
+  if (!strong) {
+    h += '<div class="box"><b>' + esc(Lx('Unstuck Spin', 'Giro para destrabarte')) + '</b><p style="margin:4px 0 6px">' + esc(Lx('A small prompt to get moving again, a different one each spin.', 'Una pequeña idea para volver a moverte, distinta en cada giro.')) + '</p>'
+      + '<div class="v5-wheel">' + v5Wheel() + '</div><div class="btnrow" style="justify-content:center"><button type="button" class="btn btn-secondary" id="v5SpinBtn">' + esc(S.v5.spun >= 0 ? Lx('Spin again', 'Girar otra vez') : Lx('Spin', 'Girar')) + '</button></div><div id="v5SpinOut" aria-live="polite"></div></div>';
+  }
+  /* follow-ups */
+  h += '<div class="box"><b>' + esc(Lx('Three check-ins', 'Tres seguimientos')) + '</b><p style="margin:4px 0 6px">' + esc(Lx('On your decide-by day (or in 7 days), one week after, and one month after: "Was it good enough?" Added to your calendar, on your device.', 'El día que decides (o en 7 días), una semana después y un mes después: "¿Fue suficientemente bueno?" Se añade a tu calendario, en tu dispositivo.')) + '</p>'
+    + '<div class="btnrow"><button type="button" class="btn btn-outline" id="v5Ics">' + esc(Lx('Add the three check-ins to my calendar', 'Añadir los tres seguimientos a mi calendario')) + '</button></div></div>';
+  /* help */
+  h += '<p class="part-hint" style="margin-top:8px">' + esc(Lx('If overthinking is hurting your work, sleep or relationships, a professional can help. You can find a free helpline at', 'Si darle vueltas a las cosas está afectando tu trabajo, tu sueño o tus relaciones, un profesional puede ayudar. Puedes encontrar una línea de ayuda gratuita en')) + ' <a href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a>.</p>';
+  return h;
+}
+function v5OptsHTML() {
+  if (v5Care()) return '';
+  var h = '<div class="box"><label class="chk"><input type="checkbox" id="v5oCard"' + (v5Opt('card') ? ' checked' : '') + '><span>' + esc(Lx('Add my decision card (a cut-out page)', 'Añadir mi tarjeta de decisión (una página para recortar)')) + '</span></label>'
+    + '<label class="chk"><input type="checkbox" id="v5oHelper"' + (v5Opt('helper') ? ' checked' : '') + '><span>' + esc(Lx('Add a page to hand to someone: how to help me decide', 'Añadir una página para entregar: cómo ayudarme a decidir')) + '</span></label>';
+  if (v5Opt('helper')) h += '<label class="chk" style="margin-left:22px"><input type="checkbox" id="v5oHR"' + (S.v5.opt.helperReason ? ' checked' : '') + '><span>' + esc(Lx('Include my reason card on that page', 'Incluir mi tarjeta de razón en esa página')) + '</span></label>';
+  if (S.v5.spun >= 0 && !v5Strong()) h += '<label class="chk"><input type="checkbox" id="v5oSpin"' + (v5Opt('spin') ? ' checked' : '') + '><span>' + esc(Lx('Add my Unstuck Spin prompt', 'Añadir mi idea del Giro para destrabarte')) + '</span></label>';
+  return h + '</div>';
+}
+function v5Refresh() { var b = $('v5Box'), o = $('v5Opts'); if (b) b.innerHTML = v5HTML(); if (o) o.innerHTML = v5OptsHTML(); v5Bind(); v5SpinOut(); }
+function v5Msg(id) {
+  if (id === 'm1') return ($('askText') || {}).value || askMessage();
+  if (id === 'm2') return Lx('Thank you for your view. It helps. I will use it as information, and I will let you know what I decide.', 'Gracias por tu opinión. Me ayuda. La usaré como información y te contaré qué decido.');
+  if (id === 'm3') return Lx('One thing that would help: tell me what you would do, once, and then let me think. The decision is mine.', 'Algo que ayudaría: dime qué harías, una sola vez, y luego déjame pensar. La decisión es mía.');
+  return v5CardText();
+}
+function v5Bind() {
+  var c = $('stage'); if (!c) return;
+  var m = c.querySelector('select#v5Mins'); if (m) m.onchange = function () { S.v5.box = m.value; var l = $('v5BoxLine'); if (l) l.textContent = v5BoxLine(); };
+  c.querySelectorAll('[data-v5try]').forEach(function (x) { x.onclick = function () { var i = +x.getAttribute('data-v5try'); S.v5.tryOpt = (S.v5.tryOpt === i) ? -1 : i; if (S.v5.tryOpt < 0) S.v5.feel = ''; v5Refresh(); }; });
+  c.querySelectorAll('[data-v5feel]').forEach(function (x) { x.onclick = function () { var f = x.getAttribute('data-v5feel'); S.v5.feel = (S.v5.feel === f) ? '' : f; v5Refresh(); }; });
+  c.querySelectorAll('[data-v5copy]').forEach(function (x) { x.onclick = function () { copyTo(v5Msg(x.getAttribute('data-v5copy')), Lx('Copied.', 'Copiado.'), Lx('Could not copy. Please copy it by hand.', 'No se pudo copiar. Cópialo a mano.')); }; });
+  var sp = $('v5SpinBtn'); if (sp) sp.onclick = v5Spin;
+  var ic = $('v5Ics'); if (ic) ic.onclick = v5Ics;
+  var map = { v5oCard: 'card', v5oHelper: 'helper', v5oSpin: 'spin' };
+  Object.keys(map).forEach(function (id) { var e = $(id); if (e) e.onchange = function () { S.v5.opt[map[id]] = e.checked; if (id === 'v5oHelper') { var o = $('v5Opts'); if (o) { o.innerHTML = v5OptsHTML(); v5Bind(); } } }; });
+  var hr = $('v5oHR'); if (hr) hr.onchange = function () { S.v5.opt.helperReason = hr.checked; };
+}
+function v5Spin() {
+  if (S.v5.spinning) return;
+  var i; do { i = Math.floor(Math.random() * 8); } while (i === S.v5.spun);
+  var g = $('v5Wheel'), btn = $('v5SpinBtn');
+  var motion = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var cur = ((S.v5.rot % 360) + 360) % 360, target = (360 - (i + 0.5) * 45 + 360) % 360;
+  S.v5.rot += ((target - cur) + 360) % 360 + (motion ? 1440 : 0);
+  function done() { S.v5.spinning = false; S.v5.spun = i; S.v5.opt.spin = null; if (btn) { btn.disabled = false; btn.textContent = Lx('Spin again', 'Girar otra vez'); } v5SpinOut(); var o = $('v5Opts'); if (o) { o.innerHTML = v5OptsHTML(); v5Bind(); } }
+  if (!motion) { if (g) { g.style.transition = 'none'; g.style.transform = 'rotate(' + S.v5.rot + 'deg)'; } done(); return; }
+  S.v5.spinning = true; if (btn) btn.disabled = true;
+  if (g) { g.style.transition = 'transform 3s cubic-bezier(.15,.7,.15,1)'; g.style.transform = 'rotate(' + S.v5.rot + 'deg)'; }
+  setTimeout(done, 3100);
+}
+function v5IcsEsc(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function v5Fold(line) { var out = ''; while (line.length > 73) { out += line.slice(0, 73) + '\r\n '; line = line.slice(73); } return out + line; }
+function v5Ics() {
+  var now = new Date(), stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z'), n0 = S.decideBy ? +S.decideBy : 7, pv = S.priv === 'p';
+  var link = location.href.split('#')[0];
+  var items = [
+    [n0, Lx('Decide today, or choose a smaller step', 'Decide hoy o elige un paso más pequeño'), Lx('Read my reason card. Decide, or pick one smaller step.', 'Leer mi tarjeta de razón. Decidir o elegir un paso más pequeño.')],
+    [n0 + 7, Lx('How is my decision going?', '¿Cómo va mi decisión?'), Lx('Check it against my reason card. Notice what is working.', 'Compararlo con mi tarjeta de razón. Notar qué funciona.')],
+    [n0 + 30, Lx('Was it good enough?', '¿Fue suficientemente bueno?'), Lx('Judge it by what I knew at the time, not only by how it turned out.', 'Juzgarlo por lo que sabía en ese momento, no solo por cómo resultó.')]
+  ];
+  var out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EID//Decision follow-ups//EN', 'CALSCALE:GREGORIAN'];
+  items.forEach(function (it, i) {
+    var day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + it[0]), nxt = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
+    var title = pv ? it[1] : Lx('Come back to my decision', 'Volver a mi decisión');
+    var desc = pv ? it[2] + (S.step ? ' ' + Lx('My step: ', 'Mi paso: ') + S.step.slice(0, 140) + '.' : '') + ' ' + link : Lx('A calm look at where I am.', 'Una mirada tranquila a dónde estoy.');
+    out.push('BEGIN:VEVENT', 'UID:eid-decision-' + stamp + '-' + i + '@eid', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + ymd(day), 'DTEND;VALUE=DATE:' + ymd(nxt), v5Fold('SUMMARY:' + v5IcsEsc(title)), v5Fold('DESCRIPTION:' + v5IcsEsc(desc)), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + v5IcsEsc(title), 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT');
+  });
+  out.push('END:VCALENDAR');
+  var blob = new Blob([out.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'my-decision-checkins.ics'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  toast(Lx('Calendar file ready. Open it to add the three check-ins.', 'Archivo de calendario listo. Ábrelo para añadir los tres seguimientos.'));
+}
+var _v5Render = render; render = function () { _v5Render(); v5Bind(); v5SpinOut(); };
+
+/* ---------- PDF helpers ---------- */
+var v5PK = {}, v5Cur = 'open';
+function v5PdfInit(doc) {
+  v5PK = { 1: 'open' }; v5Cur = 'open';
+  var orig = doc.addPage.bind(doc);
+  doc.addPage = function () { var r = orig.apply(doc, arguments); v5PK[doc.getNumberOfPages()] = v5Cur; return r; };
+}
+function v5Mark(k) { v5Cur = k; }
+function v5DrawStrip(doc, W, H, M, i) {
+  var key = v5PK[i] || 'open', e = V5_SIDE[key] || V5_SIDE.open, es = LANG === 'es';
+  var means = es ? e[2] : e[0], next = es ? e[3] : e[1];
+  var reach = v5Care() ? Lx('If you may be in danger, call your local emergency number. Free helplines: findahelpline.com', 'Si puedes estar en peligro, llama a tu número de emergencias. Líneas gratuitas: findahelpline.com')
+    : v5Strong() ? Lx('It feels heavy. Talking to someone can help. Free helplines: findahelpline.com', 'Se siente pesado. Hablar con alguien puede ayudar. Líneas gratuitas: findahelpline.com')
+    : Lx('If overthinking is hurting your work, sleep or relationships, a professional can help. Free helplines: findahelpline.com', 'Si darle vueltas está afectando tu trabajo, sueño o relaciones, un profesional puede ayudar. Líneas gratuitas: findahelpline.com');
+  var y0 = H - 112, h = 62, w = W - M * 2, cw = (w - 20 - 24) / 3;
+  doc.setFillColor(255, 247, 239); doc.setDrawColor(236, 201, 160); doc.setLineWidth(0.6);
+  doc.roundedRect(M, y0, w, h, 4, 4, 'FD');
+  [[Lx('What this means', 'Qué significa'), means], [Lx('What to try next', 'Qué probar ahora'), next], [Lx('When to reach out', 'Cuándo pedir ayuda'), reach]].forEach(function (c, ci) {
+    var x = M + 10 + ci * (cw + 12);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7.6); doc.setTextColor(90, 58, 26);
+    doc.text(pdfSafe(c[0]).toUpperCase(), x, y0 + 12);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8); doc.setTextColor(30, 45, 31);
+    doc.text(doc.splitTextToSize(pdfSafe(c[1]), cw).slice(0, 5), x, y0 + 23);
+  });
+}
+function v5PdfFig(doc, x, y, s, pose) {
+  doc.setDrawColor(59, 110, 77); doc.setLineWidth(1.5);
+  doc.circle(x + 30 * s, y + 12 * s, 8 * s, 'S');
+  (V5_PL[pose] || V5_PL.stand).forEach(function (l) { doc.line(x + l[0] * s, y + l[1] * s, x + l[2] * s, y + l[3] * s); });
+  doc.setLineWidth(0.8);
+}
+
 document.addEventListener('DOMContentLoaded',init);
 
 </script>

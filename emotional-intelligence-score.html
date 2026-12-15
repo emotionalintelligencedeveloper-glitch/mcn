@@ -200,6 +200,30 @@
     .srcbox { margin-top: 18px; }
     .srcbox ul { margin: 4px 0 8px 18px; }
     .srcbox li { font-size: 13px; color: var(--muted); margin-bottom: 6px; line-height: 1.5; }
+
+    /* v5 */
+    .v5d { margin-top: 12px; border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 10px 14px; background: var(--brand-light); }
+    .v5d summary { cursor: pointer; color: var(--teal-dark); font-size: 15px; }
+    .v5d .v5p { font-size: 14px; color: var(--muted); margin: 8px 0; }
+    .v5d .field-label { margin-top: 10px; display: block; }
+    .v5d select, .v5d input[type=text], .v5ta { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; color: var(--text); }
+    .v5ta { resize: vertical; line-height: 1.5; margin: 8px 0; }
+    .v5card { white-space: pre-wrap; font: inherit; font-size: 14px; background: #fff; border: 2px dashed var(--brand-mid); border-radius: var(--radius-md); padding: 12px 14px; margin: 12px 0 8px; color: var(--text); }
+    .v5-wheel { max-width: 220px; margin: 8px auto 0; }
+    .v5-wheel-svg { width: 100%; height: auto; display: block; }
+    .v5-res { display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 10px 14px; margin-top: 10px; }
+    .v5-fig { width: 46px; height: 62px; flex: 0 0 auto; color: var(--brand); }
+    .v5-fig svg { width: 100%; height: 100%; }
+    .v5-res p { font-size: 15px; color: var(--text); }
+    .check[hidden] { display: none; }
+    .v5-opts { margin: 6px 0 8px; }
+    .v5-support { margin-top: 14px; background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 12px 14px; font-size: 14px; color: var(--muted); }
+    .v5-support[hidden] { display: none; }
+    .v5-support p { margin-bottom: 8px; }
+    .v5-gift { background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 12px 14px; margin: 14px auto 0; max-width: 480px; font-size: 14px; color: var(--muted); text-align: center; }
+    .v5-gift p { margin-bottom: 6px; }
+    .v5-gt { color: var(--brand); font-size: 1rem; }
+    .v5-gl { font-style: italic; color: var(--text); }
     .nextbox { margin-top: 16px; background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 14px 16px; }
     .nextbox h3 { font-weight: normal; color: var(--brand); font-size: 1.05rem; }
     .nextbox p { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
@@ -329,6 +353,12 @@
         <div class="score-headline" id="scoreHeadline"></div>
         <div class="score-summary" id="scoreSummary"></div>
         <p class="selfnote" data-i18n>This score shows how you see yourself right now. It is a self-reflection snapshot, not a validated or clinical test, and it can change with mood, sleep and stress.</p>
+        <details class="srcbox v5d" style="text-align:left;">
+          <summary data-i18n>How to read this number</summary>
+          <p class="v5p" data-i18n>This number is how you see yourself today. Mood, sleep and stress can move it. Differences of a few points between areas are not meaningful.</p>
+          <p class="v5p" data-i18n>Self-rated tests are good for self-reflection. They are not the same as tests that score how well you handle real emotional tasks. A trusted person's view can add what a self-rating misses.</p>
+          <p class="v5p"><a href="https://opm.gov/policy-data-oversight/assessment-and-selection/other-assessment-methods/emotional-intelligence-tests" target="_blank" rel="noopener">U.S. Office of Personnel Management: emotional intelligence tests</a></p>
+        </details>
       </div>
 
       <div class="duo">
@@ -356,6 +386,14 @@
         <div class="stmt grow" id="stmtGrow"></div>
       </div>
 
+      <details class="srcbox v5d" id="v5Other">
+        <summary data-i18n>See yourself through someone else's eyes</summary>
+        <p class="v5p" data-i18n>A self-rating shows how you see yourself. Ask one person you trust if three of your strongest statements sound like you.</p>
+        <textarea id="v5OtherTxt" class="v5ta" readonly rows="8" aria-label="Message"></textarea>
+        <div class="btn-row"><button type="button" class="btn btn-outline" data-v5copy="other" data-i18n>Copy message</button></div>
+        <p class="v5p" data-i18n>You can add a page to the PDF to write down what they say.</p>
+      </details>
+
       <div class="btn-row">
         <button type="button" class="btn btn-outline" id="r2Back" data-i18n>Back</button>
         <button type="button" class="btn btn-primary" id="r2Next" data-i18n>Next: your 7 day plan</button>
@@ -369,13 +407,39 @@
       <div class="plan" id="planBox"></div>
       <button type="button" class="listen" id="listenPlan" ><span aria-hidden="true">&#128266;</span> <span data-i18n>Listen to my plan</span></button>
 
+      <details class="srcbox v5d">
+        <summary data-i18n>My EI card</summary>
+        <label class="field-label" for="v5Habit" data-i18n>My one habit</label>
+        <select id="v5Habit"></select>
+        <label class="field-label" for="v5When" data-i18n>When I will do it</label>
+        <input type="text" id="v5When" maxlength="60" placeholder="For example: after breakfast" data-i18n-ph="For example: after breakfast" />
+        <label class="field-label" for="v5Stress" data-i18n>When I am stressed, I will</label>
+        <select id="v5Stress"></select>
+        <pre class="v5card" id="v5CardTxt"></pre>
+        <div class="btn-row"><button type="button" class="btn btn-outline" data-v5copy="card" data-i18n>Copy my card</button></div>
+        <p class="v5p" data-i18n>Your words stay on this page. They are not saved or sent anywhere.</p>
+      </details>
+
+      <details class="srcbox v5d">
+        <summary data-i18n>Reminders for my plan</summary>
+        <p class="v5p" data-i18n>Get a calendar file with one small reminder a day for 7 days, and one more in 4 weeks to retake the quiz.</p>
+        <div class="btn-row"><button type="button" class="btn btn-outline" id="v5IcsBtn" data-i18n>Add my plan to my calendar</button></div>
+        <p class="v5p" data-i18n>On a shared device the reminders stay plain and do not name your habit.</p>
+      </details>
+
+      <details class="srcbox v5d" id="v5SpinWrap">
+        <summary data-i18n>Spin for a wellbeing moment</summary>
+        <p class="v5p" data-i18n>A small prompt, different each spin. Just for you.</p>
+        <div id="v5SpinBox"></div>
+      </details>
+
       <div class="section-label" data-i18n>Words to know</div>
       <dl class="words" id="wordsBox"></dl>
 
       <details class="srcbox">
         <summary data-i18n>Where this comes from (sources)</summary>
         <ul id="srcList"></ul>
-        <p class="note" data-i18n>Reviewed November 2026. The lessons are short summaries of research ideas, not medical advice.</p>
+        <p class="note" data-i18n>Reviewed December 2026. The lessons are short summaries of research ideas, not medical advice.</p>
       </details>
 
       <div class="section-label" data-i18n>Save and share</div>
@@ -383,6 +447,12 @@
         <input type="checkbox" id="privPdf" />
         <span><b data-i18n>Make my PDF private</b><small data-i18n>No logo, website or name on it, and a plain file name. Good if others may see your downloads.</small></span>
       </label>
+      <div class="v5-opts">
+        <label class="check" for="v5oCard"><input type="checkbox" id="v5oCard" /><span><b data-i18n>Add my EI card as a cut-out page</b></span></label>
+        <label class="check" for="v5oOther"><input type="checkbox" id="v5oOther" /><span><b data-i18n>Add a page to write what a trusted person says about me</b></span></label>
+        <label class="check" for="v5oTalk"><input type="checkbox" id="v5oTalk" /><span><b data-i18n>Add a "Talk about it" page for a partner, friend or manager</b></span></label>
+        <label class="check" for="v5oSpin" id="v5oSpinRow" hidden><input type="checkbox" id="v5oSpin" /><span><b data-i18n>Add my spin prompt to the PDF</b></span></label>
+      </div>
       <div class="btn-row">
         <button type="button" class="btn btn-outline" id="r3Back" data-i18n>Back</button>
         <button type="button" class="btn btn-primary" id="pdfBtn" data-i18n>Download PDF report</button>
@@ -391,6 +461,7 @@
       </div>
 
       <div class="nextbox" id="nextBox" hidden></div>
+      <div class="v5-support" id="v5Support" hidden></div>
 
       <p class="note" data-i18n>This quiz is for reflection, not a diagnosis. If life feels heavy right now, you do not have to carry it alone. You can find a helpline in your country with the Find a helpline link below.</p>
     </div>
@@ -415,6 +486,7 @@
       <a class="btn btn-share" id="tgShare" target="_blank" rel="noopener">Telegram</a>
       <a class="btn btn-share" id="emShare" rel="noopener" data-i18n>Email</a>
     </div>
+    <div class="v5-gift" id="v5Gift" style="display:none;" aria-live="polite"></div>
     <p class="footer-credit"><span data-i18n>Created by</span> <a class="footer-link" href="https://emotionalintelligencedeveloper.com/">Emotional Intelligence Developer</a></p>
   </footer>
 
@@ -491,6 +563,8 @@ var EQ_ES_STR = {
 
 
 Object.assign(EQ_ES_STR, {"What Is Your Emotional Intelligence Score?": "¿Cuál es tu puntuación de inteligencia emocional?", "Answer 20 short questions and see how you do in four areas. You also learn something small along the way.": "Responde 20 preguntas cortas y mira cómo te va en cuatro áreas. También aprendes algo pequeño por el camino.", "About 4 minutes": "Unos 4 minutos", "Free": "Gratis", "Private by default": "Privado por defecto", "Welcome back": "Te damos la bienvenida otra vez", "Forget my saved results": "Olvidar mis resultados guardados", "How it works": "Cómo funciona", "1. Tap an answer": "1. Toca una respuesta", "One question at a time": "Una pregunta a la vez", "2. Learn a little": "2. Aprende un poco", "A quick tip after each area": "Un consejo rápido tras cada área", "3. Get your plan": "3. Recibe tu plan", "Your areas, a 7 day plan and a PDF": "Tus áreas, un plan de 7 días y un PDF", "There are no right or wrong answers. Think about how you have been lately and pick what feels most true. This is a self-reflection snapshot, not a clinical test.": "No hay respuestas correctas ni incorrectas. Piensa en cómo has estado últimamente y elige lo que sientas más cierto. Es una foto de autorreflexión, no una prueba clínica.", "Your first name (optional, used on your results and PDF)": "Tu nombre (opcional, se usa en tus resultados y en el PDF)", "Emotional Intelligence Developer logo": "Logotipo de Emotional Intelligence Developer", "Type your name": "Escribe tu nombre", "Keep my scores on this device (optional)": "Guardar mis puntuaciones en este dispositivo (opcional)", "Only the scores and the date are kept, never your name. Next time you can see how you have changed. Leave this off if others use this device.": "Solo se guardan las puntuaciones y la fecha, nunca tu nombre. La próxima vez podrás ver cómo has cambiado. Déjalo sin marcar si otras personas usan este dispositivo.", "Start the quiz": "Empezar el cuestionario", "Listen to this question": "Escuchar esta pregunta", "Listen to this lesson": "Escuchar esta lección", "Listen to my plan": "Escuchar mi plan", "Read each option and tap the one that feels most true for you lately. The order changes every time.": "Lee cada opción y toca la que sientas más cierta últimamente. El orden cambia cada vez.", "Back": "Atrás", "Skip this one": "Saltar esta", "OUT OF 100": "DE 100", "This score shows how you see yourself right now. It is a self-reflection snapshot, not a validated or clinical test, and it can change with mood, sleep and stress.": "Esta puntuación muestra cómo te ves ahora mismo. Es una foto de autorreflexión, no una prueba validada ni clínica, y puede cambiar con el ánimo, el sueño y el estrés.", "Your strongest area": "Tu área más fuerte", "Best area to grow": "La mejor área para crecer", "Next: your four areas": "Siguiente: tus cuatro áreas", "Your four areas (tap \"Learn more\" to open each one)": "Tus cuatro áreas (toca \"Saber más\" para abrir cada una)", "Your answers in your own words": "Tus respuestas con tus propias palabras", "Next: your 7 day plan": "Siguiente: tu plan de 7 días", "Words to know": "Palabras clave", "Where this comes from (sources)": "De dónde viene esto (fuentes)", "Reviewed November 2026. The lessons are short summaries of research ideas, not medical advice.": "Revisado en noviembre de 2026. Las lecciones son resúmenes breves de ideas de investigación, no consejo médico.", "Save and share": "Guarda y comparte", "Make my PDF private": "Hacer mi PDF privado", "No logo, website or name on it, and a plain file name. Good if others may see your downloads.": "Sin logotipo, sitio web ni nombre, y con un nombre de archivo sencillo. Útil si otras personas pueden ver tus descargas.", "Download PDF report": "Descargar informe en PDF", "Copy my score": "Copiar mi puntuación", "Retake quiz": "Repetir el cuestionario", "This quiz is for reflection, not a diagnosis. If life feels heavy right now, you do not have to carry it alone. You can find a helpline in your country with the Find a helpline link below.": "Este cuestionario es para reflexionar, no es un diagnóstico. Si la vida se siente pesada ahora mismo, no tienes que cargarla a solas. Puedes encontrar una línea de ayuda en tu país con el enlace \"Encuentra una línea de ayuda\" de abajo.", "This platform is free for everyone. If it helped you, consider supporting it on Patreon.": "Esta plataforma es gratis para todo el mundo. Si te ayudó, considera apoyarla en Patreon.", "♥ Support this tool": "♥ Apoya esta herramienta", "More free tools": "Más herramientas gratis", "Recommended audio books": "Audiolibros recomendados", "Help": "Ayuda", "Find a helpline": "Encuentra una línea de ayuda", "Created by": "Creado por", "Copy link": "Copiar enlace", "Email": "Correo", "Created by Clive Ngwenya (M.C.N) for": "Creado por Clive Ngwenya (M.C.N) para", ". Free to use under the MIT License.": ". De uso libre bajo la Licencia MIT.", "For reflection and self-support only. Not medical or crisis advice.": "Solo para reflexión y apoyo personal. No es consejo médico ni de crisis.", "Last time ({d}) your overall score was {s} out of 100. Take the quiz again to see your then and now.": "La última vez ({d}) tu puntuación total fue {s} de 100. Haz el cuestionario otra vez para ver tu antes y ahora.", "Listening is not supported on this device.": "Este dispositivo no admite la lectura en voz alta.", "Nice start. One area done.": "Buen comienzo. Una área hecha.", "Halfway there. Two areas done.": "Vas por la mitad. Dos áreas hechas.", "One area left. You are nearly there.": "Solo falta una área. Ya casi llegas.", "All four areas done. Your results are next.": "Las cuatro áreas hechas. Ahora vienen tus resultados.", "Please tap an answer, or choose Skip this one.": "Toca una respuesta o elige \"Saltar esta\".", "To get your score we need at least 3 answers in each area. Tap Back to answer a few of the ones you skipped.": "Para darte tu puntuación necesitamos al menos 3 respuestas en cada área. Toca Atrás para responder algunas de las que saltaste.", "Your answers show very strong emotional skills": "Tus respuestas muestran habilidades emocionales muy fuertes", "Your answers show strong emotional skills": "Tus respuestas muestran habilidades emocionales fuertes", "Your answers show a solid base to build on": "Tus respuestas muestran una buena base para seguir construyendo", "Your answers show you are building your emotional skills": "Tus respuestas muestran que estás desarrollando tus habilidades emocionales", "Your answers show plenty of room to grow, and that is good news": "Tus respuestas muestran mucho margen para crecer, y eso es una buena noticia", "a little higher": "un poco más alta", "a little lower": "un poco más baja", "about the same": "casi igual", "Then and now": "Antes y ahora", "then": "antes", "now": "ahora", "Compared with {d}. Overall: {a} then, {b} now.": "En comparación con el {d}. Total: {a} antes, {b} ahora.", "Scores move with mood, sleep and stress, so this is a snapshot and not a ranking. Coming back to check in again is a skill in itself. Well done.": "Las puntuaciones cambian con el ánimo, el sueño y el estrés, así que esto es una foto y no una clasificación. Volver a revisarte ya es una habilidad en sí. Bien hecho.", "Thank you for answering honestly. If things feel heavy right now, please think about talking to someone you trust, or a helpline in your country. You do not have to carry it alone.": "Gracias por responder con sinceridad. Si las cosas se sienten pesadas ahora mismo, piensa en hablar con alguien de confianza o con una línea de ayuda de tu país. No tienes que cargarlo a solas.", "If you ever want to talk to someone, free help is available in most countries.": "Si alguna vez quieres hablar con alguien, hay ayuda gratuita en la mayoría de los países.", "Your strongest statements": "Tus afirmaciones más fuertes", "Statements to grow": "Afirmaciones para crecer", "No statements at Usually or Almost always this time. That is okay, and it shows where to start.": "Esta vez ninguna afirmación llegó a \"Por lo general\" o \"Casi siempre\". Está bien, y muestra por dónde empezar.", "Everything you answered was at Usually or Almost always. Lovely. Keep doing what you are doing.": "Todo lo que respondiste fue \"Por lo general\" o \"Casi siempre\". Qué bien. Sigue así.", "Where to go next": "A dónde ir después", "Your PDF is ready. Here are some free things to try next.": "Tu PDF está listo. Aquí tienes algunas cosas gratuitas para probar después.", "Saved results removed from this device.": "Resultados guardados eliminados de este dispositivo.", "Choose how true it is for you, from rarely to almost always.": "Elige qué tan cierto es para ti, de casi nunca a casi siempre.", "Need to talk to someone right now?": "¿Necesitas hablar con alguien ahora mismo?", "If you feel overwhelmed or unsafe, please reach out to someone you trust or a helpline in your country. Free help in most countries: findahelpline.com. If you are in immediate danger, call your local emergency number.": "Si te sientes desbordado o en peligro, acude a alguien de confianza o a una línea de ayuda de tu país. Ayuda gratuita en la mayoría de los países: findahelpline.com. Si estás en peligro inmediato, llama al número de emergencias de tu zona.", "Your four areas in more depth": "Tus cuatro áreas con más detalle", "Sources": "Fuentes", "Page {p} of {n}": "Página {p} de {n}"});
+
+Object.assign(EQ_ES_STR, {"How to read this number":"Cómo leer este número","This number is how you see yourself today. Mood, sleep and stress can move it. Differences of a few points between areas are not meaningful.":"Este número es cómo te ves hoy. El ánimo, el sueño y el estrés pueden moverlo. Las diferencias de unos pocos puntos entre áreas no son significativas.","Self-rated tests are good for self-reflection. They are not the same as tests that score how well you handle real emotional tasks. A trusted person's view can add what a self-rating misses.":"Las pruebas de autoevaluación sirven para reflexionar. No son lo mismo que las pruebas que miden qué tan bien manejas tareas emocionales reales. La mirada de una persona de confianza puede añadir lo que una autoevaluación no ve.","See yourself through someone else's eyes":"Mírate a través de los ojos de otra persona","A self-rating shows how you see yourself. Ask one person you trust if three of your strongest statements sound like you.":"Una autoevaluación muestra cómo te ves. Pregunta a una persona de confianza si tres de tus afirmaciones más fuertes suenan a ti.","Copy message":"Copiar mensaje","You can add a page to the PDF to write down what they say.":"Puedes añadir una página al PDF para escribir lo que te diga.","Hi, I took a short quiz about how I handle emotions. Could you tell me honestly if these sound like me?":"Hola, hice un cuestionario corto sobre cómo manejo las emociones. ¿Me dices con sinceridad si esto suena a mí?","There are no wrong answers. It helps me see what I might miss. Thank you.":"No hay respuestas incorrectas. Me ayuda a ver lo que quizá se me escapa. Gracias.","My EI card":"Mi tarjeta de IE","My one habit":"Mi hábito","When I will do it":"Cuándo lo haré","For example: after breakfast":"Por ejemplo: después del desayuno","When I am stressed, I will":"Cuando esté estresado o estresada, haré esto","take three slow breaths (in for 4, out for 6)":"tomar tres respiraciones lentas (inspirar contando 4, espirar contando 6)","say \"I need a minute\" and step away":"decir \"necesito un minuto\" y alejarme un momento","name the feeling in one exact word":"nombrar la emoción con una palabra exacta","go for a five minute walk":"salir a caminar cinco minutos","Area I am growing":"Área en la que estoy creciendo","My strongest area":"Mi área más fuerte","Three slow breaths":"Tres respiraciones lentas","In for 4, out for 6.":"Inspira contando 4, espira contando 6.","Copy my card":"Copiar mi tarjeta","Your words stay on this page. They are not saved or sent anywhere.":"Tus palabras se quedan en esta página. No se guardan ni se envían a ningún lugar.","Reminders for my plan":"Recordatorios para mi plan","Get a calendar file with one small reminder a day for 7 days, and one more in 4 weeks to retake the quiz.":"Recibe un archivo de calendario con un pequeño recordatorio al día durante 7 días, y otro en 4 semanas para repetir el cuestionario.","Add my plan to my calendar":"Añadir mi plan a mi calendario","On a shared device the reminders stay plain and do not name your habit.":"En un dispositivo compartido, los recordatorios son neutros y no nombran tu hábito.","EI habit, day ":"Hábito de IE, día ","Check in with myself":"Hablar conmigo","A small, calm check-in.":"Un momento tranquilo para mí.","Retake the EI quiz":"Repetir el cuestionario de IE","Four weeks on. Retake the quiz and see your then and now.":"Han pasado cuatro semanas. Repite el cuestionario y mira tu antes y ahora.","Calendar file ready. Open it to add the reminders.":"Archivo de calendario listo. Ábrelo para añadir los recordatorios.","Spin for a wellbeing moment":"Gira para un momento de bienestar","A small prompt, different each spin. Just for you.":"Una pequeña idea, distinta en cada giro. Solo para ti.","Spin":"Girar","Spin again":"Girar otra vez","Add my EI card as a cut-out page":"Añadir mi tarjeta de IE como página para recortar","Add a page to write what a trusted person says about me":"Añadir una página para escribir lo que dice de mí una persona de confianza","Add a \"Talk about it\" page for a partner, friend or manager":"Añadir una página \"Hablarlo\" para una pareja, amistad o jefe","Add my spin prompt to the PDF":"Añadir mi idea del giro al PDF","Copied.":"Copiado.","This tool is free because people like you keep it going. If it helped, consider supporting it on Patreon.":"Esta herramienta es gratis gracias a personas como tú. Si te ayudó, considera apoyarla en Patreon.","Support this tool":"Apoya esta herramienta","Thank you for sharing":"Gracias por compartir","You helped this tool and the people you share it with grow and get wellbeing support.":"Has ayudado a esta herramienta y a las personas con quienes la compartes a crecer y recibir apoyo para su bienestar.","You have shared this tool {n} times. Thank you.":"Has compartido esta herramienta {n} veces. Gracias.","Someone out there may find a calm next step because of you.":"Alguien por ahí puede encontrar un paso tranquilo gracias a ti.","Small habits add up. Thank you for helping others start.":"Los pequeños hábitos se suman. Gracias por ayudar a otras personas a empezar.","Slow breath: in for 4, out for 6. Well done for caring.":"Respira despacio: 4 al inspirar, 6 al espirar. Bien por preocuparte.","Passing this on is a kind act. Kindness spreads quietly.":"Compartir esto es un acto amable. La amabilidad se contagia en silencio.","You do not have to be perfect at this. Trying counts.":"No tienes que hacerlo perfecto. Intentarlo cuenta.","Thank you for helping this free tool reach people who may need it.":"Gracias por ayudar a que esta herramienta gratuita llegue a quienes la necesiten.","Being heard helps. Thank you for being someone who listens.":"Que te escuchen ayuda. Gracias por ser alguien que escucha.","Your care counts. Take a moment to rest today.":"Tu cuidado cuenta. Tómate un momento para descansar hoy.","Name one feeling right now with an exact word.":"Nombra una emoción ahora mismo con una palabra exacta.","Ask someone \"How are you really?\" and wait for the full answer.":"Pregunta a alguien \"¿Cómo estás de verdad?\" y espera la respuesta completa.","Take three slow breaths: in for 4, out for 6.":"Toma tres respiraciones lentas: inspira contando 4, espira contando 6.","Thank someone for one specific thing today.":"Da las gracias a alguien por algo concreto hoy.","Before you reply to the next message, count to ten.":"Antes de responder al próximo mensaje, cuenta hasta diez.","Say one need out loud today, kindly and clearly.":"Di una necesidad en voz alta hoy, con amabilidad y claridad.","Notice where stress sits in your body and soften that spot.":"Fíjate dónde se queda el estrés en tu cuerpo y suaviza ese punto.","Be proud of one moment today when you stayed steady.":"Siéntete orgullosa u orgulloso de un momento de hoy en que te mantuviste firme.","Reviewed December 2026. The lessons are short summaries of research ideas, not medical advice.":"Revisado en diciembre de 2026. Las lecciones son resúmenes breves de ideas de investigación, no consejo médico.","What this means":"Qué significa","What to try next":"Qué puedo intentar ahora","When to reach out":"Cuándo pedir ayuda","This score is how you see yourself today. It is a snapshot, not a verdict.":"Esta puntuación es cómo te ves hoy. Es una foto del momento, no un veredicto.","Pick one habit from your plan and try it for a week.":"Elige un hábito de tu plan y pruébalo durante una semana.","Each area shows habits you can practise. A lower score shows where small steps help most.":"Cada área muestra hábitos que puedes practicar. Una puntuación más baja indica dónde ayudan más los pasos pequeños.","Read the \"Try this\" line for your growth area and do only that.":"Lee la línea \"Prueba esto\" de tu área de crecimiento y haz solo eso.","A small action done often beats a big plan. Tick each day as you go.":"Una acción pequeña repetida vale más que un gran plan. Marca cada día a medida que avanzas.","Do day 1 today, even if it takes one minute.":"Haz el día 1 hoy, aunque te lleve un minuto.","Your card is a reminder for a hard moment.":"Tu tarjeta es un recordatorio para un momento difícil.","Keep it where you will see it, or take a photo of it.":"Guárdala donde la veas, o hazle una foto.","Other people see you differently, and that helps you spot blind spots.":"Otras personas te ven de otra manera, y eso ayuda a descubrir puntos ciegos.","Ask one person you trust and write down what they say.":"Pregunta a una persona de confianza y anota lo que diga.","A talk is easier with a few questions ready.":"Una conversación es más fácil con algunas preguntas preparadas.","Pick one question and ask it when you are both calm.":"Elige una pregunta y hazla cuando ambas personas estén tranquilas.","Other free tools go deeper on one area.":"Otras herramientas gratuitas profundizan en un área.","Pick one tool, not all of them.":"Elige una herramienta, no todas.","These sources are where the ideas come from.":"Estas fuentes son de donde vienen las ideas.","Read one if you are curious.":"Lee una si tienes curiosidad.","Your answers suggest things may feel heavy right now. Please think about talking to someone you trust, or a helpline in your country.":"Tus respuestas sugieren que las cosas pueden sentirse pesadas ahora. Por favor, piensa en hablar con alguien de confianza o con una línea de ayuda de tu país.","If their answer hurts, pause and come back to it later. You do not have to act on it today.":"Si su respuesta duele, haz una pausa y vuelve a ella más tarde. No tienes que actuar hoy.","If a talk feels unsafe, you do not have to have it. Free help: findahelpline.com.":"Si una conversación no te parece segura, no tienes que tenerla. Ayuda gratuita: findahelpline.com.","If things feel heavy, talk to someone you trust. findahelpline.com lists free help in most countries.":"Si las cosas se sienten pesadas, habla con alguien de confianza. findahelpline.com muestra ayuda gratuita en la mayoría de los países.","A wellbeing moment":"Un momento de bienestar","Cut along the dashed line and keep it where you will see it.":"Recorta por la línea de puntos y guárdala donde la veas.","What a trusted person says about me":"Lo que dice de mí una persona de confianza","Ask one person you trust: \"Does this sound like me?\" Write what they say. Their view is one view, not a verdict.":"Pregunta a una persona de confianza: \"¿Esto suena a mí?\" Anota lo que diga. Su mirada es una mirada, no un veredicto.","Their answer:":"Su respuesta:","What surprised me:":"Lo que me sorprendió:","Talk about it":"Hablarlo","How to start: \"I took a quiz about how I handle emotions and I would like your honest view. Is now a good time?\"":"Cómo empezar: \"Hice un cuestionario sobre cómo manejo las emociones y me gustaría tu opinión sincera. ¿Es buen momento?\"","Where do you see me at my best when things are tense?":"¿Dónde me ves en mi mejor versión cuando hay tensión?","What is one thing I do that helps you feel heard?":"¿Qué es algo que hago que te ayuda a sentirte escuchado o escuchada?","What is one thing you wish I did differently? Please say it kindly.":"¿Qué es algo que te gustaría que hiciera de otra manera? Dilo con cariño, por favor."});
 
 var EQ_ES_AREAS = { 'Self-Awareness': 'Autoconciencia', 'Empathy': 'Empatía', 'Regulation': 'Regulación', 'Communication': 'Comunicación' };
 
@@ -1305,8 +1379,10 @@ var EQ_SOURCES = [
   'Lieberman, M. D., Eisenberger, N. I., Crockett, M. J., Tom, S. M., Pfeifer, J. H., & Way, B. M. (2007). Putting feelings into words: Affect labeling disrupts amygdala activity in response to affective stimuli. Psychological Science, 18(5), 421-428.',
   'Zaki, J. (2014). Empathy: A motivated account. Psychological Bulletin, 140(6), 1608-1647. Also Zaki, J. (2019). The War for Kindness. Crown.',
   'Zaccaro, A., Piarulli, A., Laurino, M., et al. (2018). How breath-control can change your life: A systematic review on psycho-physiological correlates of slow breathing. Frontiers in Human Neuroscience, 12, 353.',
-  'Gottman, J. M., & Levenson, R. W. (2000). The timing of divorce: Predicting when a couple will divorce over a 14-year period. Journal of Marriage and Family, 62(3), 737-745.',
-  'Petrides, K. V., Mikolajczak, M., Mavroveli, S., Sanchez-Ruiz, M.-J., Furnham, A., & Perez-Gonzalez, J.-C. (2016). Developments in trait emotional intelligence research. Emotion Review, 8(4), 335-341. (Self-rated emotional intelligence reflects how people see themselves, which is why this quiz is a reflection tool and not a test.)'
+  'Carrere, S., & Gottman, J. M. (1999). Predicting divorce among newlyweds from the first three minutes of a marital conflict discussion. Family Process, 38(3), 293-301.',
+  'Petrides, K. V., Mikolajczak, M., Mavroveli, S., Sanchez-Ruiz, M.-J., Furnham, A., & Perez-Gonzalez, J.-C. (2016). Developments in trait emotional intelligence research. Emotion Review, 8(4), 335-341. (Self-rated emotional intelligence reflects how people see themselves, which is why this quiz is a reflection tool and not a test.)',
+  'U.S. Office of Personnel Management. Emotional intelligence tests (self-report and ability measures). opm.gov/policy-data-oversight/assessment-and-selection/other-assessment-methods/emotional-intelligence-tests',
+  'Mortillaro, M., & Schlegel, K. (2023). Embracing the emotion in emotional intelligence measurement: Insights from emotion theory and research. Journal of Intelligence, 11(11), 210.'
 ];
 
 /* Next tools, shown only after the PDF is downloaded. Two for the growth area and one for everyone. */
@@ -1468,7 +1544,7 @@ function eqShareLinks() {
   var msg = encodeURIComponent(plain);
   eqEl('waShare').href = 'https://wa.me/?text=' + msg + url;
   eqEl('fbShare').href = 'https://www.facebook.com/sharer/sharer.php?u=' + url;
-  eqEl('xShare').href = 'https://twitter.com/intent/tweet?text=' + msg + url;
+  eqEl('xShare').href = 'https://x.com/intent/post?text=' + msg + url;
   eqEl('liShare').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + url;
   eqEl('tgShare').href = 'https://t.me/share/url?url=' + url + '&text=' + msg;
   eqEl('emShare').href = 'mailto:?subject=' + encodeURIComponent(eqS('Emotional Intelligence Score Report')) + '&body=' + msg + url;
@@ -1519,17 +1595,80 @@ async function eqPdf() {
   var st = { y: m, m: m, w: pageW - m * 2, h: pageH };
   var dark = [18, 33, 43], muted = [74, 94, 104], teal = [30, 95, 93], brand = [42, 122, 120];
 
-  function need(h) { if (st.y + h > pageH - 54) { doc.addPage(); st.y = m; } }
+  function need(h) { if (st.y + h > pageH - 140) { doc.addPage(); st.y = m; } }
   function txt(t, size, style, color, lh, indent) {
     doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(color[0], color[1], color[2]);
     var lines = doc.splitTextToSize(t, st.w - (indent || 0));
     for (var i = 0; i < lines.length; i++) {
-      if (st.y > pageH - 54) { doc.addPage(); st.y = m; }
+      if (st.y > pageH - 140) { doc.addPage(); st.y = m; }
       doc.text(lines[i], st.m + (indent || 0), st.y);
       st.y += lh;
     }
   }
   function heading(t) { need(60); doc.setDrawColor(160, 200, 198); doc.setLineWidth(0.8); doc.line(m, st.y, pageW - m, st.y); st.y += 16; txt(t, 12, 'bold', teal, 16); }
+
+  var low7 = r.overall < 40;
+  var pk = { 1: 'top' }, curKey = 'top';
+  var _apdf = doc.addPage.bind(doc);
+  doc.addPage = function () { var res = _apdf.apply(null, arguments); pk[doc.getNumberOfPages()] = curKey; return res; };
+  function v5mark(k) { curKey = k; var pg = doc.getNumberOfPages(); if (pg > 1 && (st.y <= m + 1 || st.y < pageH * 0.6)) pk[pg] = k; }
+  function v5NewPage(k) { doc.addPage(); st.y = m; v5mark(k); }
+  function v5Strip(p) {
+    var lines = v5StripText(pk[p] || 'areas', low7);
+    var labels = [eqS('What this means'), eqS('What to try next'), eqS('When to reach out')];
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3);
+    var tw = st.w - 128;
+    var wr = lines.map(function (l) { return doc.splitTextToSize(l, tw).slice(0, 2); });
+    var h = 12; wr.forEach(function (a) { h += a.length * 10 + 4; });
+    var y0 = pageH - 46 - h;
+    doc.setFillColor(232, 246, 245); doc.setDrawColor(160, 200, 198); doc.setLineWidth(0.6);
+    doc.roundedRect(m, y0, st.w, h, 4, 4, 'FD');
+    var yy = y0 + 14;
+    wr.forEach(function (a, k) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(7.6); doc.setTextColor(brand[0], brand[1], brand[2]);
+      doc.text(labels[k].toUpperCase(), m + 10, yy);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3); doc.setTextColor(dark[0], dark[1], dark[2]);
+      doc.text(a, m + 118, yy);
+      yy += a.length * 10 + 4;
+    });
+  }
+  function v5Lines(n) { for (var k = 0; k < n; k++) { doc.setDrawColor(190, 205, 210); doc.setLineWidth(0.6); doc.line(m, st.y + 8, pageW - m, st.y + 8); st.y += 20; } }
+  function v5PdfExtras() {
+    if (V5.spun >= 0 && !low7 && v5Opt('v5oSpin')) {
+      need(90); heading(eqS('A wellbeing moment'));
+      eqPdfFig(doc, pageW - m - 60, st.y - 24, 0.55, V5_SPIN[V5.spun].p, brand);
+      txt(eqS(V5_SPIN[V5.spun].t), 10.5, 'italic', dark, 14, 0); st.y += 8;
+    }
+    if (v5Opt('v5oCard')) {
+      v5NewPage('card');
+      txt(eqS('My EI card'), 14, 'bold', teal, 20);
+      txt(eqS('Cut along the dashed line and keep it where you will see it.'), 9, 'italic', muted, 12); st.y += 10;
+      var rows = v5CardRows(), cw = 380, hh = 18;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+      var wrapped = rows.map(function (x) { var ls = doc.splitTextToSize(x[1], cw - 28); hh += 13 + ls.length * 13 + 6; return ls; });
+      doc.setDrawColor(brand[0], brand[1], brand[2]); doc.setLineWidth(1);
+      doc.setLineDashPattern([4, 3], 0); doc.roundedRect(m, st.y, cw, hh, 6, 6, 'S'); doc.setLineDashPattern([], 0);
+      var yy = st.y + 20;
+      rows.forEach(function (x, k) {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(muted[0], muted[1], muted[2]); doc.text(x[0].toUpperCase(), m + 14, yy); yy += 13;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(dark[0], dark[1], dark[2]); doc.text(wrapped[k], m + 14, yy); yy += wrapped[k].length * 13 + 6;
+      });
+      st.y += hh + 16;
+    }
+    if (v5Opt('v5oOther')) {
+      v5NewPage('other');
+      txt(eqS('What a trusted person says about me'), 14, 'bold', teal, 20); st.y += 4;
+      txt(eqS('Ask one person you trust: "Does this sound like me?" Write what they say. Their view is one view, not a verdict.'), 9.5, 'normal', dark, 13); st.y += 8;
+      v5Picks().forEach(function (x, i) { need(100); txt((i + 1) + '. ' + x.q, 10, 'bold', dark, 14); st.y += 2; txt(eqS('Their answer:'), 9, 'normal', muted, 12); v5Lines(2); st.y += 6; });
+      need(70); txt(eqS('What surprised me:'), 10, 'bold', dark, 14); v5Lines(2);
+    }
+    if (v5Opt('v5oTalk')) {
+      v5NewPage('talk');
+      txt(eqS('Talk about it'), 14, 'bold', teal, 20); st.y += 4;
+      txt(eqS('How to start: "I took a quiz about how I handle emotions and I would like your honest view. Is now a good time?"'), 9.5, 'italic', dark, 13); st.y += 8;
+      ['Where do you see me at my best when things are tense?', 'What is one thing I do that helps you feel heard?', 'What is one thing you wish I did differently? Please say it kindly.'].forEach(function (q, i) { need(90); txt((i + 1) + '. ' + eqS(q), 10, 'bold', dark, 14); v5Lines(2); st.y += 6; });
+    }
+  }
 
   /* header band */
   doc.setFillColor(232, 246, 245);
@@ -1620,7 +1759,7 @@ async function eqPdf() {
   st.y += 10;
 
   /* area detail and lessons */
-  doc.addPage(); st.y = m;
+  doc.addPage(); st.y = m; v5mark('areas');
   txt(eqS('Your four areas in more depth'), 14, 'bold', teal, 20);
   st.y += 4;
   EQ_AREAS.forEach(function (cat) {
@@ -1645,6 +1784,7 @@ async function eqPdf() {
   });
 
   /* plan */
+  v5mark('plan');
   need(200);
   eqPdfFig(doc, pageW - m - 70, st.y - 4, 0.6, 'cheer', brand);
   heading(eqS('Your 7 day starter plan: ') + eqArea(r.grow));
@@ -1663,7 +1803,10 @@ async function eqPdf() {
   EQ_AREAS.forEach(function (cat) { var w = EQ_DATA[cat].word; txt(w[0] + ': ' + w[1], 9.5, 'normal', dark, 12.5); st.y += 3; });
   st.y += 8;
 
+  v5PdfExtras();
+
   if (!priv) {
+    v5mark('next');
     need(130);
     txt(eqS('Where to go next'), 12, 'bold', teal, 16);
     eqNextList().forEach(function (n) {
@@ -1679,6 +1822,7 @@ async function eqPdf() {
     st.y += 8;
   }
 
+  v5mark('src');
   need(120);
   txt(eqS('Sources'), 10, 'bold', teal, 14);
   EQ_SOURCES.forEach(function (s) { txt(s, 8, 'normal', muted, 10.5); st.y += 2; });
@@ -1686,6 +1830,7 @@ async function eqPdf() {
   var pages = doc.getNumberOfPages();
   for (var p = 1; p <= pages; p++) {
     doc.setPage(p);
+    v5Strip(p);
     doc.setDrawColor(160, 200, 198); doc.setLineWidth(0.8);
     doc.line(m, pageH - 40, pageW - m, pageH - 40);
     doc.setFont('helvetica', 'italic'); doc.setFontSize(8.5); doc.setTextColor(86, 106, 114);
@@ -1696,10 +1841,217 @@ async function eqPdf() {
 
   var d = new Date();
   var stamp = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-  doc.save(priv ? ('my-notes-' + stamp + '.pdf') : eqS('emotional-intelligence-score-report.pdf'));
+  doc.save(priv ? 'my-notes.pdf' : eqS('emotional-intelligence-score-report.pdf'));
   eqPdfDone = true;
   eqRenderNext();
   eqToast('PDF downloaded!');
+}
+
+/* ================= UPGRADE v5 (EI score): card, other eyes, talk page, spin, reminders, strip, gift, support ================= */
+var V5 = { habit: 0, stress: 0, spun: -1, rot: 0, spinning: false, session: 0 };
+var V5_PATREON = 'https://patreon.com/clivengwenya';
+var V5_GIFTS = [
+  'Someone out there may find a calm next step because of you.',
+  'Small habits add up. Thank you for helping others start.',
+  'Slow breath: in for 4, out for 6. Well done for caring.',
+  'Passing this on is a kind act. Kindness spreads quietly.',
+  'You do not have to be perfect at this. Trying counts.',
+  'Thank you for helping this free tool reach people who may need it.',
+  'Being heard helps. Thank you for being someone who listens.',
+  'Your care counts. Take a moment to rest today.'
+];
+var V5_SPIN = [
+  { p: 'cheer', t: 'Name one feeling right now with an exact word.' },
+  { p: 'calm', t: 'Ask someone "How are you really?" and wait for the full answer.' },
+  { p: 'calm', t: 'Take three slow breaths: in for 4, out for 6.' },
+  { p: 'cheer', t: 'Thank someone for one specific thing today.' },
+  { p: 'think', t: 'Before you reply to the next message, count to ten.' },
+  { p: 'think', t: 'Say one need out loud today, kindly and clearly.' },
+  { p: 'calm', t: 'Notice where stress sits in your body and soften that spot.' },
+  { p: 'cheer', t: 'Be proud of one moment today when you stayed steady.' }
+];
+var V5_STRESS = ['take three slow breaths (in for 4, out for 6)', 'say "I need a minute" and step away', 'name the feeling in one exact word', 'go for a five minute walk'];
+
+function v5Priv() { return eqEl('saveOpt').checked; }
+function v5Low() { return eqScores().overall < 40; }
+function v5Picks() {
+  var arr = [];
+  EQ_QUESTIONS.forEach(function (q, i) { if (eqAnswers[i] !== null) arr.push({ i: i, v: eqAnswers[i], q: q.q }); });
+  arr.sort(function (a, b) { return b.v - a.v || a.i - b.i; });
+  return arr.slice(0, 3);
+}
+function v5Opt(id) { var e = eqEl(id); return !!(e && e.checked); }
+
+/* ---- card ---- */
+function v5CardRows() {
+  var r = eqScores(), wk = EQ_DATA[r.grow].week;
+  var when = (eqEl('v5When').value || '').trim();
+  return [
+    [eqS('Area I am growing'), eqArea(r.grow)],
+    [eqS('My one habit'), wk[V5.habit] || wk[0]],
+    [eqS('When I will do it'), when || '__________'],
+    [eqS('When I am stressed, I will'), eqS(V5_STRESS[V5.stress])],
+    [eqS('My strongest area'), eqArea(r.best)],
+    [eqS('Three slow breaths'), eqS('In for 4, out for 6.')]
+  ];
+}
+function v5CardText() { return eqS('My EI card') + '\n' + v5CardRows().map(function (x) { return x[0] + ': ' + x[1]; }).join('\n'); }
+function v5OtherText() {
+  var p = v5Picks();
+  return eqS('Hi, I took a short quiz about how I handle emotions. Could you tell me honestly if these sound like me?') + '\n' +
+    p.map(function (x, i) { return (i + 1) + '. ' + x.q; }).join('\n') + '\n' +
+    eqS('There are no wrong answers. It helps me see what I might miss. Thank you.');
+}
+function v5FillSelects() {
+  var r = eqScores(), wk = EQ_DATA[r.grow].week, h = eqEl('v5Habit'), s = eqEl('v5Stress');
+  var hv = V5.habit, sv = V5.stress;
+  h.innerHTML = wk.map(function (t, i) { return '<option value="' + i + '">' + eqEsc(eqS('Day ') + (i + 1) + ': ' + t) + '</option>'; }).join('');
+  h.value = String(hv);
+  s.innerHTML = V5_STRESS.map(function (t, i) { return '<option value="' + i + '">' + eqEsc(eqS(t)) + '</option>'; }).join('');
+  s.value = String(sv);
+}
+
+/* ---- spin ---- */
+function v5Wheel() {
+  var cols = ['#e8f6f5', '#dff0ee', '#f7f2e4', '#fff7ef'], s = '';
+  for (var i = 0; i < 8; i++) {
+    var a0 = (i * 45 - 90) * Math.PI / 180, a1 = ((i + 1) * 45 - 90) * Math.PI / 180, am = (i * 45 + 22.5 - 90) * Math.PI / 180;
+    s += '<path d="M100 100 L' + (100 + 92 * Math.cos(a0)).toFixed(1) + ' ' + (100 + 92 * Math.sin(a0)).toFixed(1) + ' A92 92 0 0 1 ' + (100 + 92 * Math.cos(a1)).toFixed(1) + ' ' + (100 + 92 * Math.sin(a1)).toFixed(1) + ' Z" fill="' + cols[i % 4] + '" stroke="#a0c8c6" stroke-width="1.5"/>';
+    s += '<circle cx="' + (100 + 62 * Math.cos(am)).toFixed(1) + '" cy="' + (100 + 62 * Math.sin(am)).toFixed(1) + '" r="5" fill="#2a7a78"/>';
+  }
+  return '<svg viewBox="0 0 200 210" class="v5-wheel-svg" aria-hidden="true"><g id="v5Wheel" style="transform-origin:100px 100px;transform:rotate(' + V5.rot + 'deg)">' + s + '<circle cx="100" cy="100" r="16" fill="#fff" stroke="#2a7a78" stroke-width="2"/><text x="100" y="106" text-anchor="middle" font-size="16" fill="#1e5f5d">&#10003;</text></g><path d="M100 14 L92 2 L108 2 Z" fill="#1e5f5d"/></svg>';
+}
+function v5SpinOut() {
+  var el = eqEl('v5SpinOut'); if (!el) return;
+  if (V5.spun < 0) { el.innerHTML = ''; return; }
+  var m = V5_SPIN[V5.spun];
+  el.innerHTML = '<div class="v5-res"><span class="v5-fig">' + eqFig([m.p]) + '</span><p>' + eqEsc(eqS(m.t)) + '</p></div>';
+}
+function v5Spin() {
+  if (V5.spinning) return;
+  var i; do { i = Math.floor(Math.random() * 8); } while (i === V5.spun);
+  var g = eqEl('v5Wheel'), btn = eqEl('v5SpinBtn');
+  var motion = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var cur = ((V5.rot % 360) + 360) % 360, target = (360 - (i + 0.5) * 45 + 360) % 360;
+  V5.rot += ((target - cur) + 360) % 360 + (motion ? 1440 : 0);
+  function done() { V5.spinning = false; V5.spun = i; if (btn) { btn.disabled = false; btn.textContent = eqS('Spin again'); } v5SpinOut(); eqEl('v5oSpinRow').hidden = false; }
+  if (!motion) { if (g) { g.style.transition = 'none'; g.style.transform = 'rotate(' + V5.rot + 'deg)'; } done(); return; }
+  V5.spinning = true; if (btn) btn.disabled = true;
+  if (g) { g.style.transition = 'transform 3s cubic-bezier(.15,.7,.15,1)'; g.style.transform = 'rotate(' + V5.rot + 'deg)'; }
+  setTimeout(done, 3100);
+}
+
+/* ---- calendar ---- */
+function v5IcsEsc(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function v5Fold(line) { var out = ''; while (line.length > 73) { out += line.slice(0, 73) + '\r\n '; line = line.slice(73); } return out + line; }
+function v5Ymd(d) { return d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
+function v5Ics() {
+  var r = eqScores(), wk = EQ_DATA[r.grow].week, now = new Date(), pv = v5Priv();
+  var stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z'), link = location.href.split('#')[0], items = [];
+  wk.forEach(function (t, i) {
+    items.push([i + 1, pv ? (eqS('EI habit, day ') + (i + 1)) : eqS('Check in with myself'), pv ? t + ' ' + link : eqS('A small, calm check-in.')]);
+  });
+  items.push([28, pv ? eqS('Retake the EI quiz') : eqS('Check in with myself'), pv ? eqS('Four weeks on. Retake the quiz and see your then and now.') + ' ' + link : eqS('A small, calm check-in.')]);
+  var out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EID//EI score reminders//EN', 'CALSCALE:GREGORIAN'];
+  items.forEach(function (it, i) {
+    var day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + it[0]), nxt = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
+    out.push('BEGIN:VEVENT', 'UID:eid-ei-' + stamp + '-' + i + '@eid', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + v5Ymd(day), 'DTEND;VALUE=DATE:' + v5Ymd(nxt), v5Fold('SUMMARY:' + v5IcsEsc(it[1])), v5Fold('DESCRIPTION:' + v5IcsEsc(it[2])), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + v5IcsEsc(it[1]), 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT');
+  });
+  out.push('END:VCALENDAR');
+  var blob = new Blob([out.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'my-ei-reminders.ics'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  eqToast('Calendar file ready. Open it to add the reminders.');
+}
+
+/* ---- gift and support ---- */
+function v5Shared() {
+  var n = ++V5.session, total = null;
+  if (v5Priv()) {
+    try {
+      var mine = (parseInt(localStorage.getItem('eidShareEIScoreV1'), 10) || 0) + 1;
+      localStorage.setItem('eidShareEIScoreV1', String(mine));
+      localStorage.setItem('eidShareTotalV1', String((parseInt(localStorage.getItem('eidShareTotalV1'), 10) || 0) + 1));
+      total = mine;
+    } catch (e) {}
+  }
+  var box = eqEl('v5Gift');
+  box.setAttribute('data-idx', String(((total || n) - 1) % V5_GIFTS.length));
+  box.setAttribute('data-total', total === null ? '' : String(total));
+  v5RenderGift();
+}
+function v5RenderGift() {
+  var box = eqEl('v5Gift'); if (!box) return;
+  var ix = box.getAttribute('data-idx'); if (ix === null || ix === '') return;
+  var total = parseInt(box.getAttribute('data-total'), 10);
+  var h = '<p class="v5-gt">' + eqEsc(eqS('Thank you for sharing')) + '</p><p>' + eqEsc(eqS('You helped this tool and the people you share it with grow and get wellbeing support.')) + '</p><p class="v5-gl">' + eqEsc(eqS(V5_GIFTS[parseInt(ix, 10)])) + '</p>';
+  if (total && [1, 3, 5, 10, 25].indexOf(total) > -1) h += '<p>' + eqEsc(eqP('You have shared this tool {n} times. Thank you.', { n: total })) + '</p>';
+  box.innerHTML = h; box.style.display = 'block';
+}
+function v5RenderSupport() {
+  var box = eqEl('v5Support'); if (!box) return;
+  var low = false; try { low = v5Low(); } catch (e) {}
+  if (!eqPdfDone || low) { box.hidden = true; box.innerHTML = ''; return; }
+  box.innerHTML = '<p>' + eqEsc(eqS('This tool is free because people like you keep it going. If it helped, consider supporting it on Patreon.')) + '</p><a class="btn btn-outline" href="' + V5_PATREON + '" target="_blank" rel="noopener">' + eqEsc(eqS('Support this tool')) + '</a>';
+  box.hidden = false;
+}
+
+/* ---- build on screen ---- */
+function v5Build() {
+  var low = v5Low();
+  eqEl('v5OtherTxt').value = v5OtherText();
+  v5FillSelects();
+  eqEl('v5CardTxt').textContent = v5CardText();
+  eqEl('v5SpinWrap').hidden = low;
+  if (low) { V5.spun = -1; eqEl('v5oSpinRow').hidden = true; }
+  eqEl('v5SpinBox').innerHTML = '<div class="v5-wheel">' + v5Wheel() + '</div><div class="btn-row" style="justify-content:center"><button type="button" class="btn btn-outline" id="v5SpinBtn">' + eqEsc(V5.spun >= 0 ? eqS('Spin again') : eqS('Spin')) + '</button></div><div id="v5SpinOut" aria-live="polite"></div>';
+  eqEl('v5SpinBtn').onclick = v5Spin;
+  v5SpinOut();
+  eqEl('v5oSpinRow').hidden = V5.spun < 0 || low;
+  eqEl('v5oCard').checked = eqEl('v5oCard').getAttribute('data-touched') ? eqEl('v5oCard').checked : v5Priv();
+  v5RenderSupport(); v5RenderGift();
+}
+
+function v5Init() {
+  document.querySelectorAll('[data-v5copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var id = b.getAttribute('data-v5copy');
+      var t = id === 'card' ? v5CardText() : eqEl('v5OtherTxt').value;
+      navigator.clipboard.writeText(t).then(function () { eqToast('Copied.'); }, function () { eqToast('Could not copy. Please try again.'); });
+    });
+  });
+  eqEl('v5Habit').addEventListener('change', function () { V5.habit = parseInt(this.value, 10) || 0; eqEl('v5CardTxt').textContent = v5CardText(); });
+  eqEl('v5Stress').addEventListener('change', function () { V5.stress = parseInt(this.value, 10) || 0; eqEl('v5CardTxt').textContent = v5CardText(); });
+  eqEl('v5When').addEventListener('input', function () { eqEl('v5CardTxt').textContent = v5CardText(); });
+  eqEl('v5oCard').addEventListener('change', function () { this.setAttribute('data-touched', '1'); });
+  eqEl('v5IcsBtn').addEventListener('click', v5Ics);
+  ['copyLinkBtn', 'waShare', 'fbShare', 'xShare', 'liShare', 'tgShare', 'emShare', 'copyScoreBtn'].forEach(function (id) { eqEl(id).addEventListener('click', v5Shared); });
+}
+document.addEventListener('DOMContentLoaded', v5Init);
+
+var _v5Build = eqBuildResults; eqBuildResults = function () { _v5Build(); v5Build(); };
+var _v5Rerender = eqRerender; eqRerender = function () { _v5Rerender(); if (eqEl('v5Gift')) v5RenderGift(); };
+var _v5Next = eqRenderNext; eqRenderNext = function () { _v5Next(); v5RenderSupport(); };
+var _v5Retake = eqRetake; eqRetake = function () { _v5Retake(); V5.habit = 0; V5.stress = 0; V5.spun = -1; eqEl('v5When').value = ''; ['v5oOther', 'v5oTalk', 'v5oSpin'].forEach(function (id) { eqEl(id).checked = false; }); eqEl('v5oCard').removeAttribute('data-touched'); };
+
+/* ---- PDF strip text ---- */
+function v5StripText(key, low) {
+  var M = {
+    top: ['This score is how you see yourself today. It is a snapshot, not a verdict.', 'Pick one habit from your plan and try it for a week.'],
+    areas: ['Each area shows habits you can practise. A lower score shows where small steps help most.', 'Read the "Try this" line for your growth area and do only that.'],
+    plan: ['A small action done often beats a big plan. Tick each day as you go.', 'Do day 1 today, even if it takes one minute.'],
+    card: ['Your card is a reminder for a hard moment.', 'Keep it where you will see it, or take a photo of it.'],
+    other: ['Other people see you differently, and that helps you spot blind spots.', 'Ask one person you trust and write down what they say.'],
+    talk: ['A talk is easier with a few questions ready.', 'Pick one question and ask it when you are both calm.'],
+    next: ['Other free tools go deeper on one area.', 'Pick one tool, not all of them.'],
+    src: ['These sources are where the ideas come from.', 'Read one if you are curious.']
+  };
+  var k = M[key] || M.top, r;
+  if (low) r = 'Your answers suggest things may feel heavy right now. Please think about talking to someone you trust, or a helpline in your country.';
+  else if (key === 'other') r = 'If their answer hurts, pause and come back to it later. You do not have to act on it today.';
+  else if (key === 'talk') r = 'If a talk feels unsafe, you do not have to have it. Free help: findahelpline.com.';
+  else r = 'If things feel heavy, talk to someone you trust. findahelpline.com lists free help in most countries.';
+  return [eqS(k[0]), eqS(k[1]), eqS(r)];
 }
 
 /* ---------- wiring ---------- */
@@ -1781,12 +2133,12 @@ document.addEventListener('DOMContentLoaded', function () {
 var CFG = {
     quiet: false,
     spots: ['.footer > p:first-of-type'], /* the button goes above the support message */
-    accent: '#4a5aaa', light: '#eaecf8', ink: '#1a1e2e',
-    cat: '#4a5aaa', tipBg: '#eaecf8', tipBorder: '#b0b8e0', here: '#4a5aaa', hereBg: '#eaecf8',
-    quietColor: '#4a5aaa', line: 'var(--border,#d0d4e8)',
+    accent: '#2a7a78', light: '#e8f6f5', ink: '#12212b',
+    cat: '#2a7a78', tipBg: '#e8f6f5', tipBorder: '#a0c8c6', here: '#2a7a78', hereBg: '#e8f6f5',
+    quietColor: '#2a7a78', line: 'var(--border,#d0dde2)',
     supportBlock: false,
     wrapSupport: '.btn-support',
-    figures: ['cheer', 'heart'], figColor: 'var(--brand,#4a5aaa)', supColor: '#4a5068',
+    figures: ['cheer', 'heart'], figColor: 'var(--brand,#2a7a78)', supColor: '#4a5e68',
     extraCss: '.footer > p:first-of-type{margin:22px 0 16px !important;}'
             + '.eidhub-sup-row .btn-support{white-space:normal;flex:1 1 auto;width:auto;max-width:300px;line-height:1.3;text-align:center;}'
   };

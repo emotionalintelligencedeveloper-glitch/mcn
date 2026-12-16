@@ -18,11 +18,11 @@ This repository contains tools designed to help people pause, reflect, regulate 
 
 Every day, people visit our platform looking for clarity, calm, and emotional strength. We keep these tools accessible to everyone, regardless of income or background.
 
-🌍 **Website:** https://emotionalintelligencedeveloper.com
+🌍 **Website:** https://www.patreon.com/c/clivengwenya
 
-🧰 **All tools, live:** https://emotionalintelligencedeveloper.com/wellbeing-and-self-help-tools/
+🧰 **All tools, live:** https://www.patreon.com/c/clivengwenya
 
-🤝 **Community Support:** https://members.emotionalintelligencedeveloper.com
+🤝 **Community Support:** https://www.patreon.com/c/clivengwenya
 
 ---
 

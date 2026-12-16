@@ -68,7 +68,7 @@
       padding: 16px 20px;
       margin-bottom: 16px;
       position: sticky;
-      top: 0;
+      top: 56px;
       z-index: 20;
     }
     .progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
@@ -464,9 +464,44 @@
     .insights-box { white-space: pre-wrap; }
     .btn-share { white-space: nowrap; }
     .card, .step-card { scroll-margin-top: 150px; }
+    /* v5 */
+    .v8-bar { position: sticky; top: 0; z-index: 120; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; min-height: 56px; background: #f2f4f8; border-bottom: 1px solid var(--border); }
+    .v8-qe { background: #1a2530; color: #fff; border: 1.5px solid #fff; border-radius: 99px; padding: 8px 16px; font-family: inherit; font-size: 13px; cursor: pointer; min-height: 44px; }
+    .v8-help { font-family: inherit; font-size: 13px; min-height: 44px; padding: 8px 16px; border-radius: 99px; border: 1.5px solid var(--brand); background: #fff; color: var(--brand); cursor: pointer; }
+    .v8-who { background: var(--teal-light); border: 1px solid var(--teal-mid); border-radius: var(--radius-md); padding: 12px 14px; margin: 10px 0; font-size: 14px; }
+    .v8p { font-size: 14px; color: var(--muted); margin: 8px 0; line-height: 1.5; }
+    .v8d { margin-top: 12px; border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 10px 14px; background: var(--brand-light); }
+    .v8d summary { cursor: pointer; color: var(--brand); font-size: 15px; }
+    .v8-lab { display: block; font-size: 14px; margin: 10px 0 4px; color: var(--text); }
+    .v8in { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; color: var(--text); }
+    .v8card { white-space: pre-wrap; font: inherit; font-size: 14px; background: #fff; border: 2px dashed var(--brand-mid); border-radius: var(--radius-md); padding: 12px 14px; margin: 10px 0 8px; color: var(--text); }
+    .v8-chk { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; margin: 8px 0; cursor: pointer; }
+    .v8-chk[hidden] { display: none; }
+    .v8-chk input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--brand); flex-shrink: 0; }
+    .v8-hk { font-size: 13px; color: var(--brand); font-weight: bold; margin: 12px 0 2px; text-transform: uppercase; letter-spacing: .03em; }
+    .v8-wheel { max-width: 220px; margin: 8px auto 0; }
+    .v8-wheel-svg { width: 100%; height: auto; display: block; }
+    .v8-res { display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 10px 14px; margin-top: 10px; }
+    .v8-fig { width: 70px; flex: 0 0 auto; color: var(--brand); }
+    .v8-fig svg { width: 100%; height: auto; }
+    .v8-res p { font-size: 15px; color: var(--text); }
+    .v8-support { margin-top: 14px; background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 12px 14px; font-size: 14px; color: var(--muted); }
+    .v8-support[hidden] { display: none; }
+    .v8-support p { margin-bottom: 8px; }
+    .v8-gift { background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 12px 14px; margin: 14px auto 0; max-width: 480px; font-size: 14px; color: var(--muted); text-align: center; }
+    .v8-gift p { margin-bottom: 6px; }
+    .v8-gt { color: var(--brand); font-size: 1rem; }
+    .v8-gl { font-style: italic; color: var(--text); }
+    .v8-hl { list-style: none; margin: 10px 0; padding: 0; }
+    .v8-hl li { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin: 6px 0; font-size: 14px; }
+    .v8-hl li b { display: block; font-weight: normal; color: var(--text); }
+    .v8-hl li span { display: block; font-size: 18px; margin: 2px 0; }
+    .v8-hl li span a { color: var(--brand); }
+    .v8-hl li small { display: block; font-size: 13px; color: var(--muted); }
   </style>
 </head>
 <body>
+<div class="v8-bar" id="v8Bar"><button type="button" class="v8-qe" id="v8Quit">Quick exit</button><button type="button" class="v8-help" id="v8BarHelp">Helplines</button></div>
 <div class="container">
 
   <!-- LANGUAGE -->
@@ -510,9 +545,11 @@
     <div class="name-block">
       <label class="field-label" for="userName" data-i18n>Your name (optional, it goes on your PDF)</label>
       <input type="text" id="userName" maxlength="60" data-i18n-ph placeholder="Type your name" autocomplete="name" />
-      <p class="field-hint" style="margin:8px 0 0;" data-i18n>Your name stays on this device. It is only used to put your name on your summary and PDF. You can leave it empty.</p>
+      <p class="field-hint" style="margin:8px 0 0;" data-i18n>Your name stays on this page. It is only used to put your name on your summary and PDF, and it is only remembered if you turn saving on. You can leave it empty.</p>
       <p class="greeting" id="greeting"></p>
     </div>
+    <div id="v8Priv"></div>
+    <div id="v8Back"></div>
 
     <div class="field">
       <label class="field-label" data-i18n>Which emotion feels closest right now?</label>
@@ -724,7 +761,7 @@
 
     <div class="field">
       <label class="field-label" for="regulatePlan" data-i18n>Regulate: what will calm your nervous system first?</label>
-      <textarea id="regulatePlan" maxlength="500" data-i18n-ph placeholder="e.g. 4 rounds of box breathing, drink water, no replying for 20 minutes..."></textarea>
+      <textarea id="regulatePlan" maxlength="500" data-i18n-ph placeholder="e.g. one minute of slow breathing (in 4, out 6), drink water, no replying for about 20 minutes..."></textarea>
     </div>
 
     <div class="field">
@@ -745,7 +782,7 @@
     <div class="wait-card">
       <span class="stk" data-pose="wait"></span>
       <div>
-        <p data-i18n>Before you reply to anyone: give your body time to settle. A common guideline is at least 20 minutes, longer if your heart is still racing.</p>
+        <p data-i18n>Before you reply to anyone: give your body time to settle. Many people need about 20 minutes, and longer if their heart is still racing.</p>
         <label><input type="checkbox" id="waitCheck" /><span data-i18n>I will wait before I reply</span></label>
       </div>
     </div>
@@ -766,6 +803,8 @@
     <div class="summary-box" id="summaryBox">Your summary will appear here.</div>
     <div class="insights-box" id="insightsBox">Pattern insights will appear after you save entries.</div>
 
+    <div id="v8Wrap"></div>
+
     <div class="section-label" style="margin-top:4px;" data-i18n>Actions</div>
     <div class="btn-row" style="margin-bottom:16px;">
       <button type="button" class="btn btn-primary" id="saveEntry" data-i18n>Save this entry</button>
@@ -773,6 +812,7 @@
       <button type="button" class="btn btn-outline" id="copySummary" data-i18n>Copy summary</button>
     </div>
     <div class="after-pdf" id="afterPdf" aria-live="polite"></div>
+    <div class="v8-support" id="v8Support" hidden></div>
 
     <div class="step-nav">
       <button type="button" class="btn btn-outline" id="prev7" data-i18n>Back</button>
@@ -792,13 +832,14 @@
         <p class="reg-tool-body" data-i18n>Notice 5 things you see, 4 you feel, 3 you hear, 2 you smell, 1 you taste. Go slowly, with no pressure.</p>
       </div>
       <div class="reg-tool">
-        <p class="reg-tool-title" data-i18n>Box breathing</p>
+        <p class="reg-tool-title" data-i18n>Slow breathing</p>
         <div class="breath-timer" id="breathTimer"><div class="breath-state" id="breathState">Ready</div></div>
         <div class="btn-row" style="margin-top:8px;">
           <button type="button" class="btn btn-teal btn-small" id="startBreath" data-i18n>Start 1 min</button>
           <button type="button" class="btn btn-outline btn-small" id="stopBreath" data-i18n>Stop</button>
         </div>
-        <p class="reg-tool-body" style="margin-top:8px;font-size:12px;" data-i18n>Inhale 4 · Hold 4 · Exhale 4 · Hold 4</p>
+        <p class="reg-tool-body" style="margin-top:8px;font-size:12px;" data-i18n>Breathe in 4 · Breathe out 6</p>
+        <p class="reg-tool-body" style="font-size:12px;" data-i18n>In one study of 108 people, five minutes a day of breathing with longer out-breaths lifted mood over a month. This is early research, not a treatment.</p>
       </div>
       <div class="reg-tool">
         <p class="reg-tool-title" data-i18n>Name it to tame it</p>
@@ -813,6 +854,9 @@
     <div class="step-nav"><button type="button" class="btn btn-primary" id="calmDone" data-i18n>Done, take me back</button></div>
   </div>
 
+  <!-- SIDE PAGE: HELPLINES -->
+  <div class="card" id="v8Help" style="display:none;" aria-live="polite"></div>
+
   <!-- HISTORY -->
   <div class="card" id="historyCard" style="display:none;">
     <p class="card-title" data-i18n>Your saved entries</p>
@@ -826,6 +870,7 @@
     <p class="footer-support-text" data-i18n>This platform is free for everyone. If it helped you, consider supporting it on Patreon.</p>
     <a class="btn btn-support" href="https://patreon.com/clivengwenya" target="_blank" rel="noopener" data-i18n>&#9829; Support this tool</a>
 
+    <div class="v8-gift" id="v8Gift" style="display:none;" aria-live="polite"></div>
     <div class="footer-links">
       <a class="footer-link" href="https://emotionalintelligencedeveloper.com/wellbeing-and-self-help-tools/" target="_blank" rel="noopener" data-i18n>More free tools</a>
       <a class="footer-link" href="https://emotionalintelligencedeveloper.com/recommended-books/" target="_blank" rel="noopener" data-i18n>Recommended audio books</a>
@@ -837,6 +882,7 @@
       <button type="button" class="btn btn-share" id="copyLinkBtn" data-i18n>Copy link</button>
       <a class="btn btn-share" id="waShare" target="_blank" rel="noopener" data-i18n>WhatsApp</a>
       <a class="btn btn-share" id="fbShare" target="_blank" rel="noopener" data-i18n>Facebook</a>
+      <a class="btn btn-share" id="liShare" target="_blank" rel="noopener">LinkedIn</a>
       <a class="btn btn-share" id="xShare" target="_blank" rel="noopener" data-i18n>X</a>
       <a class="btn btn-share" id="tgShare" target="_blank" rel="noopener" data-i18n>Telegram</a>
       <a class="btn btn-share" id="mailShare" data-i18n>Email</a>
@@ -911,7 +957,7 @@
     {
       key: 'slow', title: 'Stabilise first', text: 'Pause and calm your body before responding.',
       fill: {
-        regulatePlan: 'Slow breathing for one minute, drink water, and wait 20 minutes before I reply.',
+        regulatePlan: 'Slow breathing, in for 4 and out for 6, for one minute. Drink water, and wait about 20 minutes before I reply.',
         communicatePlan: 'I need a little time to think this through. I will get back to you by [time].',
         repairPlan: 'Nothing to repair yet. I will check in once I feel steadier.',
         preventPlan: 'Notice my earliest body signal sooner and take a short pause right then.'
@@ -978,7 +1024,10 @@
       preventPlan: '',
       bodyAreas: [],
       factsText: '',
-      waitPledge: false
+      waitPledge: false,
+      pauseLine: '',
+      outlet: '',
+      backTime: ''
     };
   }
 
@@ -1159,7 +1208,7 @@
     [`Plan templates`, `Plantillas de plan`],
     [`Stabilise first`, `Estabilizar primero`],
     [`Pause and calm your body before responding.`, `Haz una pausa y calma tu cuerpo antes de responder.`],
-    [`Slow breathing for one minute, drink water, and wait 20 minutes before I reply.`, `Respirar despacio durante un minuto, tomar agua y esperar 20 minutos antes de responder.`],
+    [`Slow breathing, in for 4 and out for 6, for one minute. Drink water, and wait about 20 minutes before I reply.`, `Respirar despacio, inhalando 4 y exhalando 6, durante un minuto. Tomar agua y esperar unos 20 minutos antes de responder.`],
     [`I need a little time to think this through. I will get back to you by [time].`, `Necesito un poco de tiempo para pensar esto. Te respondo a más tardar a las [hora].`],
     [`Nothing to repair yet. I will check in once I feel steadier.`, `Todavía no hay nada que reparar. Volveré a hablar cuando me sienta con más calma.`],
     [`Notice my earliest body signal sooner and take a short pause right then.`, `Notar antes mi primera señal del cuerpo y hacer una pausa corta en ese momento.`],
@@ -1176,7 +1225,7 @@
     [`Acknowledge the impact, explain my side without blaming, and agree on one change.`, `Reconocer el impacto, explicar mi parte sin culpar y acordar un cambio.`],
     [`Agree on a simple pause signal we can both use next time.`, `Acordar una señal sencilla de pausa que las dos partes podamos usar la próxima vez.`],
     [`Regulate: what will calm your nervous system first?`, `Regular: ¿qué calmará primero tu sistema nervioso?`],
-    [`e.g. 4 rounds of box breathing, drink water, no replying for 20 minutes...`, `Ej.: 4 rondas de respiración cuadrada, tomar agua, no responder durante 20 minutos...`],
+    [`e.g. one minute of slow breathing (in 4, out 6), drink water, no replying for about 20 minutes...`, `Ej.: un minuto de respiración lenta (4 al inhalar, 6 al exhalar), tomar agua, no responder durante unos 20 minutos...`],
     [`Communicate: what boundary or request will you state?`, `Comunicar: ¿qué límite o petición vas a expresar?`],
     [`e.g. 'I need more time to respond clearly. I'll reply by 4pm.'`, `Ej.: 'Necesito más tiempo para responder con claridad. Te contesto a las 4 de la tarde.'`],
     [`Repair: what repair step is needed, if any?`, `Reparar: ¿qué paso de reparación hace falta, si es que hace falta?`],
@@ -1198,7 +1247,7 @@
     [`Regulation tools`, `Herramientas de regulación`],
     [`5-4-3-2-1 grounding`, `Anclaje 5-4-3-2-1`],
     [`Notice 5 things you see, 4 you feel, 3 you hear, 2 you smell, 1 you taste. Go slowly, with no pressure.`, `Nota 5 cosas que ves, 4 que sientes al tacto, 3 que oyes, 2 que hueles y 1 que saboreas. Ve con calma, sin presión.`],
-    [`Box breathing`, `Respiración cuadrada`],
+    [`Slow breathing`, `Respiración lenta`],
     [`Ready`, `Cuando quieras`],
     [`Done`, `Hecho`],
     [`Inhale`, `Inhala`],
@@ -1206,7 +1255,7 @@
     [`Exhale`, `Exhala`],
     [`Start 1 min`, `Iniciar 1 min`],
     [`Stop`, `Parar`],
-    [`Inhale 4 · Hold 4 · Exhale 4 · Hold 4`, `Inhala 4 · Sostén 4 · Exhala 4 · Sostén 4`],
+    [`Breathe in 4 · Breathe out 6`, `Inhala 4 · Exhala 6`],
     [`Name it to tame it`, `Nómbralo para calmarlo`],
     [`Label your emotion simply: "This is anxiety" or "This is grief." Naming it can lower its intensity because it engages the thinking part of your brain.`, `Etiqueta tu emoción de forma sencilla: "Esto es ansiedad" o "Esto es duelo". Nombrarla puede bajar su intensidad porque activa la parte de tu cerebro que piensa.`],
     [`Boundary micro-script`, `Mini guion para poner un límite`],
@@ -1352,7 +1401,7 @@
     [`emotional-trigger-map`, `mapa-de-detonantes-emocionales`],
     [`Need a calm minute first?`, `¿Necesitas un minuto de calma primero?`],
     [`Your name (optional, it goes on your PDF)`, `Tu nombre (opcional, aparece en tu PDF)`],
-    [`Your name stays on this device. It is only used to put your name on your summary and PDF. You can leave it empty.`, `Tu nombre se queda en este dispositivo. Solo se usa para poner tu nombre en tu resumen y en tu PDF. Puedes dejarlo vacío.`],
+    [`Your name stays on this page. It is only used to put your name on your summary and PDF, and it is only remembered if you turn saving on. You can leave it empty.`, `Tu nombre se queda en esta página. Solo se usa para poner tu nombre en tu resumen y en tu PDF, y solo se recuerda si activas el guardado. Puedes dejarlo vacío.`],
     [`Take a calm minute first`, `Tómate primero un minuto de calma`],
     [`Where do you feel it in your body?`, `¿Dónde lo sientes en tu cuerpo?`],
     [`Body areas`, `Zonas del cuerpo`],
@@ -1368,7 +1417,7 @@
     [`Only what a camera would have recorded. No guesses.`, `Solo lo que habría grabado una cámara. Sin suposiciones.`],
     [`e.g. He said the report was late. I felt my chest tighten.`, `p. ej. Dijo que el informe estaba atrasado. Sentí que se me apretaba el pecho.`],
     [`The story: what is your mind telling you?`, `La historia: ¿qué te dice tu mente?`],
-    [`Before you reply to anyone: give your body time to settle. A common guideline is at least 20 minutes, longer if your heart is still racing.`, `Antes de responderle a alguien: dale tiempo a tu cuerpo para asentarse. Una pauta común es esperar al menos 20 minutos, más si tu corazón sigue acelerado.`],
+    [`Before you reply to anyone: give your body time to settle. Many people need about 20 minutes, and longer if their heart is still racing.`, `Antes de responderle a alguien: dale tiempo a tu cuerpo para asentarse. Muchas personas necesitan unos 20 minutos, y más si su corazón sigue acelerado.`],
     [`I will wait before I reply`, `Esperaré antes de responder`],
     [`Take a minute for your body. Your answers are kept. When you are done, we take you straight back.`, `Dedica un minuto a tu cuerpo. Tus respuestas se conservan. Cuando termines, te llevamos de vuelta.`],
     [`Done, take me back`, `Listo, llévame de vuelta`],
@@ -1398,7 +1447,7 @@
     [`The facts: `, `Los hechos: `],
     [`The story my mind tells: `, `La historia que me cuenta mi mente: `],
     [`Before I reply: `, `Antes de responder: `],
-    [`I will wait at least 20 minutes before I reply.`, `Esperaré al menos 20 minutos antes de responder.`],
+    [`I will wait about 20 minutes, or longer if my heart is still racing, before I reply.`, `Esperaré unos 20 minutos, o más si mi corazón sigue acelerado, antes de responder.`],
     [`Where I feel it`, `Dónde lo siento`],
     [`The facts`, `Los hechos`],
     [`The story my mind tells`, `La historia que me cuenta mi mente`],
@@ -1420,9 +1469,13 @@
     [`An emotional trigger is anything (a word, a tone, a situation or a memory) that sets off an emotional reaction bigger than the present moment calls for. Research in affective neuroscience, including the work of Joseph LeDoux, suggests that the amygdala can start an emotional response before the thinking parts of the brain have fully assessed the situation. Scientists still debate the details, but it helps explain why emotional reactions can feel faster than conscious thought. That is not a sign of weakness. It is how the nervous system is wired.`, `Un detonante emocional es cualquier cosa (una palabra, un tono, una situación o un recuerdo) que provoca una reacción emocional mayor de lo que pide el momento presente. La investigación en neurociencia afectiva, incluido el trabajo de Joseph LeDoux, sugiere que la amígdala puede iniciar una respuesta emocional antes de que las partes del cerebro que piensan hayan evaluado del todo la situación. Los científicos aún debaten los detalles, pero esto ayuda a explicar por qué las reacciones emocionales pueden sentirse más rápidas que el pensamiento consciente. Eso no es una señal de debilidad. Así funciona el sistema nervioso.`],
     [`Somatic therapy and polyvagal theory (developed by Stephen Porges, and still debated by researchers) describe the body as a first responder to perceived threat. Many people notice physical signals such as a tight chest, a clenched jaw or a dropping stomach before they can name the emotion. Mapping these signals builds a personal early warning system, so you can step in earlier, before you feel flooded.`, `La terapia somática y la teoría polivagal (desarrollada por Stephen Porges, y todavía debatida por los investigadores) describen el cuerpo como una primera respuesta ante una amenaza percibida. Muchas personas notan señales físicas como el pecho apretado, la mandíbula tensa o el estómago encogido antes de poder ponerle nombre a la emoción. Mapear estas señales crea tu propio sistema de alerta temprana, para que puedas intervenir más pronto, antes de que la emoción te desborde.`],
     [`Cognitive Behavioural Therapy (CBT), pioneered by Aaron Beck and Albert Ellis, identifies recurring patterns of thinking that make emotional distress worse, such as all-or-nothing thinking, catastrophizing and mind reading. Studies suggest that putting feelings into words can lower their emotional intensity, and many people find that naming a thinking pattern gives them space before reacting.`, `La Terapia Cognitivo-Conductual (TCC), impulsada por Aaron Beck y Albert Ellis, identifica patrones de pensamiento recurrentes que empeoran el malestar emocional, como el pensamiento de todo o nada, catastrofizar y la lectura de mente. Los estudios sugieren que poner los sentimientos en palabras puede bajar su intensidad, y a muchas personas les ayuda ponerle nombre a un patrón de pensamiento para ganar espacio antes de reaccionar.`],
-    [`Many therapists and communication trainers teach a sequence: calm first, then speak. Trying to communicate at peak activation often goes worse than pausing to settle. The approach in this tool draws on ideas from Dialectical Behaviour Therapy (DBT) and non-violent communication (NVC). Relationship researcher John Gottman suggests waiting at least 20 minutes before returning to a heated conversation, so your body can settle.`, `Muchos terapeutas y formadores en comunicación enseñan una secuencia: primero calmarte, después hablar. Intentar comunicarte en el punto máximo de activación suele salir peor que hacer una pausa para asentarte. El enfoque de esta herramienta se apoya en ideas de la Terapia Dialéctico-Conductual (TDC) y de la comunicación no violenta (CNV). El investigador de relaciones John Gottman sugiere esperar al menos 20 minutos antes de volver a una conversación acalorada, para que tu cuerpo se asiente.`],
+    [`Many therapists and communication trainers teach a sequence: calm first, then speak. Trying to communicate at peak activation often goes worse than pausing to settle. The approach in this tool draws on ideas from Dialectical Behaviour Therapy (DBT) and non-violent communication (NVC). The Gottman Institute describes about 20 minutes as the time many bodies need to settle after a flood of stress, and longer if your heart is still racing.`, `Muchos terapeutas y formadores en comunicación enseñan una secuencia: primero calmarte, después hablar. Intentar comunicarte en el punto máximo de activación suele salir peor que hacer una pausa para asentarte. El enfoque de esta herramienta se apoya en ideas de la Terapia Dialéctico-Conductual (TDC) y de la comunicación no violenta (CNV). El Instituto Gottman describe unos 20 minutos como el tiempo que muchos cuerpos necesitan para asentarse tras una oleada de estrés, y más si tu corazón sigue acelerado.`],
     [`Work by Marc Brackett at the Yale Center for Emotional Intelligence suggests that regular reflection on emotions can help build emotional regulation over time. Seeing which situations, people or times of day produce your strongest reactions lets you prepare ahead instead of only reacting. Saving entries regularly is not journaling for its own sake. It builds a personal record of your emotional patterns.`, `El trabajo de Marc Brackett, del Yale Center for Emotional Intelligence, sugiere que reflexionar con regularidad sobre las emociones puede ayudar a desarrollar la regulación emocional con el tiempo. Ver qué situaciones, personas u horas del día provocan tus reacciones más fuertes te permite prepararte con antelación en lugar de solo reaccionar. Guardar entradas con regularidad no es escribir un diario por escribir. Es crear un registro personal de tus patrones emocionales.`],
 
+    [`Saving is off, so no patterns are kept.`, `Guardar está desactivado, así que no se conservan patrones.`],
+    [`Saving is off. See Privacy and saving on step 1.`, `Guardar está desactivado. Mira Privacidad y guardado en el paso 1.`],
+    [`My notes`, `Mis notas`],
+    [`In one study of 108 people, five minutes a day of breathing with longer out-breaths lifted mood over a month. This is early research, not a treatment.`, `En un estudio con 108 personas, cinco minutos al día de respiración con exhalaciones más largas mejoraron el ánimo durante un mes. Es una investigación inicial, no un tratamiento.`],
   ];
   const ES = Object.create(null);
   ES_PAIRS.forEach(p => { ES[p[0]] = p[1]; });
@@ -1605,6 +1658,9 @@
     state.preventPlan = $('preventPlan').value.trim();
     state.factsText = $('factsText').value.trim();
     state.waitPledge = $('waitCheck').checked;
+    state.pauseLine = $('v8pl') ? $('v8pl').value.trim() : (state.pauseLine || '');
+    state.outlet = $('v8ou') ? $('v8ou').value.trim() : (state.outlet || '');
+    state.backTime = $('v8bt') ? $('v8bt').value.trim() : (state.backTime || '');
   }
 
   function applyStateToForm() {
@@ -1628,6 +1684,7 @@
     $('preventPlan').value = state.preventPlan || '';
     $('factsText').value = state.factsText || '';
     $('waitCheck').checked = !!state.waitPledge;
+    v8Fill();
 
     $$('.emotion-card').forEach(c => {
       const active = c.dataset.emotion === state.selectedEmotion;
@@ -1649,11 +1706,13 @@
     const name = state.userName;
     Object.keys(state).forEach(k => delete state[k]);
     Object.assign(state, defaultState(), { userName: name });
+    V8.spun = -1; V8.help = false; V8.spin = false; V8.backMsg = '';
     applyStateToForm();
   }
 
   // ---------- Draft auto-save ----------
   function saveDraft() {
+    if (!saveOn()) return;
     readForm();
     lsSet(DRAFT_KEY, JSON.stringify({ state: state, step: currentStep }));
   }
@@ -1752,7 +1811,7 @@
       tr('Repair: ') + (state.repairPlan || NA),
       tr('Prevent: ') + (state.preventPlan || NA)
     ];
-    if (state.waitPledge) lines.push(tr('Before I reply: ') + tr('I will wait at least 20 minutes before I reply.'));
+    if (state.waitPledge) lines.push(tr('Before I reply: ') + tr('I will wait about 20 minutes, or longer if my heart is still racing, before I reply.'));
     if (high) {
       lines.push('', tr('SUPPORT NOTE'), tr('Your levels were very high. Please reach out to someone you trust or visit findahelpline.com for free support.'));
     }
@@ -1763,10 +1822,12 @@
 
   // ---------- History ----------
   function getHistory() {
+    if (!saveOn()) return [];
     try { return JSON.parse(lsGet(HISTORY_KEY) || '[]'); } catch (_) { return []; }
   }
 
   function saveEntry() {
+    if (!saveOn()) { showToast(tr('Saving is off. See Privacy and saving on step 1.')); return; }
     readForm();
     const summary = buildSummary();
     const entry = {
@@ -1835,7 +1896,7 @@
   function startBreath() {
     clearInterval(breathInterval);
     const total = 60;
-    const phases = ['Inhale', 'Hold', 'Exhale', 'Hold'];
+    const phases = ['Inhale', 'Exhale'];
     const timer = $('breathTimer');
     let elapsed = 0;
     const tick = () => {
@@ -1847,12 +1908,10 @@
         timer.style.setProperty('--prog', 100);
         return;
       }
-      const idx = Math.floor((elapsed % 16) / 4);
+      const idx = (elapsed % 10) < 4 ? 0 : 1;
       $('breathState').textContent = tr(phases[idx]) + '\n' + left + 's';
-      if (elapsed % 4 === 0) {
-        if (idx === 0) timer.style.transform = 'scale(1.2)';
-        if (idx === 2) timer.style.transform = 'scale(0.9)';
-      }
+      if (elapsed % 10 === 0) { timer.style.transition = 'transform 4s ease-in-out'; timer.style.transform = 'scale(1.2)'; }
+      if (elapsed % 10 === 4) { timer.style.transition = 'transform 6s ease-in-out'; timer.style.transform = 'scale(0.9)'; }
       timer.style.setProperty('--prog', (elapsed / total) * 100);
       elapsed++;
     };
@@ -1905,9 +1964,15 @@
     const pageW = doc.internal.pageSize.getWidth();
     const pageH = doc.internal.pageSize.getHeight();
     const margin = 40;
-    const maxY = pageH - 56;
+    const maxY = pageH - 150;
     const innerW = pageW - margin * 2;
     let y = margin;
+    const priv = pdfIsPrivate();
+    const high = state.intensity >= 9 || state.stressLevel >= 9;
+    const pk = { 1: 'top' }; let curKey = 'top';
+    const _ap = doc.addPage.bind(doc);
+    doc.addPage = function () { const res = _ap.apply(null, arguments); pk[doc.getNumberOfPages()] = curKey; return res; };
+    const mark = k => { curKey = k; const pg = doc.getNumberOfPages(); if (pg > 1 && (y <= margin + 1 || y < pageH * 0.6)) pk[pg] = k; };
 
     const ensureSpace = h => { if (y + h > maxY) { doc.addPage(); y = margin; } };
 
@@ -1915,21 +1980,21 @@
     doc.setFillColor(234, 236, 248);
     doc.roundedRect(margin, y, innerW, 84, 6, 6, 'F');
     try {
-      const logoData = await imageToDataUrl(LOGO_URL);
+      if (priv) throw new Error('private'); const logoData = await imageToDataUrl(LOGO_URL);
       doc.addImage(logoData, 'JPEG', margin + 10, y + 12, 58, 58);
     } catch (_) {}
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(15);
     doc.setTextColor(26, 30, 46);
-    doc.text(tr('Emotional Trigger Mapping Tool'), margin + 80, y + 26);
+    doc.text(priv ? tr('My notes') : tr('Emotional Trigger Mapping Tool'), margin + 80, y + 26);
     doc.setFontSize(12);
     doc.setTextColor(74, 90, 170);
-    doc.text(state.userName ? tr('Prepared for: ') + state.userName : tr('Personal reflection summary'), margin + 80, y + 45, { maxWidth: innerW - 92 });
+    doc.text((state.userName && !priv) ? tr('Prepared for: ') + state.userName : tr('Personal reflection summary'), margin + 80, y + 45, { maxWidth: innerW - 92 });
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);
     doc.setTextColor(74, 80, 104);
     const dateStr = new Date().toLocaleDateString(locale(), { year: 'numeric', month: 'long', day: 'numeric' });
-    doc.text(dateStr + '  |  emotionalintelligencedeveloper.com', margin + 80, y + 62);
+    doc.text(priv ? dateStr : dateStr + '  |  emotionalintelligencedeveloper.com', margin + 80, y + 62);
     y += 100;
 
     // Snapshot
@@ -1968,7 +2033,6 @@
     y += snapH + 12;
 
     // Talk to someone strip (top of page 1)
-    const high = state.intensity >= 9 || state.stressLevel >= 9;
     const stripTitle = tr(high ? 'Talk to someone right now' : 'Need to talk to someone?');
     const stripIntro = tr('Free and private. You can just talk. If you or someone else is in danger, call your local emergency number now.');
     const stripLines = ['Any country: findahelpline.com', 'If you are having thoughts of ending your life: findahelpline.com lists crisis lines for your country.'].map(l => tr(l));
@@ -2095,11 +2159,13 @@
         [tr('Communicate'), state.communicatePlan || NA],
         [tr('Repair'), state.repairPlan || NA],
         [tr('Prevent'), state.preventPlan || NA]
-      ].concat(state.waitPledge ? [[tr('Before I reply'), tr('I will wait at least 20 minutes before I reply.')]] : [])]
+      ].concat(state.waitPledge ? [[tr('Before I reply'), tr('I will wait about 20 minutes, or longer if my heart is still racing, before I reply.')]] : [])]
     ];
 
-    sections.forEach(([sectionTitle, rows]) => {
+    const V8KEYS = ['emotion', 'trigger', 'body', 'mind', 'needs', 'plan'];
+    sections.forEach(([sectionTitle, rows], si) => {
       ensureSpace(70);
+      mark(V8KEYS[si]);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(10);
       doc.setTextColor(74, 90, 170);
@@ -2126,6 +2192,71 @@
       y += 10;
     }
 
+    // ---- v8 extras: steady moment, helplines, pause card, how to help me ----
+    const INK8 = [26, 30, 46], BR8 = [74, 90, 170];
+    const vp = (t, sz, st, col, gap) => {
+      doc.setFont('helvetica', st || 'normal'); doc.setFontSize(sz); doc.setTextColor(col[0], col[1], col[2]);
+      doc.splitTextToSize(String(t), innerW).forEach(l => { ensureSpace(sz + 3); doc.text(l, margin, y); y += sz + 3; });
+      y += gap || 0;
+    };
+    const vh = t => {
+      ensureSpace(46);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(BR8[0], BR8[1], BR8[2]);
+      doc.text(String(t).toUpperCase(), margin, y); y += 8;
+      doc.setDrawColor(176, 184, 224); doc.line(margin, y, pageW - margin, y); y += 14;
+    };
+    const newPg = k => { doc.addPage(); y = margin; mark(k); };
+    if (V8.spun >= 0 && V8.spin && !high) {
+      ensureSpace(80); vh(X('A steady moment', 'Un momento de calma'));
+      vp(X(V8_SPIN[V8.spun][0], V8_SPIN[V8.spun][1]), 10.5, 'italic', INK8, 10);
+    }
+    mark('reach');
+    ensureSpace(110);
+    vh(X('Talk to someone now', 'Habla con alguien ahora'));
+    vp(X('Save one number in your phone today. Calling or texting a person is a strength, not a failure.', 'Guarda hoy un número en tu teléfono. Llamar o escribir a una persona es una fortaleza, no un fracaso.'), 9.3, 'normal', INK8, 4);
+    if (HL8[V8.country]) {
+      HL8[V8.country].rows.forEach(r => vp(X(r[0], r[1]) + ': ' + r[2] + (r[3] ? '. ' + X(r[3], r[4]) : ''), 9.3, 'normal', INK8, 1));
+      vp(X('Numbers for ' + v8CName(V8.country) + ', checked December 2026. Hours can change.', 'Números de ' + v8CName(V8.country) + ', revisados en diciembre de 2026. Los horarios pueden cambiar.'), 8.5, 'italic', [74, 80, 104], 2);
+    }
+    vp(X('More countries: findahelpline.com', 'Más países: findahelpline.com'), 9.3, 'normal', INK8, 8);
+
+    if (V8.card && v8CardUsed()) {
+      newPg('card');
+      vh(X('My pause card', 'Mi tarjeta de pausa'));
+      vp(X('Cut along the dashed line and keep it where you will see it.', 'Recorta por la línea de puntos y guárdala donde la veas.'), 9, 'italic', [74, 80, 104], 8);
+      const rows = v8CardRows(), cw = 380;
+      let hh = 18;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+      const wrapped = rows.map(rw => { const ls = doc.splitTextToSize(String(rw[1]), cw - 28); hh += 13 + ls.length * 13 + 6; return ls; });
+      doc.setDrawColor(BR8[0], BR8[1], BR8[2]); doc.setLineWidth(1);
+      doc.setLineDashPattern([4, 3], 0); doc.roundedRect(margin, y, cw, hh, 6, 6, 'S'); doc.setLineDashPattern([], 0);
+      let yy = y + 20;
+      rows.forEach((rw, k) => {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(74, 80, 104); doc.text(String(rw[0]).toUpperCase(), margin + 14, yy); yy += 13;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(INK8[0], INK8[1], INK8[2]); doc.text(wrapped[k], margin + 14, yy); yy += wrapped[k].length * 13 + 6;
+      });
+      doc.setLineWidth(0.2);
+      y += hh + 16;
+      vh(X('Words I can use to step away', 'Palabras para retirarme un momento'));
+      [0, 1, 2].forEach(i => { vp(X(V8_AWAY[i][0], V8_AWAY[i][1]) + ':', 9, 'bold', BR8, 1); vp(v8AwayText(i), 9.5, 'normal', INK8, 6); });
+      vp(X('When I come back:', 'Cuando vuelva:'), 9, 'bold', BR8, 1); vp(X(V8_CANYOU[0], V8_CANYOU[1]), 9.5, 'normal', INK8, 6);
+    }
+    if (V8.help) {
+      newPg('help');
+      vh(X('How to help me', 'Cómo puedes ayudarme'));
+      vp(X('Thank you for being here for me. You do not need to fix anything.', 'Gracias por estar a mi lado. No tienes que arreglar nada.'), 10, 'normal', INK8, 8);
+      vp(X('What helps', 'Lo que ayuda'), 10, 'bold', BR8, 3);
+      [['Let me take the pause I asked for, and trust me to come back.', 'Déjame tomar la pausa que pedí y confía en que volveré.'], ['Speak slowly and keep your voice low.', 'Habla despacio y con voz baja.'], ['Ask one simple question: do you want space or company?', 'Hazme una pregunta sencilla: ¿quieres espacio o compañía?'], ['When we talk again, tell me what you need with a "can you" sentence.', 'Cuando volvamos a hablar, dime lo que necesitas con una frase que empiece con "¿puedes...?"']].forEach(b => vp('- ' + X(b[0], b[1]), 9.5, 'normal', INK8, 3));
+      y += 6;
+      vp(X('What does not help', 'Lo que no ayuda'), 10, 'bold', BR8, 3);
+      [['Pushing me to talk while I am flooded.', 'Presionarme para hablar mientras estoy desbordado.'], ['Telling me to calm down.', 'Decirme que me calme.'], ['Bringing up old arguments.', 'Sacar discusiones viejas.']].forEach(b => vp('- ' + X(b[0], b[1]), 9.5, 'normal', INK8, 3));
+      y += 6;
+      vp(X('One thing I would like you to do this week', 'Algo que me gustaría que hicieras esta semana'), 10, 'bold', BR8, 4);
+      for (let q = 0; q < 2; q++) { ensureSpace(20); doc.setDrawColor(176, 184, 224); doc.line(margin, y + 12, pageW - margin, y + 12); y += 22; }
+      y += 6;
+      vp(X('This page is support, not treatment. If anyone is in danger or feels unsafe, please call emergency services.', 'Esta página es apoyo, no tratamiento. Si alguien está en peligro o no se siente seguro, por favor llama a emergencias.'), 9, 'italic', [74, 80, 104], 6);
+    }
+    mark('learn');
     // Educational section
     const educational = [
       ['What an emotional trigger actually is',
@@ -2135,7 +2266,7 @@
       ['Thinking patterns and stress',
         'Cognitive Behavioural Therapy (CBT), pioneered by Aaron Beck and Albert Ellis, identifies recurring patterns of thinking that make emotional distress worse, such as all-or-nothing thinking, catastrophizing and mind reading. Studies suggest that putting feelings into words can lower their emotional intensity, and many people find that naming a thinking pattern gives them space before reacting.'],
       ['The regulate, communicate, repair, prevent model',
-        'Many therapists and communication trainers teach a sequence: calm first, then speak. Trying to communicate at peak activation often goes worse than pausing to settle. The approach in this tool draws on ideas from Dialectical Behaviour Therapy (DBT) and non-violent communication (NVC). Relationship researcher John Gottman suggests waiting at least 20 minutes before returning to a heated conversation, so your body can settle.'],
+        'Many therapists and communication trainers teach a sequence: calm first, then speak. Trying to communicate at peak activation often goes worse than pausing to settle. The approach in this tool draws on ideas from Dialectical Behaviour Therapy (DBT) and non-violent communication (NVC). The Gottman Institute describes about 20 minutes as the time many bodies need to settle after a flood of stress, and longer if your heart is still racing.'],
       ['Pattern tracking and emotional intelligence growth',
         'Work by Marc Brackett at the Yale Center for Emotional Intelligence suggests that regular reflection on emotions can help build emotional regulation over time. Seeing which situations, people or times of day produce your strongest reactions lets you prepare ahead instead of only reacting. Saving entries regularly is not journaling for its own sake. It builds a personal record of your emotional patterns.']
     ];
@@ -2168,6 +2299,7 @@
       y += 10;
     });
 
+    mark('refs');
     // Sources
     const sourceList = [
       'LeDoux, J. (1996). The Emotional Brain. Simon & Schuster.',
@@ -2177,7 +2309,10 @@
       'Linehan, M. M. (2015). DBT Skills Training Manual (2nd ed.). Guilford Press.',
       'Rosenberg, M. B. (2003). Nonviolent Communication (2nd ed.). PuddleDancer Press.',
       'Gottman, J. M. (1999). The Seven Principles for Making Marriage Work. Crown.',
-      'Brackett, M. (2019). Permission to Feel. Celadon Books.'
+      'Brackett, M. (2019). Permission to Feel. Celadon Books.',
+      'The Gottman Institute. Weekend homework assignment: physiological self-soothing. gottman.com/blog/weekend-homework-assignment-physiological-self-soothing/',
+      'Balban, M. Y. et al. (2023). Brief structured respiration practices enhance mood and reduce physiological arousal. Cell Reports Medicine, 4(1), 100895.',
+      X('Sources reviewed December 2026.', 'Fuentes revisadas en diciembre de 2026.')
     ];
     ensureSpace(30 + sourceList.length * 11);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(74, 90, 170);
@@ -2200,18 +2335,19 @@
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
     doc.setTextColor(26, 30, 46);
-    [
+    (priv ? [tr('Find a helpline: ') + 'findahelpline.com'] : [
       tr('Main site: ') + 'emotionalintelligencedeveloper.com',
       tr('Free tools: ') + 'emotionalintelligencedeveloper.com/wellbeing-and-self-help-tools/',
       tr('Audio books: ') + 'emotionalintelligencedeveloper.com/recommended-books/',
       tr('Support this project: ') + 'patreon.com/clivengwenya',
       tr('Find a helpline: ') + 'findahelpline.com'
-    ].forEach(line => { ensureSpace(14); doc.text(line, margin, y); y += 13; });
+    ]).forEach(line => { ensureSpace(14); doc.text(line, margin, y); y += 13; });
 
     // Footer on every page
     const pages = doc.internal.getNumberOfPages();
     for (let i = 1; i <= pages; i++) {
       doc.setPage(i);
+      v8Strip(doc, pk[i] || 'top', high, margin, innerW, pageH);
       doc.setDrawColor(176, 184, 224);
       doc.line(margin, pageH - 40, pageW - margin, pageH - 40);
       doc.setFont('helvetica', 'italic');
@@ -2219,11 +2355,10 @@
       doc.setTextColor(90, 97, 128);
       doc.text(tr('Reflection and self-awareness only. Not a diagnosis or a substitute for professional support.'), margin, pageH - 26);
       doc.setFont('helvetica', 'normal');
-      doc.text((state.userName ? state.userName + '  |  ' : '') + tr('Page {i} of {n}', { i: i, n: pages }), pageW - margin, pageH - 26, { align: 'right', maxWidth: 200 });
+      doc.text(((state.userName && !priv) ? state.userName + '  |  ' : '') + tr('Page {i} of {n}', { i: i, n: pages }), pageW - margin, pageH - 26, { align: 'right', maxWidth: 200 });
     }
 
-    const slug = slugify(state.userName);
-    doc.save(tr('emotional-trigger-map') + (slug ? '-' + slug : '') + '.pdf');
+    doc.save(priv ? 'my-notes.pdf' : X('my-reflection.pdf', 'mi-reflexion.pdf'));
     showToast(tr('PDF downloaded.'));
     pdfDone = true;
     renderAfterPdf();
@@ -2235,7 +2370,8 @@
     const msg = encodeURIComponent(tr('This free Emotional Trigger Mapping Tool helped me understand my reactions: '));
     $('waShare').href = 'https://wa.me/?text=' + msg + url;
     $('fbShare').href = 'https://www.facebook.com/sharer/sharer.php?u=' + url;
-    $('xShare').href = 'https://twitter.com/intent/tweet?text=' + msg + url;
+    $('xShare').href = 'https://x.com/intent/post?text=' + msg + url;
+    $('liShare').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + url;
     $('tgShare').href = 'https://t.me/share/url?url=' + url + '&text=' + msg;
     $('mailShare').href = 'mailto:?subject=' + encodeURIComponent(tr('A free tool I found useful')) + '&body=' + msg + url;
   }
@@ -2481,7 +2617,7 @@
   document.addEventListener('input', e => {
     if (e.target && e.target.id === 'userName') {
       updateGreeting();
-      lsSet(NAME_KEY, e.target.value.trim());
+      if (saveOn()) lsSet(NAME_KEY, e.target.value.trim());
     }
     saveDraftSoon();
   });
@@ -2489,6 +2625,464 @@
   $('langSelect').addEventListener('change', e => setLanguage(e.target.value));
   $('intensityRange').addEventListener('input', updateIntensity);
   $('stressRange').addEventListener('input', updateStress);
+
+  // ================= UPGRADE v5 (Trigger Map): privacy choice, helplines, pause card, step-away words, come-back check, reminders, spin, share reward =================
+  const V8_TOOL_URL = 'https://emotionalintelligencedeveloper-glitch.github.io/mcn/emotional-trigger-mapping-tool.html';
+  const V8_SUPPORT_URL = 'https://patreon.com/clivengwenya';
+  const PRIV_KEY = 'eidTriggerPrivV1';
+  const V8 = { pdfPriv: null, card: true, help: false, spin: false, spun: -1, rot: 0, spinning: false, session: 0, country: '', guessed: false, backMsg: '', askOld: true };
+  let helpOpen = false;
+  const X = (a, b) => (lang === 'es' ? b : a);
+
+  const V8_GIFTS = [
+    ['Someone out there may find a calm next step because of you.', 'Alguien por ahí puede encontrar un paso tranquilo gracias a ti.'],
+    ['Small pauses add up. Thank you for helping others start.', 'Las pequeñas pausas se suman. Gracias por ayudar a otras personas a empezar.'],
+    ['Slow breath: in for 4, out for 6. Well done for caring.', 'Respira despacio: 4 al inspirar, 6 al espirar. Bien por preocuparte.'],
+    ['Passing this on is a kind act. Kindness spreads quietly.', 'Compartir esto es un acto amable. La amabilidad se contagia en silencio.'],
+    ['You do not have to be perfect at this. Trying counts.', 'No tienes que hacerlo perfecto. Intentarlo cuenta.'],
+    ['Thank you for helping this free tool reach people who may need it.', 'Gracias por ayudar a que esta herramienta gratuita llegue a quienes la necesiten.'],
+    ['Being heard helps. Thank you for being someone who listens.', 'Que te escuchen ayuda. Gracias por ser alguien que escucha.'],
+    ['Your care counts. Take a moment to rest today.', 'Tu cuidado cuenta. Tómate un momento para descansar hoy.']
+  ];
+  const V8_SPIN = [
+    ['Feel your feet on the floor for three slow breaths.', 'Siente tus pies en el suelo durante tres respiraciones lentas.', 'calm'],
+    ['Name the feeling in one word: "This is ___."', 'Nombra lo que sientes en una palabra: "Esto es ___."', 'chest'],
+    ['Drink a glass of water before you do anything else.', 'Bebe un vaso de agua antes de hacer cualquier otra cosa.', 'wait'],
+    ['Unclench your jaw and let your shoulders drop.', 'Afloja la mandíbula y deja caer los hombros.', 'calm'],
+    ['Ask yourself: what do I need most right now, rest, space or clarity?', 'Pregúntate: ¿qué necesito más ahora, descanso, espacio o claridad?', 'think'],
+    ['Look out of a window and rest your eyes on something far away for one minute.', 'Mira por una ventana y descansa la vista en algo lejano durante un minuto.', 'reach'],
+    ['Breathe in for 4 and out for 6. Do it five times.', 'Inhala 4 y exhala 6. Hazlo cinco veces.', 'calm'],
+    ['Wait first, then reply. The message will still be there.', 'Primero espera, luego responde. El mensaje seguirá ahí.', 'wait']
+  ];
+  const V8_AWAY = [
+    ['To a partner', 'A tu pareja', 'I am getting too worked up to talk well. I need about 20 minutes. I will come back at {t}, and then I want to hear you.', 'Me estoy alterando demasiado para hablar bien. Necesito unos 20 minutos. Volveré a las {t}, y entonces quiero escucharte.'],
+    ['To a colleague', 'A un compañero de trabajo', 'I want to give this a proper answer. Can I come back to you at {t}?', 'Quiero darte una respuesta como se debe. ¿Puedo volver a hablar contigo a las {t}?'],
+    ['To family', 'A tu familia', 'I care about this and I do not want to say it badly. I am taking a short break and I will be back at {t}.', 'Esto me importa y no quiero decirlo mal. Voy a tomar un descanso corto y volveré a las {t}.']
+  ];
+  const V8_CANYOU = ['When we talk again, can you tell me what you need from me, starting with "can you"? It helps me hear it without feeling attacked.', 'Cuando volvamos a hablar, ¿puedes decirme lo que necesitas de mí, empezando con "¿puedes...?" Me ayuda a escucharlo sin sentirme atacado.'];
+
+  const HL8 = {
+    us: { n: ['United States', 'Estados Unidos'], rows: [['Emergency', 'Emergencia', '911', '', '', '911'], ['Crisis and suicide line, call or text', 'Línea de crisis y suicidio, llamada o texto', '988', '24 hours.', '24 horas.', '988']] },
+    uk: { n: ['United Kingdom', 'Reino Unido'], rows: [['Emergency', 'Emergencia', '999', '', '', '999'], ['Samaritans', 'Samaritans', '116 123', '24 hours.', '24 horas.', '116123']] },
+    au: { n: ['Australia', 'Australia'], rows: [['Emergency', 'Emergencia', '000', '', '', '000'], ['Lifeline', 'Lifeline', '13 11 14', '24 hours.', '24 horas.', '131114']] },
+    za: { n: ['South Africa', 'Sudáfrica'], rows: [['LifeLine South Africa', 'LifeLine Sudáfrica', '0861 322 322', '24/7, free.', '24/7, gratis.', '0861322322']] }
+  };
+  function v8Guess() {
+    let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+    if (tz === 'Africa/Johannesburg') return 'za';
+    if (tz === 'Europe/London') return 'uk';
+    if (/^Australia\//.test(tz)) return 'au';
+    if (/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Juneau|Adak|Menominee|Indiana\/.*|Kentucky\/.*|North_Dakota\/.*)|Pacific\/Honolulu)$/.test(tz)) return 'us';
+    return '';
+  }
+  function v8CName(c) { return HL8[c] ? X(HL8[c].n[0], HL8[c].n[1]) : X('Other country', 'Otro país'); }
+
+  // ---------- privacy ----------
+  function privPref() { return lsGet(PRIV_KEY) || ''; }
+  function saveOn() { return privPref() === 'save'; }
+  function isPrivate() { const p = privPref(); return p === 'private' || p === 'save'; }
+  function hasOldData() { const h = lsGet(HISTORY_KEY); return !!((h && h !== '[]') || lsGet(DRAFT_KEY) || lsGet(NAME_KEY)); }
+  function wipeSaved() { lsRemove(HISTORY_KEY); lsRemove(DRAFT_KEY); lsRemove(NAME_KEY); }
+  function v8High() { return state.intensity >= 9 || state.stressLevel >= 9; }
+  function pdfIsPrivate() { return V8.pdfPriv === null ? !isPrivate() : V8.pdfPriv; }
+
+  function v8RenderPriv() {
+    const box = $('v8Priv'); if (!box) return;
+    const p = privPref();
+    let h = '';
+    if (!p && hasOldData() && V8.askOld) {
+      h += '<div class="v8-who"><p><b>' + esc(X('We found entries saved on this device from an earlier visit.', 'Encontramos entradas guardadas en este dispositivo de una visita anterior.')) + '</b></p>'
+        + '<p class="v8p">' + esc(X('Is this your own private device? If you are not sure, forget them.', '¿Es este tu dispositivo privado? Si no estás seguro, bórralas.')) + '</p>'
+        + '<div class="btn-row"><button type="button" class="btn btn-teal btn-small" data-v8="bring">' + esc(X('Yes, bring them back', 'Sí, recupéralas')) + '</button>'
+        + '<button type="button" class="btn btn-outline btn-small" data-v8="forget">' + esc(X('Forget them', 'Olvidarlas')) + '</button></div></div>';
+    } else if (!p) {
+      h += '<div class="v8-who"><p><b>' + esc(X('Who uses this device?', '¿Quién usa este dispositivo?')) + '</b></p>'
+        + '<p class="v8p">' + esc(X('Your answers stay on this page and are not sent anywhere. Your choice decides what this device remembers.', 'Tus respuestas se quedan en esta página y no se envían a ningún sitio. Tu elección decide qué recuerda este dispositivo.')) + '</p>'
+        + '<div class="btn-row"><button type="button" class="btn btn-outline btn-small" data-v8="priv-private">' + esc(X('Only me', 'Solo yo')) + '</button>'
+        + '<button type="button" class="btn btn-outline btn-small" data-v8="priv-shared">' + esc(X('Other people use it too', 'Otras personas también lo usan')) + '</button>'
+        + '<button type="button" class="btn btn-outline btn-small" data-v8="priv-shared">' + esc(X('I am not sure', 'No estoy seguro')) + '</button></div></div>';
+    }
+    const status = p === 'save' ? X('Saving is on. Your draft, entries and name are kept on this device only.', 'Guardar está activado. Tu borrador, tus entradas y tu nombre se guardan solo en este dispositivo.')
+      : p === 'private' ? X('Saving is off. Nothing is kept after you close this page.', 'Guardar está desactivado. No se guarda nada al cerrar esta página.')
+      : p === 'shared' ? X('This device is treated as shared. Nothing is saved, and your PDF is private by default.', 'Este dispositivo se trata como compartido. No se guarda nada y tu PDF es privado de forma predeterminada.')
+      : X('Nothing is being saved on this device.', 'No se está guardando nada en este dispositivo.');
+    h += '<details class="v8d" id="v8PrivD"><summary>' + esc(X('Privacy and saving', 'Privacidad y guardado')) + '</summary>'
+      + '<p class="v8p">' + esc(status) + '</p>'
+      + '<label class="v8-lab" for="v8Who">' + esc(X('Who uses this device?', '¿Quién usa este dispositivo?')) + '</label>'
+      + '<select id="v8Who" class="v8in"><option value=""' + (p ? '' : ' selected') + '>' + esc(X('Not chosen yet', 'Sin elegir todavía')) + '</option>'
+      + '<option value="private"' + (p === 'private' || p === 'save' ? ' selected' : '') + '>' + esc(X('Only me', 'Solo yo')) + '</option>'
+      + '<option value="shared"' + (p === 'shared' ? ' selected' : '') + '>' + esc(X('Other people use it too, or I am not sure', 'Otras personas también lo usan, o no estoy seguro')) + '</option></select>'
+      + '<label class="v8-chk"><input type="checkbox" id="v8SaveChk"' + (p === 'save' ? ' checked' : '') + (p === 'private' || p === 'save' ? '' : ' disabled') + '><span>' + esc(X('Keep my draft, entries and name on this device', 'Guardar mi borrador, mis entradas y mi nombre en este dispositivo')) + '</span></label>'
+      + '<p class="v8p">' + esc(X('Saving is only offered on a private device. Turning it off deletes what was saved.', 'Guardar solo se ofrece en un dispositivo privado. Al desactivarlo se borra lo guardado.')) + '</p>'
+      + '<button type="button" class="btn btn-danger btn-small" data-v8="wipe">' + esc(X('Wipe everything saved on this device', 'Borrar todo lo guardado en este dispositivo')) + '</button></details>';
+    const open = $('v8PrivD') && $('v8PrivD').open;
+    box.innerHTML = h;
+    if (open && $('v8PrivD')) $('v8PrivD').open = true;
+  }
+  function v8Refresh() {
+    v8RenderPriv();
+    renderHistory();
+    renderInsights();
+    updateProgress();
+    v8RenderBack();
+    const b = $('saveEntry'); if (b) b.style.display = saveOn() ? '' : 'none';
+    const hn = $('v8SaveHint'); if (hn) { hn.hidden = saveOn(); hn.textContent = X('Saving is off. To keep entries and see your patterns, choose "Only me" and tick "Keep my draft, entries and name" under Privacy and saving on step 1.', 'Guardar está desactivado. Para conservar entradas y ver tus patrones, elige "Solo yo" y marca "Guardar mi borrador, mis entradas y mi nombre" en Privacidad y guardado, en el paso 1.'); }
+  }
+  function v8SetPref(v) { lsSet(PRIV_KEY, v); V8.pdfPriv = null; v8Refresh(); v8RenderGift2(); }
+
+  // ---------- come-back check ----------
+  function v8LastPause() {
+    if (!saveOn()) return null;
+    const l = getHistory(); if (!l.length) return null;
+    const e = l[0], d = e.data || {};
+    if (e.back || !(d.pauseLine || d.outlet || d.backTime)) return null;
+    if (typeof e.id !== 'number' || Date.now() - e.id > 72 * 3600 * 1000) return null;
+    return e;
+  }
+  function v8RenderBack() {
+    const box = $('v8Back'); if (!box) return;
+    const e = v8LastPause();
+    if (!e) { box.innerHTML = V8.backMsg && saveOn() ? '<div class="v8-who"><p>' + esc(V8.backMsg) + '</p></div>' : ''; return; }
+    let opts = '<option value="">' + esc(X('Skip', 'Omitir')) + '</option>';
+    for (let i = 0; i <= 10; i++) opts += '<option value="' + i + '">' + i + '/10</option>';
+    box.innerHTML = '<div class="v8-who"><p><b>' + esc(X('Last time you planned a pause. Did it help?', 'La última vez planeaste una pausa. ¿Te ayudó?')) + '</b></p>'
+      + '<label class="v8-lab" for="v8After">' + esc(X('How strong is the feeling now?', '¿Qué tan fuerte es lo que sientes ahora?')) + '</label><select id="v8After" class="v8in">' + opts + '</select>'
+      + '<div class="btn-row" style="margin-top:8px;"><button type="button" class="btn btn-teal btn-small" data-v8="back-yes">' + esc(X('Yes', 'Sí')) + '</button>'
+      + '<button type="button" class="btn btn-outline btn-small" data-v8="back-part">' + esc(X('A little', 'Un poco')) + '</button>'
+      + '<button type="button" class="btn btn-outline btn-small" data-v8="back-no">' + esc(X('Not really', 'No mucho')) + '</button></div></div>';
+  }
+  function v8Back(r) {
+    const e = v8LastPause(); if (!e) return;
+    const sel = $('v8After'), after = sel && sel.value !== '' ? parseInt(sel.value, 10) : null;
+    const list = getHistory(), it = list.find(i => i.id === e.id);
+    if (it) { it.back = { r: r, after: after, at: Date.now() }; lsSet(HISTORY_KEY, JSON.stringify(list)); }
+    V8.backMsg = r === 'yes' ? X('Good. That tells you something true about yourself: your pause works.', 'Bien. Eso te dice algo cierto sobre ti: tu pausa funciona.')
+      : r === 'part' ? X('A little is still something. Next time try making the pause a bit longer, or add the slow breathing.', 'Un poco ya es algo. La próxima vez prueba una pausa algo más larga, o añade la respiración lenta.')
+      : X('Thank you for being honest. Some moments need more than a pause. Try the calm minute, or talk to someone you trust.', 'Gracias por ser sincero. Algunos momentos necesitan más que una pausa. Prueba el minuto de calma, o habla con alguien de confianza.');
+    renderInsights(); v8RenderBack();
+  }
+
+  // ---------- pause card and words ----------
+  function v8Sig() { return state.earliestSignal || (state.bodySignals || []).slice(0, 2).map(s => tr(s)).join(', ') || '___'; }
+  function v8Time() { return state.backTime || '[time]'; }
+  function v8CardUsed() { return !!(state.pauseLine || state.outlet || state.backTime); }
+  function v8CardRows() {
+    return [
+      [X('My earliest signal', 'Mi primera señal'), v8Sig()],
+      [X('What I say', 'Lo que digo'), state.pauseLine || X('I need a pause. I will come back in about 20 minutes.', 'Necesito una pausa. Volveré en unos 20 minutos.')],
+      [X('What I do instead', 'Lo que hago en su lugar'), state.outlet || '___'],
+      [X('I come back at', 'Vuelvo a las'), state.backTime || '___']
+    ];
+  }
+  function v8CardText() { return X('My pause card', 'Mi tarjeta de pausa') + '\n' + v8CardRows().map(r => r[0] + ': ' + r[1]).join('\n'); }
+  function v8AwayText(i) { return X(V8_AWAY[i][2], V8_AWAY[i][3]).replace('{t}', v8Time()); }
+  function v8Fill() {
+    if ($('v8pl')) $('v8pl').value = state.pauseLine || '';
+    if ($('v8ou')) $('v8ou').value = state.outlet || '';
+    if ($('v8bt')) $('v8bt').value = state.backTime || '';
+    v8Preview();
+  }
+  function v8Preview() {
+    const pre = $('v8CardTxt'); if (pre) pre.textContent = v8CardText();
+    [0, 1, 2].forEach(i => { const e = $('v8Away' + i); if (e) e.textContent = v8AwayText(i); });
+  }
+
+  // ---------- spin ----------
+  function v8Wheel() {
+    const cols = ['#eaecf8', '#e4f2ee', '#f6f1e6', '#fdf1e6'];
+    let s = '';
+    for (let i = 0; i < 8; i++) {
+      const a0 = (i * 45 - 90) * Math.PI / 180, a1 = ((i + 1) * 45 - 90) * Math.PI / 180, am = (i * 45 + 22.5 - 90) * Math.PI / 180;
+      s += '<path d="M100 100 L' + (100 + 92 * Math.cos(a0)).toFixed(1) + ' ' + (100 + 92 * Math.sin(a0)).toFixed(1) + ' A92 92 0 0 1 ' + (100 + 92 * Math.cos(a1)).toFixed(1) + ' ' + (100 + 92 * Math.sin(a1)).toFixed(1) + ' Z" fill="' + cols[i % 4] + '" stroke="#b0b8e0" stroke-width="1.5"/>';
+      s += '<circle cx="' + (100 + 62 * Math.cos(am)).toFixed(1) + '" cy="' + (100 + 62 * Math.sin(am)).toFixed(1) + '" r="5" fill="#4a5aaa"/>';
+    }
+    return '<svg viewBox="0 0 200 210" class="v8-wheel-svg" aria-hidden="true"><g id="v8Wheel" style="transform-origin:100px 100px;transform:rotate(' + V8.rot + 'deg)">' + s + '<circle cx="100" cy="100" r="16" fill="#fff" stroke="#4a5aaa" stroke-width="2"/><text x="100" y="106" text-anchor="middle" font-size="16" fill="#4a5aaa">&#10003;</text></g><path d="M100 14 L92 2 L108 2 Z" fill="#3a4890"/></svg>';
+  }
+  function v8SpinOut() {
+    const el = $('v8SpinOut'); if (!el) return;
+    if (V8.spun < 0) { el.innerHTML = ''; return; }
+    const m = V8_SPIN[V8.spun];
+    el.innerHTML = '<div class="v8-res"><span class="v8-fig">' + stick(m[2], 70) + '</span><p>' + esc(X(m[0], m[1])) + '</p></div>';
+  }
+  function v8Spin() {
+    if (V8.spinning) return;
+    let i; do { i = Math.floor(Math.random() * 8); } while (i === V8.spun);
+    const g = $('v8Wheel'), btn = $('v8SpinBtn');
+    const motion = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const cu = ((V8.rot % 360) + 360) % 360, target = (360 - (i + 0.5) * 45 + 360) % 360;
+    V8.rot += ((target - cu) + 360) % 360 + (motion ? 1440 : 0);
+    const done = () => { V8.spinning = false; V8.spun = i; const b2 = $('v8SpinBtn'); if (b2) { b2.disabled = false; b2.textContent = X('Spin again', 'Girar otra vez'); } v8SpinOut(); const c = $('v8oSpinRow'); if (c) c.hidden = false; };
+    if (!motion) { if (g) { g.style.transition = 'none'; g.style.transform = 'rotate(' + V8.rot + 'deg)'; } done(); return; }
+    V8.spinning = true; if (btn) btn.disabled = true;
+    if (g) { g.style.transition = 'transform 3s cubic-bezier(.15,.7,.15,1)'; g.style.transform = 'rotate(' + V8.rot + 'deg)'; }
+    setTimeout(done, 3100);
+  }
+
+  // ---------- step 7 drop-downs ----------
+  function v8Sec(title, body) { return '<details class="v8d"><summary>' + esc(title) + '</summary>' + body + '</details>'; }
+  function v8RenderStep7() {
+    const box = $('v8Wrap'); if (!box) return;
+    readForm();
+    const high = v8High();
+    let h = '';
+    h += v8Sec(X('My pause card', 'Mi tarjeta de pausa'),
+      '<p class="v8p">' + esc(X('Decide this while you are calm. Then it is ready when you are not.', 'Decídelo ahora que estás tranquilo. Así estará lista cuando no lo estés.')) + '</p>'
+      + '<label class="v8-lab" for="v8pl">' + esc(X('What I will say to pause', 'Lo que diré para pausar')) + '</label><input type="text" id="v8pl" class="v8in" maxlength="140" placeholder="' + esc(X('I need a pause. I will come back in about 20 minutes.', 'Necesito una pausa. Volveré en unos 20 minutos.')) + '">'
+      + '<label class="v8-lab" for="v8ou">' + esc(X('What I will do instead (a walk, cold water, music...)', 'Lo que haré en su lugar (caminar, agua fría, música...)')) + '</label><input type="text" id="v8ou" class="v8in" maxlength="140">'
+      + '<label class="v8-lab" for="v8bt">' + esc(X('The time I will come back', 'La hora a la que volveré')) + '</label><input type="text" id="v8bt" class="v8in" maxlength="40" placeholder="' + esc(X('e.g. 7:30', 'p. ej. 19:30')) + '">'
+      + '<pre class="v8card" id="v8CardTxt"></pre>'
+      + '<button type="button" class="btn btn-outline btn-small" data-v8copy="card">' + esc(X('Copy my card', 'Copiar mi tarjeta')) + '</button>');
+    h += v8Sec(X('Words to step away', 'Palabras para retirarme un momento'),
+      '<p class="v8p">' + esc(X('Pick the one that sounds like you. Tap to copy. The time comes from your pause card.', 'Elige la que suene como tú. Toca para copiar. La hora viene de tu tarjeta de pausa.')) + '</p>'
+      + [0, 1, 2].map(i => '<p class="v8-hk">' + esc(X(V8_AWAY[i][0], V8_AWAY[i][1])) + '</p><pre class="v8card" id="v8Away' + i + '"></pre><button type="button" class="btn btn-outline btn-small" data-v8copy="a' + i + '">' + esc(X('Copy', 'Copiar')) + '</button>').join('')
+      + '<p class="v8-hk">' + esc(X('A request for when you come back', 'Una petición para cuando vuelvas')) + '</p><pre class="v8card">' + esc(X(V8_CANYOU[0], V8_CANYOU[1])) + '</pre><button type="button" class="btn btn-outline btn-small" data-v8copy="c">' + esc(X('Copy', 'Copiar')) + '</button>');
+    h += v8Sec(X('Reminders for my calendar', 'Recordatorios para mi calendario'),
+      '<p class="v8p">' + esc(X('Seven short daily reminders to notice your earliest signal, and a review on day 14. You get a calendar file to open.', 'Siete recordatorios diarios cortos para notar tu primera señal, y una revisión el día 14. Recibes un archivo de calendario para abrir.')) + '</p>'
+      + '<button type="button" class="btn btn-outline btn-small" data-v8="ics">' + esc(X('Download reminders', 'Descargar recordatorios')) + '</button>');
+    if (!high) {
+      h += v8Sec(X('Pause Spin', 'Giro de pausa'),
+        '<p class="v8p">' + esc(X('A small, kind prompt for your next minute. Spin and see.', 'Una pequeña y amable idea para tu próximo minuto. Gira y mira.')) + '</p>'
+        + '<div class="v8-wheel">' + v8Wheel() + '</div><div class="btn-row" style="justify-content:center;"><button type="button" class="btn btn-teal btn-small" id="v8SpinBtn">' + esc(V8.spun >= 0 ? X('Spin again', 'Girar otra vez') : X('Spin', 'Girar')) + '</button></div><div id="v8SpinOut"></div>'
+        + '<label class="v8-chk" id="v8oSpinRow"' + (V8.spun >= 0 ? '' : ' hidden') + '><input type="checkbox" data-v8o="spin"' + (V8.spin ? ' checked' : '') + '><span>' + esc(X('Add my spin message to the PDF', 'Añadir mi mensaje del giro al PDF')) + '</span></label>');
+    }
+    const showCard = v8CardUsed();
+    h += v8Sec(X('PDF options', 'Opciones del PDF'),
+      '<label class="v8-chk"><input type="checkbox" data-v8o="pdfPriv"' + (pdfIsPrivate() ? ' checked' : '') + '><span>' + esc(X('Make my PDF private: no name, no website, plain file name', 'Hacer mi PDF privado: sin nombre, sin sitio web, nombre de archivo sencillo')) + '</span></label>'
+      + '<label class="v8-chk"><input type="checkbox" data-v8o="card"' + (V8.card ? ' checked' : '') + '><span>' + esc(X('Include my pause card page (when I filled it in)', 'Incluir la página de mi tarjeta de pausa (si la rellené)')) + '</span></label>'
+      + '<label class="v8-chk"><input type="checkbox" data-v8o="help"' + (V8.help ? ' checked' : '') + '><span>' + esc(X('Add a "How to help me" page for someone I trust', 'Añadir una página "Cómo ayudarme" para alguien de confianza')) + '</span></label>');
+    h += '<p class="v8p" id="v8SaveHint"' + (saveOn() ? ' hidden' : '') + '></p>';
+    box.innerHTML = h;
+    void showCard;
+    v8Fill();
+    v8SpinOut();
+    const hn = $('v8SaveHint'); if (hn && !saveOn()) hn.textContent = X('Saving is off. To keep entries and see your patterns, choose "Only me" and tick "Keep my draft, entries and name" under Privacy and saving on step 1.', 'Guardar está desactivado. Para conservar entradas y ver tus patrones, elige "Solo yo" y marca "Guardar mi borrador, mis entradas y mi nombre" en Privacidad y guardado, en el paso 1.');
+  }
+
+  // ---------- helplines side page ----------
+  function v8RenderHelp() {
+    const box = $('v8Help'); if (!box) return;
+    if (!V8.country) { const g = v8Guess(); V8.country = g || 'all'; V8.guessed = !!g; }
+    const c = V8.country, d = HL8[c];
+    let rows = '';
+    if (d) rows = '<ul class="v8-hl">' + d.rows.map(r => '<li><b>' + esc(X(r[0], r[1])) + '</b><span><a href="tel:' + r[5] + '">' + esc(r[2]) + '</a></span>' + (r[3] ? '<small>' + esc(X(r[3], r[4])) + '</small>' : '') + '</li>').join('') + '</ul>';
+    else rows = '<p class="v8p">' + esc(X('Pick your country on findahelpline.com for free lines near you.', 'Elige tu país en findahelpline.com para ver líneas gratuitas cerca de ti.')) + '</p>';
+    box.innerHTML = '<div class="calm-page-top"><span class="stk" data-pose="reach"></span><div><p class="card-title">' + esc(X('Free helplines by country', 'Líneas de ayuda gratuitas por país')) + '</p>'
+      + '<p class="step-tip" style="margin-bottom:0;">' + esc(X('If you are in danger, call your emergency number first. Then pick your country to see free support lines.', 'Si estás en peligro, llama primero a tu número de emergencias. Luego elige tu país para ver líneas de apoyo gratuitas.')) + '</p></div></div>'
+      + '<label class="v8-lab" for="v8Country">' + esc(X('Your country', 'Tu país')) + '</label><select id="v8Country" class="v8in">'
+      + ['us', 'uk', 'au', 'za', 'all'].map(k => '<option value="' + k + '"' + (k === c ? ' selected' : '') + '>' + esc(v8CName(k)) + '</option>').join('') + '</select>'
+      + '<p class="v8p">' + esc(V8.guessed ? X('Showing lines for ' + v8CName(c) + ' from your device time zone. You can change it.', 'Mostrando líneas de ' + v8CName(c) + ' según la zona horaria de tu dispositivo. Puedes cambiarla.') : X('Choose your country to see free lines near you.', 'Elige tu país para ver líneas gratuitas cerca de ti.')) + '</p>'
+      + rows
+      + '<p class="v8p">' + esc(X('Numbers checked December 2026. Hours can change.', 'Números revisados en diciembre de 2026. Los horarios pueden cambiar.')) + '</p>'
+      + '<p class="v8p">' + esc(X('Not listed? Find free support lines in your country at', '¿No aparece tu país? Encuentra líneas de apoyo gratuitas en')) + ' <a href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a></p>'
+      + '<p class="v8p">' + esc(X('If anger is hurting someone at home, or you feel unsafe with someone, see our', 'Si la ira está haciendo daño a alguien en casa, o no te sientes seguro con alguien, mira nuestra')) + ' <a href="' + TOOL_BASE + 'domestic-violence-warning-and-safety-tool.html" target="_blank" rel="noopener">' + esc(X('Domestic Violence Awareness Tool', 'Herramienta de conciencia sobre la violencia doméstica')) + '</a>.</p>'
+      + '<div class="step-nav"><button type="button" class="btn btn-primary" data-v8="helpDone">' + esc(X('Done, take me back', 'Listo, llévame de vuelta')) + '</button></div>';
+    renderStick();
+    const bh = $('v8BarHelp'); if (bh) bh.textContent = X('Helplines', 'Líneas de ayuda');
+    const bq = $('v8Quit'); if (bq) bq.textContent = X('Quick exit', 'Salida rápida');
+  }
+  function v8QuitNow() {
+    clearTimeout(draftTimer);
+    try { window.location.replace('https://www.google.com/'); } catch (_) { window.location.href = 'https://www.google.com/'; }
+  }
+
+  // ---------- calendar ----------
+  function v8IcsEsc(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function v8Fold(line) { let out = ''; while (line.length > 73) { out += line.slice(0, 73) + '\r\n '; line = line.slice(73); } return out + line; }
+  function v8Ymd(d) { return d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
+  function v8Ics() {
+    readForm();
+    const now = new Date(), pv = isPrivate();
+    const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    const neutral = [X('Check in with myself', 'Hablar conmigo'), X('A small, calm check-in.', 'Un momento tranquilo para mí.')];
+    const items = [];
+    const sig = state.earliestSignal || X('your earliest body signal', 'tu primera señal en el cuerpo');
+    for (let i = 1; i <= 7; i++) items.push([i, pv ? X('Notice my early signal', 'Notar mi primera señal') : neutral[0], pv ? X('Today, notice this early signal: ', 'Hoy, nota esta primera señal: ') + sig + '. ' + X('If it shows up, take your pause.', 'Si aparece, toma tu pausa.') + ' ' + V8_TOOL_URL : neutral[1]]);
+    items.push([14, pv ? X('Review my triggers', 'Revisar mis detonantes') : neutral[0], pv ? X('Two weeks on. Open the tool and look at what you have noticed.', 'Han pasado dos semanas. Abre la herramienta y mira lo que has notado.') + ' ' + V8_TOOL_URL : neutral[1]]);
+    const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EID//Trigger reminders//EN', 'CALSCALE:GREGORIAN'];
+    items.forEach((it, i) => {
+      const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + it[0]), nxt = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
+      out.push('BEGIN:VEVENT', 'UID:eid-tm-' + stamp + '-' + i + '@eid', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + v8Ymd(day), 'DTEND;VALUE=DATE:' + v8Ymd(nxt), v8Fold('SUMMARY:' + v8IcsEsc(it[1])), v8Fold('DESCRIPTION:' + v8IcsEsc(it[2])), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + v8IcsEsc(it[1]), 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT');
+    });
+    out.push('END:VCALENDAR');
+    const blob = new Blob([out.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'my-reminders.ics'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    showToast(X('Calendar file ready. Open it to add the reminders.', 'Archivo de calendario listo. Ábrelo para añadir los recordatorios.'));
+  }
+
+  // ---------- gift and support ----------
+  function v8Shared() {
+    const n = ++V8.session; let total = null;
+    if (saveOn()) {
+      try {
+        const mine = (parseInt(localStorage.getItem('eidShareTriggerV1'), 10) || 0) + 1;
+        localStorage.setItem('eidShareTriggerV1', String(mine));
+        localStorage.setItem('eidShareTotalV1', String((parseInt(localStorage.getItem('eidShareTotalV1'), 10) || 0) + 1));
+        total = mine;
+      } catch (_) {}
+    }
+    const box = $('v8Gift');
+    box.setAttribute('data-idx', String(((total || n) - 1) % V8_GIFTS.length));
+    box.setAttribute('data-total', total === null ? '' : String(total));
+    v8RenderGift2();
+  }
+  function v8RenderGift2() {
+    const box = $('v8Gift'); if (!box) return;
+    const ix = box.getAttribute('data-idx'); if (ix === null || ix === '') return;
+    const total = parseInt(box.getAttribute('data-total'), 10), g = V8_GIFTS[parseInt(ix, 10)];
+    let h = '<p class="v8-gt">' + esc(X('Thank you for sharing', 'Gracias por compartir')) + '</p><p>' + esc(X('You helped this tool and the people you share it with grow and get wellbeing support.', 'Has ayudado a esta herramienta y a las personas con quienes la compartes a crecer y recibir apoyo para su bienestar.')) + '</p><p class="v8-gl">' + esc(X(g[0], g[1])) + '</p>';
+    if (total && [1, 3, 5, 10, 25].indexOf(total) > -1) h += '<p>' + esc(X('You have shared this tool ' + total + ' times. Thank you.', 'Has compartido esta herramienta ' + total + ' veces. Gracias.')) + '</p>';
+    box.innerHTML = h; box.style.display = 'block';
+  }
+  function v8RenderSupport() {
+    const box = $('v8Support'); if (!box) return;
+    if (!pdfDone || v8High()) { box.hidden = true; box.innerHTML = ''; return; }
+    box.innerHTML = '<p>' + esc(X('This tool is free because people like you keep it going. If it helped, consider supporting it on Patreon.', 'Esta herramienta es gratis gracias a personas como tú. Si te ayudó, considera apoyarla en Patreon.')) + '</p><a class="btn btn-outline btn-small" href="' + V8_SUPPORT_URL + '" target="_blank" rel="noopener">' + esc(X('Support this tool', 'Apoya esta herramienta')) + '</a>';
+    box.hidden = false;
+  }
+
+  // ---------- PDF helpers ----------
+  function v8StripText(key, high) {
+    const M = {
+      top: ['This is a snapshot of one moment, not a verdict on you.', 'Esto es una foto de un momento, no un veredicto sobre ti.', 'Pick one small step from this page and do only that.', 'Elige un paso pequeño de esta página y haz solo ese.'],
+      emotion: ['Naming a feeling is the first step to steadying it.', 'Nombrar lo que sientes es el primer paso para estabilizarlo.', 'Say the feeling out loud once: "This is ___."', 'Dilo en voz alta una vez: "Esto es ___."'],
+      trigger: ['A trigger shows what matters to you. It does not mean something is wrong with you.', 'Un detonante muestra lo que te importa. No significa que algo ande mal contigo.', 'Write one boundary you will keep this week.', 'Escribe un límite que mantendrás esta semana.'],
+      body: ['Your body warns you before your mind does.', 'Tu cuerpo te avisa antes que tu mente.', 'Notice your earliest signal once today and take one slow breath.', 'Nota tu primera señal una vez hoy y respira lento una vez.'],
+      mind: ['A thought is not a fact. Checking the facts gives you room.', 'Un pensamiento no es un hecho. Revisar los hechos te da espacio.', 'Read your balanced thought out loud once.', 'Lee en voz alta tu pensamiento equilibrado una vez.'],
+      needs: ['Under most reactions there is a need.', 'Bajo la mayoría de las reacciones hay una necesidad.', 'Ask for one need today, in one sentence.', 'Pide una necesidad hoy, en una frase.'],
+      plan: ['A plan made while calm is easier to use when it is hard.', 'Un plan hecho con calma es más fácil de usar cuando todo se pone difícil.', 'Say the first line of your plan out loud now.', 'Di en voz alta la primera línea de tu plan ahora.'],
+      learn: ['Many people react more strongly than they mean to. It can change with practice.', 'Muchas personas reaccionan con más fuerza de la que quieren. Puede cambiar con práctica.', 'Pick one idea to talk through with someone you trust.', 'Elige una idea para hablarla con alguien de confianza.'],
+      refs: ['These are independent places to read more.', 'Estos son lugares independientes para leer más.', 'Choose one and read it this week.', 'Elige uno y léelo esta semana.'],
+      reach: ['Talking to a person is a strength, not a failure.', 'Hablar con una persona es una fortaleza, no un fracaso.', 'Save one number in your phone now.', 'Guarda un número en tu teléfono ahora.'],
+      card: ['Your card is for the moment you are flooded.', 'Tu tarjeta es para el momento en que te sientes desbordado.', 'Keep it where you will see it, or take a photo.', 'Guárdala donde la veas, o hazle una foto.'],
+      help: ['Someone you trust can make hard moments lighter.', 'Alguien de confianza puede hacer más ligeros los momentos difíciles.', 'Give them this page and one clear request.', 'Dales esta página y una petición clara.']
+    };
+    const k = M[key] || M.top;
+    let rr, t2 = X(k[2], k[3]);
+    if (key === 'help') rr = X('If anyone is in danger or feels unsafe, call emergency services.', 'Si alguien está en peligro o no se siente seguro, llama a emergencias.');
+    else if (high) { rr = X('Your levels were very high. If you or anyone is unsafe, call your emergency number now. findahelpline.com', 'Tus niveles fueron muy altos. Si tú o alguien no está a salvo, llama ahora a tu número de emergencias. findahelpline.com'); t2 = X('Slow your breath, in for 4 and out for 6, then reach out to someone you trust before anything else.', 'Respira lento, 4 al inhalar y 6 al exhalar, y luego busca a alguien de confianza antes que nada.'); }
+    else rr = X('If this keeps harming your relationships, work or health, a counsellor or doctor can help. findahelpline.com', 'Si esto sigue dañando tus relaciones, tu trabajo o tu salud, un profesional de consejería o un médico puede ayudar. findahelpline.com');
+    return [X(k[0], k[1]), t2, rr];
+  }
+  function v8Strip(doc, key, high, L, W, pageH) {
+    const BR = [74, 90, 170], INK = [26, 30, 46];
+    const lines = v8StripText(key, high);
+    const labels = [X('What this means', 'Qué significa'), X('What to try next', 'Qué puedo intentar ahora'), X('When to reach out', 'Cuándo pedir ayuda')];
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3);
+    const tw = W - 128;
+    const wr = lines.map(l => doc.splitTextToSize(l, tw).slice(0, 2));
+    let h = 12; wr.forEach(a => { h += a.length * 10 + 4; });
+    const y0 = pageH - 56 - h;
+    doc.setFillColor(234, 236, 248); doc.setDrawColor(176, 184, 224); doc.setLineWidth(0.6);
+    doc.roundedRect(L, y0, W, h, 4, 4, 'FD');
+    let yy = y0 + 14;
+    wr.forEach((a, k) => {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(7.6); doc.setTextColor(BR[0], BR[1], BR[2]);
+      doc.text(labels[k].toUpperCase(), L + 10, yy);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3); doc.setTextColor(INK[0], INK[1], INK[2]);
+      doc.text(a, L + 118, yy);
+      yy += a.length * 10 + 4;
+    });
+    doc.setLineWidth(0.2);
+  }
+
+  // ---------- wiring ----------
+  const v8UP = updateProgress;
+  updateProgress = function () {
+    v8UP();
+    if (helpOpen) {
+      $$('.step-card').forEach(c => c.classList.remove('active'));
+      $('calmPage').style.display = 'none'; $('historyCard').style.display = 'none'; $('calmLinkWrap').style.display = 'none';
+      $('v8Help').style.display = 'block';
+    } else {
+      $('v8Help').style.display = 'none';
+      if (!saveOn()) $('historyCard').style.display = 'none';
+      if (currentStep === 7 && !calmOpen) v8RenderStep7();
+      if (currentStep === 1 && !calmOpen) v8RenderBack();
+    }
+    const sb = $('saveEntry'); if (sb) sb.style.display = saveOn() ? '' : 'none';
+  };
+  const v8RAP = renderAfterPdf;
+  renderAfterPdf = function () { v8RAP(); v8RenderSupport(); };
+  const v8RI = renderInsights;
+  renderInsights = function () { v8RI(); if (!saveOn()) $('insightsBox').textContent = tr('Saving is off, so no patterns are kept.'); };
+  const v8IL = insightLines;
+  insightLines = function () {
+    const base = v8IL(); if (!base.length) return base;
+    const bk = getHistory().filter(e => e.back);
+    if (bk.length) {
+      const helped = bk.filter(e => e.back.r === 'yes').length;
+      const pairs = bk.filter(e => typeof e.back.after === 'number' && e.data && typeof e.data.intensity === 'number');
+      let line = X('Pause check-backs: it helped ' + helped + ' of ' + bk.length + ' times.', 'Revisiones de pausa: te ayudó ' + helped + ' de ' + bk.length + ' veces.');
+      if (pairs.length) {
+        const a = (pairs.reduce((s, e) => s + e.data.intensity, 0) / pairs.length).toFixed(1), b = (pairs.reduce((s, e) => s + e.back.after, 0) / pairs.length).toFixed(1);
+        line += ' ' + X('Average intensity before and after: ' + a + ' to ' + b + '.', 'Intensidad media antes y después: de ' + a + ' a ' + b + '.');
+      }
+      base.push(line);
+    }
+    return base;
+  };
+  const v8SL = setLanguage;
+  setLanguage = function (next) { v8SL(next); v8RenderPriv(); v8RenderHelp(); v8RenderBack(); v8RenderGift2(); v8RenderSupport(); };
+
+  function v8Init() {
+    v8RenderHelp(); v8RenderPriv(); v8RenderBack();
+    document.addEventListener('click', e => {
+      const t = e.target.closest ? e.target.closest('[data-v8],[data-v8copy],#v8SpinBtn,#v8BarHelp,#v8Quit') : null;
+      if (!t) return;
+      if (t.id === 'v8BarHelp') { if (!helpOpen) { readForm(); helpOpen = true; updateProgress(); window.scrollTo({ top: 0, behavior: 'auto' }); } return; }
+      if (t.id === 'v8Quit') { v8QuitNow(); return; }
+      if (t.id === 'v8SpinBtn') { v8Spin(); return; }
+      const cp = t.getAttribute('data-v8copy');
+      if (cp) {
+        const tx = cp === 'card' ? v8CardText() : cp === 'c' ? X(V8_CANYOU[0], V8_CANYOU[1]) : v8AwayText(parseInt(cp.slice(1), 10));
+        copyText(tx, X('Copied.', 'Copiado.'));
+        return;
+      }
+      const a = t.getAttribute('data-v8');
+      if (a === 'helpDone') { helpOpen = false; updateProgress(); window.scrollTo({ top: 0, behavior: 'auto' }); }
+      else if (a === 'priv-private') v8SetPref('private');
+      else if (a === 'priv-shared') v8SetPref('shared');
+      else if (a === 'forget') { wipeSaved(); V8.askOld = false; v8Refresh(); }
+      else if (a === 'bring') {
+        lsSet(PRIV_KEY, 'save');
+        const ok = restoreDraft(); if (!state.userName) state.userName = lsGet(NAME_KEY) || '';
+        applyStateToForm(); renderHistory(); renderInsights(); updateProgress(); v8Refresh();
+        if (ok) showToast(tr('Welcome back. Your draft was restored.'));
+      }
+      else if (a === 'wipe') {
+        if (confirm(X('Delete everything saved on this device by this tool?', '¿Borrar todo lo que esta herramienta guardó en este dispositivo?'))) { wipeSaved(); if (saveOn()) lsSet(PRIV_KEY, 'private'); V8.askOld = false; v8Refresh(); showToast(X('Everything saved was deleted.', 'Se borró todo lo guardado.')); }
+      }
+      else if (a === 'ics') v8Ics();
+      else if (a === 'back-yes') v8Back('yes');
+      else if (a === 'back-part') v8Back('part');
+      else if (a === 'back-no') v8Back('no');
+    });
+    document.addEventListener('change', e => {
+      const t = e.target; if (!t || !t.getAttribute) return;
+      if (t.id === 'v8Who') { const v = t.value; if (v) v8SetPref(v); return; }
+      if (t.id === 'v8SaveChk') {
+        if (t.checked) { lsSet(PRIV_KEY, 'save'); saveDraft(); if (state.userName) lsSet(NAME_KEY, state.userName); v8Refresh(); showToast(X('Saving is on, on this device only.', 'Guardar está activado, solo en este dispositivo.')); }
+        else if (confirm(X('Turn saving off and delete what was saved?', '¿Desactivar el guardado y borrar lo guardado?'))) { wipeSaved(); lsSet(PRIV_KEY, 'private'); v8Refresh(); }
+        else t.checked = true;
+        return;
+      }
+      if (t.id === 'v8Country') { V8.country = t.value; V8.guessed = false; v8RenderHelp(); return; }
+      const o = t.getAttribute('data-v8o');
+      if (o) V8[o] = t.checked;
+    });
+    document.addEventListener('input', e => {
+      const id = e.target && e.target.id;
+      if (id === 'v8pl' || id === 'v8ou' || id === 'v8bt') { readForm(); v8Preview(); }
+    });
+    ['copyLinkBtn', 'waShare', 'fbShare', 'xShare', 'liShare', 'tgShare', 'mailShare'].forEach(id => { $(id).addEventListener('click', v8Shared); });
+    let esc3 = 0, escT = 0;
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      esc3++; clearTimeout(escT); escT = setTimeout(() => { esc3 = 0; }, 1500);
+      if (esc3 >= 3) v8QuitNow();
+    });
+  }
 
   // ---------- Init ----------
   prepareI18n();
@@ -2503,13 +3097,15 @@
   buildBodyMap();
   renderStick();
 
-  const restored = restoreDraft();
-  if (!state.userName) state.userName = lsGet(NAME_KEY) || '';
+  const restored = saveOn() ? restoreDraft() : false;
+  if (!state.userName && saveOn()) state.userName = lsGet(NAME_KEY) || '';
   applyStateToForm();
   renderHistory();
   renderInsights();
   updateProgress();
   updateShareLinks();
+  v8Init();
+  v8Refresh();
   if (restored) showToast(state.userName ? tr('Welcome back, {name}. Your draft was restored.', { name: state.userName }) : tr('Welcome back. Your draft was restored.'));
 }());
 </script>

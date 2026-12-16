@@ -50,4 +50,4 @@ If you host or change these tools and add anything that collects, stores or send
 
 ## 9. Contact
 
-Questions or permission requests: https://emotionalintelligencedeveloper.com
+Questions or permission requests: https://www.patreon.com/c/clivengwenya or https://emotionalintelligencedeveloper.com 

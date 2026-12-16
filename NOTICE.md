@@ -32,7 +32,7 @@ These tools were created by Clive Ngwenya (M.C.N) for Emotional Intelligence Dev
 
 If you use, share or build on these tools, we ask that you give clear credit, for example:
 
-> Based on free tools by Clive Ngwenya (M.C.N), Emotional Intelligence Developer. https://emotionalintelligencedeveloper.com
+> Based on free tools by Clive Ngwenya (M.C.N), Emotional Intelligence Developer. https://www.patreon.com/c/clivengwenya and https://emotionalintelligencedeveloper.com
 
 Please place the credit somewhere people can see it, such as the footer of the page, the about section, or the description of your project. Keeping the copyright notice in the files is required by the MIT License. A visible credit is what we are asking for in addition, and we appreciate it.
 

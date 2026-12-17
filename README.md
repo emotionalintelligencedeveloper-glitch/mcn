@@ -122,3 +122,11 @@ Please read [NOTICE.md](NOTICE.md) for the health disclaimer, branding rules and
 ## License
 
 Released under the MIT License.
+
+## PDF promo section
+
+Each tool shows a small banner for the current PDF just above the credit footer.
+For a new PDF, edit `promo.json` (new image link and Patreon link), run
+`python3 scripts/update-promo.py`, and commit. Running it again replaces the old
+banner, it never doubles it. Tools listed under `skip` in `promo.json` are left
+without the banner.

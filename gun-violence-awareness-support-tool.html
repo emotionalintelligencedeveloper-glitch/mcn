@@ -292,6 +292,34 @@
     .pdf-check .linkbtn { flex: none; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .pg-off { display: none !important; }
+    [hidden] { display: none !important; }
+    .toast { white-space: normal; width: max-content; max-width: 92vw; text-align: center; box-sizing: border-box; }
+    .g10-bar { position: sticky; top: 0; z-index: 120; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; min-height: 56px; background: #eef3ec; border-bottom: 1px solid var(--border); }
+    .g10-qe { background: #1a2218; color: #fff; border: 1.5px solid #fff; border-radius: 99px; padding: 8px 16px; font-family: inherit; font-size: 13px; cursor: pointer; min-height: 44px; }
+    .g10-hb { font-family: inherit; font-size: 13px; min-height: 44px; padding: 8px 16px; border-radius: 99px; border: 1.5px solid var(--brand); background: #fff; color: var(--brand); cursor: pointer; }
+    .g10-help { position: fixed; inset: 0; z-index: 300; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .g10-help-in { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+    .g10-help-top { text-align: right; margin-bottom: 8px; }
+    .g10-help-in h2:focus { outline: none; }
+    .g10-help-in h2 { font-size: 22px; margin-bottom: 10px; color: var(--text); }
+    .g10-help-in p { margin: 0 0 12px; font-size: 15px; line-height: 1.55; }
+    .g10-lock { overflow: hidden; }
+    .g10-sel { width: 100%; box-sizing: border-box; padding: 10px; border: 1.5px solid var(--border); border-radius: 8px; font: inherit; font-size: 16px; background: #fff; color: var(--text); margin-bottom: 12px; }
+    .g10-hl { list-style: none; padding: 0; margin: 0 0 14px; }
+    .g10-hl li { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+    .g10-hl a { font-weight: bold; font-size: 18px; color: var(--brand); text-decoration: none; white-space: nowrap; }
+    .g10-note { background: #fffaf0; border: 1px solid #ecd9a8; border-radius: 12px; padding: 4px 14px 12px; margin: 12px 0; font-size: 14.5px; line-height: 1.5; }
+    .g10-ol, .g10-ul { margin: 6px 0 10px 20px; padding: 0; font-size: 14.5px; line-height: 1.5; }
+    .g10intro { font-size: 14px; color: var(--muted); margin: 14px 0 6px; }
+    .g10d { border: 1px solid var(--border); background: #f7faf5; border-radius: 12px; padding: 4px 12px; margin: 8px 0; }
+    .g10d > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; color: var(--text); }
+    .g10in { padding: 2px 0 10px; font-size: 14.5px; line-height: 1.5; }
+    .g10in .btn { margin: 6px 0; }
+    .g10card { border: 2px dashed var(--brand-mid); border-radius: 12px; padding: 2px 12px; margin: 8px 0; background: #fff; }
+    .g10card p { margin: 8px 0; }
+    .g10sup { border: 1px solid var(--border); background: #f7faf5; border-radius: 12px; padding: 12px; margin: 14px 0 0; }
+    .g10sup p { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+    .g10gift { border: 1px solid var(--border); background: #f7faf5; border-radius: 12px; padding: 10px 12px; margin: 12px auto; max-width: 520px; font-size: 14px; }
     .part-bar { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line, #d6ddd4); padding: 8px 4px 10px; margin: 0 0 12px; }
     .pb-text { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--slate); margin-bottom: 6px; }
     .pb-track { height: 6px; border-radius: 999px; background: #e3e8e1; overflow: hidden; }
@@ -354,6 +382,10 @@
         "Section for teens",
         "Guidance if you are worried about someone",
         "Making things safer at home",
+        "Quick exit and helplines page",
+        "Calm card you can copy or print",
+        "Seven calm reminders for your calendar",
+        "Private PDF option",
         "English and Spanish"
       ],
       "keywords": "gun violence, violence prevention, anger and violence, worried about someone, safe storage",
@@ -475,6 +507,8 @@
 <!-- EID SEO END -->
 </head>
 <body>
+<div class="g10-bar" id="g10Bar"><button type="button" class="g10-qe" id="g10Quit">Quick exit</button><button type="button" class="g10-hb" id="g10BarHelp">Helplines</button></div>
+<div class="g10-help" id="g10Help" role="dialog" aria-modal="true" aria-labelledby="g10HelpTitle" hidden></div>
 <div class="container">
 
   <!-- LANGUAGE -->
@@ -508,6 +542,8 @@
 
   <!-- ABOUT YOU -->
   <div class="part-bar" id="partBar" role="status" aria-live="polite"><div class="pb-text" id="pbText"></div><div class="pb-track" aria-hidden="true"><div class="pb-fill" id="pbFill"></div></div></div>
+
+  <section class="card" id="g10Priv" aria-labelledby="g10PrivH"></section>
 
   <section class="card" aria-labelledby="about-heading">
     <p class="card-title" id="about-heading" data-i18n>Let's start</p>
@@ -589,6 +625,7 @@
       <li data-i18n>Sudden anger, obsession with revenge, or pulling away from everyone</li>
       <li data-i18n>Saying goodbye, giving things away, or "they will all be sorry" type comments</li>
     </ul>
+    <div id="g10Worry"></div>
     <p class="w-q"><strong data-i18n>Is there a weapon, a threat, or a plan to hurt someone?</strong></p>
     <div class="btn-row">
       <button type="button" class="btn btn-urgent" id="wYes" aria-pressed="false" data-i18n>Yes</button>
@@ -750,6 +787,7 @@
     <p class="card-title" id="final-heading" data-i18n>Your summary and PDF</p>
     <p class="card-sub" data-i18n>Your PDF collects everything you filled in. A tick means that part is in it. Skipping is fine.</p>
     <ul class="pdf-check" id="pdfCheck"></ul>
+    <div id="g10Box"></div>
 
     <div class="result-box" id="resultBox" aria-live="polite"></div>
 
@@ -767,6 +805,7 @@
       <button type="button" class="btn btn-danger" id="resetBtn" data-i18n>Reset</button>
     </div>
     <div class="result-box" id="afterPdf" aria-live="polite"></div>
+    <div id="g10Sup" class="g10sup" aria-live="polite" hidden></div>
   </section>
 
   <!-- TEEN SECTION -->
@@ -839,6 +878,8 @@
         <button type="button" class="btn btn-share" id="nativeShare" style="display:none;" data-i18n>More options</button>
       </div>
     </div>
+    <div class="g10gift" id="g10Gift" aria-live="polite" hidden></div>
+
     <div class="footer-links">
       <a class="footer-link" href="https://emotionalintelligencedeveloper.com/wellbeing-and-self-help-tools/" target="_blank" rel="noopener" data-i18n>More free tools</a>
       <a class="footer-link" href="https://emotionalintelligencedeveloper.com/recommended-books/" target="_blank" rel="noopener" data-i18n>Recommended audio books</a>
@@ -1561,7 +1602,7 @@
     const msg = encodeURIComponent(t(SHARE_TEXT) + ' ');
     $('waShare').href = 'https://wa.me/?text=' + msg + url;
     $('fbShare').href = 'https://www.facebook.com/sharer/sharer.php?u=' + url;
-    $('xShare').href = 'https://twitter.com/intent/tweet?text=' + msg + '&url=' + url;
+    $('xShare').href = 'https://x.com/intent/post?text=' + msg + '&url=' + url;
     $('tgShare').href = 'https://t.me/share/url?url=' + url + '&text=' + msg;
     $('mailShare').href = 'mailto:?subject=' + encodeURIComponent(t('A free support tool you may find helpful')) + '&body=' + msg + url;
     if (navigator.share && !nativeBound) {
@@ -1604,12 +1645,66 @@
     const doc = new PDF({ unit: 'pt', format: 'a4' });
     const pageW = doc.internal.pageSize.getWidth();
     const pageH = doc.internal.pageSize.getHeight();
-    const margin = 40, W = pageW - margin * 2, bottomLimit = pageH - 56;
+    const margin = 40, W = pageW - margin * 2, bottomLimit = pageH - 146;
     let y = margin;
     const BRAND = [58, 106, 72], SLATE = [74, 90, 112], INK = [26, 34, 24], MUTED = [74, 88, 72], LINE = [168, 200, 176];
 
     const safe = s => String(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...');
     const color = c => doc.setTextColor(c[0], c[1], c[2]);
+    let curKey = 'main'; const pk = { 1: 'main' }; const heavyPdf = g10Heavy();
+    const _ap10 = doc.addPage; doc.addPage = function () { const r = _ap10.apply(doc, arguments); pk[doc.getNumberOfPages()] = curKey; return r; };
+    function newPage(k) { curKey = k; doc.addPage(); y = margin; }
+    function g10Pages(disc) {
+      if (G10.pdfCard === null ? g10priv === 'safe' : G10.pdfCard) {
+        newPage('card');
+        heading(disc ? X('My card', 'Mi tarjeta') : X('My calm card', 'Mi tarjeta de calma'));
+        para(X('Cut along the dashed line and keep it where you will see it.', 'Recorta por la línea de puntos y guárdala donde la veas.'), 9.3, 'italic', MUTED);
+        const crow = g10CardRows(disc), cwid = 400; let chh = 20;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+        const cwr = crow.map(function (r) { const ls = doc.splitTextToSize(safe(r[1] || ''), cwid - 28); chh += 13 + Math.max(1, ls.length) * 13 + 8; return ls; });
+        doc.setDrawColor(BRAND[0], BRAND[1], BRAND[2]); doc.setLineWidth(1);
+        doc.setLineDashPattern([4, 3], 0); doc.roundedRect(margin, y, cwid, chh, 6, 6, 'S'); doc.setLineDashPattern([], 0);
+        let cy = y + 22;
+        crow.forEach(function (r, k) {
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); color(MUTED); doc.text(safe(r[0]).toUpperCase(), margin + 14, cy); cy += 13;
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(10); color(INK);
+          if (r[1]) { doc.text(cwr[k], margin + 14, cy); cy += cwr[k].length * 13 + 8; }
+          else { doc.setDrawColor(MUTED[0], MUTED[1], MUTED[2]); doc.setLineWidth(0.5); doc.line(margin + 14, cy + 1, margin + cwid - 14, cy + 1); cy += 21; }
+        });
+        doc.setLineWidth(0.6);
+        y += chh + 16;
+      }
+      if (disc) return;
+      if (G10.pdfTalk) {
+        newPage('talk');
+        heading(X('Talk about it', 'Hablarlo'));
+        para(X('For a family, a class or a group of friends after something in the news. Ten minutes is enough.', 'Para una familia, una clase o un grupo de amigos después de algo en las noticias. Diez minutos bastan.'), 9.6, 'italic', MUTED);
+        heading(X('Three questions', 'Tres preguntas'), 60);
+        G10_TALKQ.forEach(function (w, i) { para((i + 1) + '. ' + X(w[0], w[1]), 10); });
+        y += 4;
+        heading(X('Ground rules', 'Reglas básicas'), 60);
+        G10_RULES.forEach(function (w) { para('- ' + X(w[0], w[1]), 9.6); });
+        y += 4;
+        heading(X('Common reactions', 'Reacciones comunes'), 60);
+        G10_REACT.forEach(function (w) { para('- ' + X(w[0], w[1]), 9.4); });
+        para(X('This page is general support, not treatment. If someone seems unsafe or hopeless, bring in a trusted adult or a helpline.', 'Esta página es apoyo general, no tratamiento. Si alguien parece inseguro o sin esperanza, involucra a un adulto de confianza o a una línea de ayuda.'), 9, 'italic', MUTED);
+      }
+      if (G10.pdfHelp) {
+        newPage('help');
+        heading(X('How to be there for me', 'Cómo estar a mi lado'));
+        para(X('Thank you for being here for me. You do not need to fix anything.', 'Gracias por estar a mi lado. No tienes que arreglar nada.'), 10, 'normal');
+        heading(X('What helps', 'Lo que ayuda'), 60);
+        G10_BEHELP.helps.forEach(function (w) { para('- ' + X(w[0], w[1]), 9.8); });
+        y += 4;
+        heading(X('What does not help', 'Lo que no ayuda'), 60);
+        G10_BEHELP.nots.forEach(function (w) { para('- ' + X(w[0], w[1]), 9.8); });
+        y += 4;
+        heading(X('One thing I would like you to do this week', 'Algo que me gustaría que hicieras esta semana'), 70);
+        fillLine(''); fillLine('');
+        y += 6;
+        para(X('This page is support, not treatment. If anyone is in danger, please call emergency services.', 'Esta página es apoyo, no tratamiento. Si alguien está en peligro, llama a emergencias.'), 9, 'italic', MUTED);
+      }
+    }
     const ensure = h => { if (y + h > bottomLimit) { doc.addPage(); y = margin; } };
     function heading(text, need) {
       ensure(need || 34);
@@ -1688,7 +1783,7 @@
     doc.text(safe(t(discreet ? 'My notes' : 'Gun Violence Awareness Support')), textX, y + 26);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10); color(MUTED);
     doc.text(safe(state.name ? t('Personal reflection for') + ' ' + state.name : t(discreet ? 'Personal notes' : 'Personal reflection summary')), textX, y + 41);
-    doc.text('emotionalintelligencedeveloper.com', textX, y + 56);
+    if (!discreet) doc.text('emotionalintelligencedeveloper.com', textX, y + 56);
     y += 86;
 
     /* ----- Talk to someone right now (top of page 1) ----- */
@@ -1747,6 +1842,7 @@
     y += 4;
 
     /* ----- My step-away plan (both modes) ----- */
+    curKey = 'away';
     rule();
     heading(t('My step-away plan'), 90);
     fillLine(t('Where I will go:') + ' ', $('stepPlace').value.trim());
@@ -1754,12 +1850,14 @@
     fillLine(t('One thing I will do to cool down:') + ' ', $('stepDo').value.trim());
 
     if (!discreet) {
+      curKey = 'plan';
       rule();
       heading(t('A simple plan when emotions run high'), 70);
       para(t('1. Step away from the situation and put distance between you and anything that could hurt someone. 2. Tell one trusted person how you feel. 3. Contact a helpline or your local emergency services. Strong feelings pass. Actions cannot be undone, and asking for help can always be done.'));
       heading(t('Why reaching out is the stronger choice'), 60);
       para(t('Asking for help protects other people, protects your future and protects the people who care about you. It takes courage, and many people respond with care. You do not need perfect words. You only need to start.'));
 
+      curKey = 'tell';
       rule();
       heading(t('Who I could tell'), 100);
       para(t('One honest line to one person is enough. You do not need to explain everything.'), 9.2, 'italic', MUTED);
@@ -1769,12 +1867,14 @@
       heading(t('Words you can copy'), 70);
       bullets(SCRIPTS_SELF.map(s => t(s)));
       if (state.age === 'teen') {
+        curKey = 'teen';
         rule();
         heading(t('For teens'), 90);
         para(t('Feelings pass. Actions do not. Asking for help is a power move. Pick one of these, copy it and send it to a trusted person today:'), 9.4);
         bullets(['script1', 'script2', 'script3'].map(id => $(id).textContent.trim()));
       }
 
+      curKey = 'worried';
       rule();
       heading(t('If you are worried about someone else'), 90);
       para(t('Trust your gut. You do not need to be sure to speak up. Acting early can prevent harm and help someone get support.'));
@@ -1783,16 +1883,20 @@
       bullets(W_SAY.map(s => t(s)).concat([t(W_AVOID), t(W_WHO)]));
       para(t('Research by the US Secret Service on targeted violence has found that people who plan violence often show concerning behaviour first, and others often notice. That is why speaking up early matters.'), 9.2, 'italic', MUTED);
 
+      curKey = 'home';
       rule();
       heading(t('Making things safer at home'), 100);
       para(t('This is for anyone who lives with a firearm, or knows one is nearby. It is about safety, not blame.'), 9.2, 'italic', MUTED);
       bullets(STORE_ITEMS.map(s => t(s)));
       para(t('In many places, a large share of gun deaths are suicides. Creating distance between a person in crisis and a firearm can save a life.'), 9.2, 'bold');
 
+      curKey = 'news';
       rule();
       heading(t('When violence in the news is getting to you'), 90);
       bullets(NEWS_ITEMS.map(s => t(s)).concat(NEWS_KIDS.map(s => t(s))));
 
+      g10Pages(false);
+      curKey = 'next';
       rule();
       heading(t('Where to go next'), 90);
       para(t('Free tools that match what you chose. Pick one, or none. There is no rush.'), 9.2, 'italic', MUTED);
@@ -1804,7 +1908,10 @@
       [
         'US Secret Service, National Threat Assessment Center (2019). Protecting America\'s Schools: A U.S. Secret Service Analysis of Targeted School Violence.',
         'American Academy of Pediatrics (2022). Safe storage of firearms.',
-        'Johns Hopkins Center for Gun Violence Solutions (2025). Child access prevention laws reduce youth gun suicide rates.'
+        'Johns Hopkins Center for Gun Violence Solutions (2025). Child access prevention laws reduce youth gun suicide rates.',
+        'Rutgers University (news release). Young people often try to help in gun-related crises; they need better tools. Growing Up With Guns study of 2,653 young people aged 10 to 34. rutgers.edu',
+        'NPR (20 September 2022). Children exposed to gun violence: hopelessness, anxiety and what helps, including supportive adults and check-ins. npr.org/2022/09/20/1123204139/gun-violence-children-mental-health',
+        'Sources last checked: December 2026.'
       ].forEach(l => para(l, 8.6, 'normal', MUTED));
 
       rule();
@@ -1812,26 +1919,47 @@
       [
         t('This tool:') + ' ' + TOOL_URL,
         t('Free tools:') + ' emotionalintelligencedeveloper.com/wellbeing-and-self-help-tools/',
-        t('Support this project:') + ' patreon.com/clivengwenya',
         t('Find a helpline:') + ' findahelpline.com'
       ].forEach(l => para(l, 9, 'normal'));
+      if (!heavyPdf) {
+        ensure(40);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9); color(INK);
+        const supL = doc.splitTextToSize(safe(X('This tool is free because one person keeps it going. If it helped, a membership from $5 a month keeps it free for the next person.', 'Esta herramienta es gratis porque una persona la mantiene. Si te ayudó, una membresía desde $5 al mes la mantiene gratis para la siguiente persona.')), W);
+        doc.text(supL, margin, y); y += supL.length * 11.5 + 2;
+        doc.setTextColor(30, 90, 160);
+        doc.textWithLink('patreon.com/cw/CliveNgwenya/membership', margin, y, { url: 'https://www.patreon.com/cw/CliveNgwenya/membership' });
+        y += 14; color(INK);
+      }
     }
+    if (discreet) g10Pages(true);
 
     /* ----- Footer on every page ----- */
     const total = doc.getNumberOfPages();
     for (let i = 1; i <= total; i++) {
       doc.setPage(i);
+      (function () {
+        const st = g10StripText(pk[i] || 'main', discreet, heavyPdf), lb = g10Labels();
+        const cwd = (pageW - margin * 2) / 3, y0 = pageH - 132, sh = 84;
+        doc.setFillColor(234, 242, 232); doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.6);
+        doc.roundedRect(margin, y0, pageW - margin * 2, sh, 5, 5, 'FD');
+        st.forEach(function (tx, k) {
+          const x = margin + 8 + k * cwd;
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(7.4); color(BRAND); doc.text(safe(lb[k]).toUpperCase(), x, y0 + 13);
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(8); if (k === 2 && heavyPdf) doc.setTextColor(139, 26, 26); else color(INK);
+          doc.text(doc.splitTextToSize(safe(tx), cwd - 16).slice(0, 6), x, y0 + 25);
+        });
+      })();
       doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.6);
       doc.line(margin, pageH - 38, pageW - margin, pageH - 38);
       doc.setFont('helvetica', 'italic'); doc.setFontSize(8); color(MUTED);
       doc.text(safe(t('We are not medical professionals. If you are in immediate danger, contact emergency services now.')), margin, pageH - 26);
       doc.setFont('helvetica', 'normal');
-      doc.text('emotionalintelligencedeveloper.com', margin, pageH - 14);
+      if (!discreet) doc.text('emotionalintelligencedeveloper.com', margin, pageH - 14);
       doc.text(t('Page') + ' ' + i + ' ' + t('of') + ' ' + total, pageW - margin, pageH - 14, { align: 'right' });
     }
 
     const tag = (state.name || '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    doc.save((discreet ? 'my-notes' : 'gun-violence-awareness-support') + (tag ? '-' + tag : '') + '.pdf');
+    doc.save((discreet ? 'my-notes' : X('my-reflection', 'mi-reflexion')) + (tag && !discreet ? '-' + tag : '') + '.pdf');
     pdfDone = true; renderAfterPdf();
     const ap = $('afterPdf'); if (ap) ap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     showToast(t('PDF downloaded.'));
@@ -1957,7 +2085,7 @@
   const PARTS_N = 5;
   let part = 1, detourFrom = 0, toSummaryAfter = false, teenOpen = false, teenFrom = 1, prevAge = '';
   const pageOf = () => ({
-    1: ['aboutCardEl', 'heatCard', 'panelPause', 'panelWorried', 'panelNews', 'panelStorage', 'historyCardEl'],
+    1: ['g10Priv', 'aboutCardEl', 'heatCard', 'panelPause', 'panelWorried', 'panelNews', 'panelStorage', 'historyCardEl'],
     2: ['checkinCard'], 3: ['groundingCard'], 4: ['awayCard'], 5: ['finalCard', 'courseCardEl']
   });
   function tagEls() {
@@ -2094,6 +2222,351 @@
     renderWiz();
     renderFlow();
   }
+
+  /* ======== v5 additions: privacy first, quick exit and helplines, calm card, news and talk pages, reminders, PDF strip and pages, share thank-you, support line ======== */
+  var G10_KEY = 'gunViolenceG10V1';
+  var g10priv = null;
+  var G10 = { open: {}, country: null, pdfCard: null, pdfHelp: false, pdfTalk: false, saveOn: false, session: 0, gift: null, help: false };
+  function X(en, es) { return lang === 'es' ? es : en; }
+  var G10_HEAVY = /suicid|kill myself|end my life|want to die|wanna die|hurt myself|self.?harm|better off dead|shoot (him|her|them|up|people|someone|my)|kill (him|her|them|someone|people|everyone)|hurt (him|her|them|someone|people|others)|bring a gun|take a gun|matarme|quitarme la vida|quiero morir|hacerme da[nñ]o|autolesi|matar a|disparar a|hacer da[nñ]o a/i;
+  function g10Pv() { return g10priv === 'safe' && G10.saveOn; }
+  function g10Heavy() {
+    readInputs();
+    var b = ratingOf('heatBefore'), f = ratingOf('heatAfter');
+    if (worried === 'yes') return true;
+    if ((b !== null && b >= 9) || (f !== null && f >= 9)) return true;
+    return G10_HEAVY.test([state.heavyOther, $('stepPlace').value, $('stepPerson').value, $('stepDo').value].join(' '));
+  }
+  function g10DefaultCountry() {
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+    if (/Johannesburg/.test(tz)) return 'ZA';
+    if (/London|Belfast/.test(tz)) return 'GB';
+    if (/^Australia\//.test(tz)) return 'AU';
+    if (/^America\//.test(tz)) return 'US';
+    return 'other';
+  }
+  function g10Country() { return G10.country || g10DefaultCountry(); }
+  var G10_CNAMES = { US: ['United States', 'Estados Unidos'], GB: ['United Kingdom', 'Reino Unido'], AU: ['Australia', 'Australia'], ZA: ['South Africa', 'Sudáfrica'], other: ['Another country', 'Otro país'] };
+  var G10_HL = {
+    US: [['Emergency', 'Emergencia', '911', '911'], ['Crisis and suicide line, call or text', 'Línea de crisis y suicidio, llamada o texto', '988', '988']],
+    GB: [['Emergency', 'Emergencia', '999', '999'], ['Samaritans, 24 hours', 'Samaritans, 24 horas', '116 123', '116123']],
+    AU: [['Emergency', 'Emergencia', '000', '000'], ['Lifeline, 24 hours', 'Lifeline, 24 horas', '13 11 14', '131114']],
+    ZA: [['Police', 'Policía', '10111', '10111'], ['Emergency from a cell phone', 'Emergencia desde un teléfono móvil', '112', '112'], ['LifeLine South Africa, free', 'LifeLine Sudáfrica, gratis', '0861 322 322', '0861322322']]
+  };
+  function g10Line(discreet) {
+    var c = g10Country(), r = G10_HL[c];
+    if (!r) return X('Your local emergency number. Free lines: findahelpline.com', 'Tu número local de emergencias. Líneas gratuitas: findahelpline.com');
+    var s = r.map(function (x) { return X(x[0], x[1]) + ' ' + x[2]; }).join('; ');
+    return (discreet ? X('Support: ', 'Apoyo: ') : '') + s + '. findahelpline.com';
+  }
+
+  /* ---- Quick exit and helplines ---- */
+  function g10QuitNow() {
+    try { $('heavyOther').value = ''; $('nameInput').value = ''; } catch (_) {}
+    try { window.location.replace('https://www.google.com/'); } catch (_) { window.location.href = 'https://www.google.com/'; }
+  }
+  function g10BarText() {
+    var q = $('g10Quit'), h = $('g10BarHelp');
+    if (q) q.textContent = X('Quick exit', 'Salida rápida');
+    if (h) h.textContent = X('Helplines', 'Líneas de ayuda');
+  }
+  function g10RenderHelp() {
+    var box = $('g10Help'); if (!box) return;
+    var c = g10Country(), rows = G10_HL[c];
+    var h = '<div class="g10-help-in"><div class="g10-help-top"><button type="button" class="g10-qe" id="g10HelpQuit">' + esc(X('Quick exit', 'Salida rápida')) + '</button></div><h2 id="g10HelpTitle" tabindex="-1">' + esc(X('Free helplines by country', 'Líneas de ayuda gratuitas por país')) + '</h2>' +
+      '<p>' + esc(X('If you are in danger, or someone could get hurt, call your emergency number first. Then pick your country to see free support lines.', 'Si estás en peligro, o alguien podría salir herido, llama primero a tu número de emergencias. Luego elige tu país para ver líneas de apoyo gratuitas.')) + '</p>' +
+      '<label class="field-label" for="g10HelpCountry">' + esc(X('Your country', 'Tu país')) + '</label><select id="g10HelpCountry" class="g10-sel">' +
+      ['US', 'GB', 'AU', 'ZA', 'other'].map(function (k) { return '<option value="' + k + '"' + (k === c ? ' selected' : '') + '>' + esc(X(G10_CNAMES[k][0], G10_CNAMES[k][1])) + '</option>'; }).join('') + '</select>';
+    if (rows) h += '<ul class="g10-hl">' + rows.map(function (r) { return '<li><b>' + esc(X(r[0], r[1])) + '</b><a href="tel:' + r[3] + '">' + esc(r[2]) + '</a></li>'; }).join('') + '</ul>';
+    h += '<p>' + esc(X('Not listed? Find free support lines in your country at', '¿No aparece tu país? Encuentra líneas de apoyo gratuitas en')) + ' <a class="inline" href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a></p>' +
+      '<p class="name-note">' + esc(X('Numbers checked December 2026. Hours can change.', 'Números revisados en diciembre de 2026. Los horarios pueden cambiar.')) + '</p>' +
+      '<div class="btn-row"><button type="button" class="btn btn-primary" id="g10HelpDone">' + esc(X('Done, take me back', 'Listo, llévame de vuelta')) + '</button></div></div>';
+    box.innerHTML = h;
+  }
+  function g10OpenHelp() { G10.help = true; g10RenderHelp(); $('g10Help').hidden = false; document.body.classList.add('g10-lock'); var t = $('g10HelpTitle'); if (t) t.focus(); }
+  function g10CloseHelp() { G10.help = false; $('g10Help').hidden = true; document.body.classList.remove('g10-lock'); var b = $('g10BarHelp'); if (b) b.focus(); }
+
+  /* ---- Who is using this device ---- */
+  function g10RenderPriv() {
+    var box = $('g10Priv'); if (!box) return;
+    var h = '<p class="card-title" id="g10PrivH">' + esc(X('Who is using this device?', '¿Quién usa este dispositivo?')) + '</p>' +
+      '<p class="card-sub">' + esc(X('This decides what gets saved. If you skip it, nothing is saved.', 'Esto decide qué se guarda. Si lo omites, no se guarda nada.')) + '</p>' +
+      '<div class="chip-wrap" role="group" aria-label="' + esc(X('Who is using this device', 'Quién usa este dispositivo')) + '">' +
+      [['safe', 'Only me', 'Solo yo'], ['shared', 'Someone else might see', 'Alguien más podría ver'], ['unsure', 'I am not sure', 'No estoy seguro']].map(function (o) { return '<button type="button" class="chip" data-g10priv="' + o[0] + '" aria-pressed="' + (g10priv === o[0]) + '">' + esc(X(o[1], o[2])) + '</button>'; }).join('') + '</div>';
+    if (g10priv === 'safe') {
+      h += '<label class="save-row"><input type="checkbox" id="g10SaveOn"' + (G10.saveOn ? ' checked' : '') + ' /> <span>' + esc(X('Remember my choices and my reflections on this device', 'Recordar mis elecciones y reflexiones en este dispositivo')) + '</span></label>';
+    }
+    h += '<p class="name-note">' + esc(g10priv === 'safe' ? X('Saved only in this browser. Your typed words stay out of the reminders unless you tick the box above.', 'Se guarda solo en este navegador. Tus palabras escritas no aparecen en los recordatorios a menos que marques la casilla de arriba.') : X('Nothing is saved on this device. Your PDF is still yours to download.', 'No se guarda nada en este dispositivo. Tu PDF sigue siendo tuyo para descargar.')) + '</p>' +
+      '<button type="button" class="btn btn-outline" id="g10Wipe">' + esc(X('Clear everything saved on this device', 'Borrar todo lo guardado en este dispositivo')) + '</button>';
+    box.innerHTML = h;
+  }
+  function g10Gate() {
+    var safe = g10priv === 'safe';
+    var sb = $('saveBtn'); if (sb) sb.hidden = !safe;
+    var hc = document.querySelector('[aria-labelledby="history-heading"]'); if (hc) hc.hidden = !safe;
+  }
+  function g10Wipe() {
+    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(G10_KEY); } catch (_) {}
+    G10.country = null; G10.pdfCard = null; G10.pdfHelp = false; G10.pdfTalk = false; G10.saveOn = false;
+    renderHistory(); g10RenderPriv(); g10Render(); g10Support();
+    showToast(X('Everything saved on this device was cleared.', 'Se borró todo lo guardado en este dispositivo.'));
+  }
+  function g10Save() {
+    if (!g10Pv()) return;
+    try { localStorage.setItem(G10_KEY, JSON.stringify({ v: 1, country: G10.country, pdfCard: G10.pdfCard, pdfHelp: G10.pdfHelp, pdfTalk: G10.pdfTalk })); } catch (_) {}
+  }
+  function g10Load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(G10_KEY) || 'null'); if (!d) return;
+      G10.country = d.country || null; G10.pdfCard = typeof d.pdfCard === 'boolean' ? d.pdfCard : null; G10.pdfHelp = !!d.pdfHelp; G10.pdfTalk = !!d.pdfTalk;
+    } catch (_) {}
+  }
+
+  /* ---- If I am worried about someone: not solely responsible ---- */
+  function g10RenderWorry() {
+    var b = $('g10Worry'); if (!b) return;
+    b.innerHTML = '<div class="g10-note"><p><b>' + esc(X('You are not solely responsible.', 'No eres el único responsable.')) + '</b> ' + esc(X('Many young people try to help when someone is in a gun-related crisis. You do not have to handle it alone, and you do not have to be sure.', 'Muchos jóvenes intentan ayudar cuando alguien está en una crisis relacionada con armas. No tienes que manejarlo solo, y no tienes que estar seguro.')) + '</p>' +
+      '<p><b>' + esc(X('Three first steps', 'Tres primeros pasos')) + '</b></p><ol class="g10-ol">' +
+      '<li>' + esc(X('Tell them directly that you are worried. Say what you noticed and that you care.', 'Dile directamente que estás preocupado. Cuéntale lo que notaste y que te importa.')) + '</li>' +
+      '<li>' + esc(X('Tell an adult you trust. A parent, teacher, coach, faith leader or counsellor. Do not carry this alone.', 'Cuéntaselo a un adulto de confianza. Un padre o madre, docente, entrenador, líder religioso o consejero. No lo cargues solo.')) + '</li>' +
+      '<li>' + esc(X('Ask a trusted adult to help put distance between the person and any gun. Never try to take a weapon yourself.', 'Pide a un adulto de confianza que ayude a poner distancia entre la persona y cualquier arma. Nunca intentes quitar un arma tú mismo.')) + '</li></ol>' +
+      '<div class="script-box" id="g10WMsg">' + esc(X('I am worried about you and I care about you. I am going to talk to an adult we trust, because I do not want anyone to get hurt.', 'Estoy preocupado por ti y me importas. Voy a hablar con un adulto de confianza, porque no quiero que nadie salga herido.')) + '</div>' +
+      '<button type="button" class="btn btn-slate" data-g10="copyworry">' + esc(X('Copy this message', 'Copiar este mensaje')) + '</button></div>';
+  }
+
+  /* ---- calm card ---- */
+  function g10CardRows(discreet) {
+    var kind = X('This feeling will pass. I do not have to act on it.', 'Este sentimiento pasará. No tengo que actuar según él.');
+    return [
+      [X('Where I will go', 'A dónde iré'), $('stepPlace').value.trim()],
+      [X('Who I will call or text', 'A quién llamaré o escribiré'), $('stepPerson').value.trim()],
+      [X('One thing I will do to cool down', 'Una cosa que haré para calmarme'), $('stepDo').value.trim()],
+      [X('One kind sentence', 'Una frase amable'), kind],
+      [discreet ? X('Support', 'Apoyo') : X('If someone could get hurt', 'Si alguien podría salir herido'), g10Line(discreet)]
+    ];
+  }
+  function g10CardText(discreet) {
+    return [discreet ? X('My card', 'Mi tarjeta') : X('My calm card', 'Mi tarjeta de calma')].concat(g10CardRows(discreet).map(function (r) { return r[0] + ': ' + (r[1] || '____'); })).join('\n');
+  }
+  function g10CardPreviewHtml() {
+    return g10CardRows(false).map(function (r) { return '<p><b>' + esc(r[0]) + '</b><br>' + esc(r[1] || '____') + '</p>'; }).join('');
+  }
+
+  /* ---- texts for the extra PDF pages and on-screen drop-downs ---- */
+  var G10_REACT = [
+    ['Trouble sleeping, or bad dreams', 'Dificultad para dormir, o pesadillas'],
+    ['Feeling anxious, jumpy or on edge', 'Sentirte ansioso, sobresaltado o en tensión'],
+    ['Anger, or feeling numb', 'Enojo, o sentirte entumecido'],
+    ['Checking the news again and again', 'Revisar las noticias una y otra vez'],
+    ['Worry about people you love', 'Preocupación por las personas que quieres'],
+    ['Feeling hopeless, or that nowhere is safe', 'Sentir desesperanza, o que ningún lugar es seguro']
+  ];
+  var G10_HELPS = [
+    ['Talk with someone you trust. Being heard helps.', 'Habla con alguien de confianza. Que te escuchen ayuda.'],
+    ['Keep routines: sleep, food, movement and time with people.', 'Mantén tus rutinas: sueño, comida, movimiento y tiempo con personas.'],
+    ['Limit graphic images and alerts. Choose when you check the news.', 'Limita las imágenes gráficas y las alertas. Elige cuándo ver las noticias.'],
+    ['Do one small thing for someone else. It can ease the helpless feeling.', 'Haz una cosa pequeña por otra persona. Puede aliviar la sensación de impotencia.']
+  ];
+  var G10_TALKQ = [
+    ['What have you heard, and how did it make you feel?', '¿Qué has oído, y cómo te hizo sentir?'],
+    ['What helps you feel a little safer when things like this happen?', '¿Qué te ayuda a sentirte un poco más seguro cuando pasan cosas así?'],
+    ['Who can each of us go to if it feels like too much?', '¿A quién puede acudir cada uno si se siente demasiado?']
+  ];
+  var G10_RULES = [
+    ['Listen first. Nobody has to speak.', 'Escucha primero. Nadie tiene que hablar.'],
+    ['Use simple, honest words. It is okay not to have all the answers.', 'Usa palabras simples y honestas. Está bien no tener todas las respuestas.'],
+    ['Keep graphic details out of it, especially around younger children.', 'Evita los detalles gráficos, sobre todo con niños pequeños.']
+  ];
+  var G10_BEHELP = {
+    helps: [['Listen without arguing, and stay calm.', 'Escucha sin discutir y mantén la calma.'], ['Ask me what I need right now.', 'Pregúntame qué necesito ahora.'], ['Help me get distance from anything that could hurt someone, and help me reach support.', 'Ayúdame a alejarme de cualquier cosa que pueda hacer daño y a buscar apoyo.'], ['Check in with me again later, not only today.', 'Vuelve a preguntarme más tarde, no solo hoy.']],
+    nots: [['Shaming me, joking about it, or telling me to just calm down.', 'Avergonzarme, bromear sobre ello o decirme que me calme.'], ['Punishing me for telling you.', 'Castigarme por habértelo contado.'], ['Telling everyone before we have talked.', 'Contárselo a todos antes de que hablemos.']]
+  };
+  function g10StripText(key, discreet, heavy) {
+    var D = [X('This is a snapshot of one moment. It is not a verdict on you.', 'Esto es una foto de un momento. No es un veredicto sobre ti.'), X('Pick one step from this page and do only that.', 'Elige un paso de esta página y haz solo ese.'), X('If anyone could get hurt, call your local emergency number. For support: findahelpline.com', 'Si alguien podría salir herido, llama a tu número local de emergencias. Para apoyo: findahelpline.com')];
+    var M = {
+      main: ['Strong anger and fear rise fast, and they do come down. This page is a snapshot of one moment, not a verdict on you.', 'La rabia y el miedo intensos suben rápido, y también bajan. Esta página es una foto de un momento, no un veredicto sobre ti.', 'Pick one step from this page and do only that.', 'Elige un paso de esta página y haz solo ese.', 'If anyone could get hurt, call your local emergency number. For support: findahelpline.com', 'Si alguien podría salir herido, llama a tu número local de emergencias. Para apoyo: findahelpline.com'],
+      away: ['A plan made while calm is easier to use when you are not.', 'Un plan hecho con calma es más fácil de usar cuando no la tienes.', 'Say your plan out loud once now.', 'Di tu plan en voz alta una vez ahora.', 'If you feel you might hurt someone, leave and call emergency services.', 'Si sientes que podrías hacer daño a alguien, aléjate y llama a emergencias.'],
+      plan: ['Hurting someone cannot be undone. Asking for help can.', 'Hacer daño a alguien no se puede deshacer. Pedir ayuda sí.', 'Do the three steps in order: step away, tell one person, get support.', 'Haz los tres pasos en orden: aléjate, cuéntaselo a una persona, busca apoyo.', 'If you cannot stay safe, call emergency services now.', 'Si no puedes mantenerte a salvo, llama a emergencias ahora.'],
+      tell: ['One honest line to one person is enough.', 'Una línea sincera a una persona es suficiente.', 'Fill in one name and one sentence.', 'Escribe un nombre y una frase.', 'If nobody feels safe to tell, a helpline only has to listen. findahelpline.com', 'Si nadie te parece seguro para contarle, una línea de ayuda solo tiene que escuchar. findahelpline.com'],
+      teen: ['Feelings pass. Actions do not. Asking for help is a strong move.', 'Los sentimientos pasan. Las acciones no. Pedir ayuda es un acto de fortaleza.', 'Copy one message and send it to an adult you trust.', 'Copia un mensaje y envíaselo a un adulto de confianza.', 'If you or someone else is in danger, call emergency services now.', 'Si tú u otra persona está en peligro, llama a emergencias ahora.'],
+      worried: ['You do not have to be sure to speak up, and you are not solely responsible.', 'No tienes que estar seguro para hablar, y no eres el único responsable.', 'Tell the person you are worried, and tell a trusted adult.', 'Dile a la persona que estás preocupado, y cuéntaselo a un adulto de confianza.', 'If there is a weapon, a threat or a plan, call emergency services now.', 'Si hay un arma, una amenaza o un plan, llama a emergencias ahora.'],
+      home: ['Distance between a person in crisis and a gun can save a life.', 'La distancia entre una persona en crisis y un arma puede salvar una vida.', 'Choose one storage step to do this week.', 'Elige un paso de almacenamiento para hacer esta semana.', 'If someone at home is in crisis, call a helpline or emergency services.', 'Si alguien en casa está en crisis, llama a una línea de ayuda o a emergencias.'],
+      news: ['Feeling anxious, angry or numb after violence is a common reaction.', 'Sentir ansiedad, enojo o entumecimiento después de la violencia es una reacción común.', 'Pick one: turn off alerts, keep a routine, or talk to someone.', 'Elige una: apagar las alertas, mantener una rutina o hablar con alguien.', 'If it lasts for weeks or affects sleep, eating or work, talk to a doctor or counsellor.', 'Si dura semanas o afecta el sueño, la comida o el trabajo, habla con un médico o consejero.'],
+      talk: ['People cope better when someone listens first.', 'Las personas lo llevan mejor cuando alguien escucha primero.', 'Ask the first question, then listen.', 'Haz la primera pregunta y luego escucha.', 'If someone seems unsafe or hopeless, bring in a trusted adult or a helpline.', 'Si alguien parece inseguro o sin esperanza, involucra a un adulto de confianza o a una línea de ayuda.'],
+      help: ['Someone you trust can make a hard moment safer.', 'Alguien de confianza puede hacer más seguro un momento difícil.', 'Give them this page and one clear request.', 'Dales esta página y una petición clara.', 'If anyone is in danger, call emergency services.', 'Si alguien está en peligro, llama a emergencias.'],
+      card: ['Your card is for the moment it all feels too much.', 'Tu tarjeta es para el momento en que todo se siente demasiado.', 'Cut along the dashed line and keep it where you will see it.', 'Recorta por la línea de puntos y guárdala donde la veas.', 'If you are in danger, call your local emergency number. findahelpline.com', 'Si estás en peligro, llama a tu número local de emergencias. findahelpline.com'],
+      next: ['Other tools and reading are optional. There is no rush.', 'Las demás herramientas y lecturas son opcionales. No hay prisa.', 'Pick one, or none.', 'Elige una, o ninguna.', 'If it feels too heavy, a helpline or someone you trust can listen. findahelpline.com', 'Si se siente demasiado pesado, una línea de ayuda o alguien de confianza puede escucharte. findahelpline.com']
+    };
+    var k = M[key] || M.main;
+    var out = discreet ? D.slice() : [X(k[0], k[1]), X(k[2], k[3]), X(k[4], k[5])];
+    if (heavy) out[2] = X('Your answers show this feels very heavy. Please talk to someone now: a person you trust or a free helpline (findahelpline.com). If you or someone else is in danger, call emergency services.', 'Tus respuestas muestran que esto se siente muy pesado. Habla con alguien ahora: una persona de confianza o una línea de ayuda gratuita (findahelpline.com). Si tú u otra persona está en peligro, llama a emergencias.');
+    return out;
+  }
+  function g10Labels() { return [X('What this means', 'Qué significa'), X('What to try next', 'Qué probar ahora'), X('When to reach out', 'Cuándo pedir ayuda')]; }
+
+  /* ---- calendar file ---- */
+  function g10IcsEsc(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function g10Fold(line) { var o = ''; while (line.length > 73) { o += line.slice(0, 73) + '\r\n '; line = line.slice(73); } return o + line; }
+  function g10Ymd(d) { return d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
+  function g10Ics() {
+    var now = new Date(), pv = g10Pv(), stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    var step = $('stepDo').value.trim();
+    var out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EID//Reminders//EN', 'CALSCALE:GREGORIAN'];
+    for (var i = 1; i <= 7; i++) {
+      var day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+      var sum = pv ? X('One calm step for today', 'Un paso tranquilo para hoy') : X('Check in with myself', 'Hablar conmigo');
+      var desc = pv ? (step || X('Take 3 slow breaths. In for 4, out for 6.', 'Respira lento tres veces. Inhala contando 4, exhala contando 6.')) + ' ' + TOOL_URL : X('A small, calm check-in.', 'Un momento tranquilo para mí.');
+      out.push('BEGIN:VEVENT', 'UID:eid-gun-' + stamp + '-d' + i + '@eid', 'DTSTAMP:' + stamp, 'DTSTART:' + g10Ymd(day) + 'T093000', 'DTEND:' + g10Ymd(day) + 'T100000', g10Fold('SUMMARY:' + g10IcsEsc(sum)), g10Fold('DESCRIPTION:' + g10IcsEsc(desc)), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'TRIGGER:-PT0M', 'END:VALARM', 'END:VEVENT');
+    }
+    out.push('END:VCALENDAR');
+    var blob = new Blob([out.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'my-reminders.ics'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+    showToast(X('Calendar file ready. Open it to add the reminders.', 'Archivo de calendario listo. Ábrelo para añadir los recordatorios.'));
+  }
+
+  /* ---- drop-downs in Part 5 ---- */
+  function g10Det(id, title, inner) {
+    return '<details class="g10d" id="g10-' + id + '"' + (G10.open[id] ? ' open' : '') + '><summary>' + esc(title) + '</summary><div class="g10in">' + inner + '</div></details>';
+  }
+  function g10Render() {
+    var box = $('g10Box'); if (!box) return;
+    var hasCard = G10.pdfCard === null ? g10priv === 'safe' : G10.pdfCard;
+    var cty = g10Country();
+    var h = '<p class="g10intro">' + esc(X('More ways to look after yourself. Open any that help.', 'Más formas de cuidarte. Abre las que te ayuden.')) + '</p>';
+    h += g10Det('card', X('My calm card', 'Mi tarjeta de calma'),
+      '<p class="name-note">' + esc(X('It uses your step-away plan from part 4, one kind sentence and an emergency line.', 'Usa tu plan para alejarte de la parte 4, una frase amable y una línea de emergencia.')) + '</p>' +
+      '<label class="field-label" for="g10Country">' + esc(X('Emergency line for', 'Línea de emergencia para')) + '</label><select id="g10Country" class="g10-sel">' +
+      ['US', 'GB', 'AU', 'ZA', 'other'].map(function (k) { return '<option value="' + k + '"' + (k === cty ? ' selected' : '') + '>' + esc(X(G10_CNAMES[k][0], G10_CNAMES[k][1])) + '</option>'; }).join('') + '</select>' +
+      '<div class="g10card" id="g10CardPrev">' + g10CardPreviewHtml() + '</div>' +
+      '<p class="name-note">' + esc(X('It also comes as a cut-out card in your PDF. Nothing on it is saved.', 'También viene como tarjeta para recortar en tu PDF. Nada de lo que contiene se guarda.')) + '</p>' +
+      '<button type="button" class="btn btn-outline" data-g10="copycard">' + esc(X('Copy my card', 'Copiar mi tarjeta')) + '</button>');
+    h += g10Det('news', X('After something in the news', 'Después de algo en las noticias'),
+      '<p><b>' + esc(X('Common reactions', 'Reacciones comunes')) + '</b></p><ul class="g10-ul">' + G10_REACT.map(function (r) { return '<li>' + esc(X(r[0], r[1])) + '</li>'; }).join('') + '</ul>' +
+      '<p><b>' + esc(X('What helps', 'Lo que ayuda')) + '</b></p><ul class="g10-ul">' + G10_HELPS.map(function (r) { return '<li>' + esc(X(r[0], r[1])) + '</li>'; }).join('') + '</ul>' +
+      '<p><b>' + esc(X('Talk about it, in a family or a class', 'Hablarlo, en familia o en clase')) + '</b></p><ol class="g10-ol">' + G10_TALKQ.map(function (r) { return '<li>' + esc(X(r[0], r[1])) + '</li>'; }).join('') + '</ol>' +
+      '<p class="name-note">' + esc(X('You can add these three questions as a page in your PDF under PDF options. This is general support, not treatment.', 'Puedes añadir estas tres preguntas como una página en tu PDF en las opciones del PDF. Esto es apoyo general, no tratamiento.')) + '</p>');
+    h += g10Det('hard', X('Calm reminders', 'Recordatorios de calma'),
+      '<p class="name-note">' + esc(g10Pv() ? X('One calendar reminder a day at 9:30 for 7 days. It includes your cool-down step and a link.', 'Un recordatorio de calendario al día a las 9:30 durante 7 días. Incluye tu paso para calmarte y un enlace.') : X('One calendar reminder a day at 9:30 for 7 days. The text is neutral so nobody can tell what it is about.', 'Un recordatorio de calendario al día a las 9:30 durante 7 días. El texto es neutro para que nadie sepa de qué trata.')) + '</p>' +
+      '<button type="button" class="btn btn-outline" data-g10="ics">' + esc(X('Download reminders (.ics)', 'Descargar recordatorios (.ics)')) + '</button>');
+    h += g10Det('pdf', X('PDF options', 'Opciones del PDF'),
+      '<label class="save-row"><input type="checkbox" data-g10="pdfCard"' + (hasCard ? ' checked' : '') + ' /> <span>' + esc(X('Add my calm card (cut-out page)', 'Añadir mi tarjeta de calma (página para recortar)')) + '</span></label>' +
+      '<label class="save-row"><input type="checkbox" data-g10="pdfTalk"' + (G10.pdfTalk ? ' checked' : '') + ' /> <span>' + esc(X('Add a "Talk about it" page for a family or class', 'Añadir una página "Hablarlo" para una familia o clase')) + '</span></label>' +
+      '<label class="save-row"><input type="checkbox" data-g10="pdfHelp"' + (G10.pdfHelp ? ' checked' : '') + ' /> <span>' + esc(X('Add a "How to be there for me" page for a trusted adult', 'Añadir una página "Cómo estar a mi lado" para un adulto de confianza')) + '</span></label>' +
+      '<p class="name-note">' + esc(X('A discreet PDF keeps only a neutral card. The other pages are left out so nothing shows why you made it.', 'Un PDF discreto conserva solo una tarjeta neutra. Las demás páginas se omiten para que nada muestre por qué lo hiciste.')) + '</p>');
+    box.innerHTML = h;
+  }
+  function g10Support() {
+    var b = $('g10Sup'); if (!b) return;
+    if (g10Heavy()) {
+      b.classList.remove('hidden'); b.hidden = false;
+      b.innerHTML = '<p>' + esc(X('This feels very heavy right now. You do not have to carry it alone. Please talk to someone you trust or a free helpline. If anyone could get hurt, call your emergency number.', 'Esto se siente muy pesado ahora. No tienes que cargarlo solo. Habla con alguien de confianza o con una línea de ayuda gratuita. Si alguien podría salir herido, llama a tu número de emergencias.')) + '</p><a class="btn btn-slate" href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a>';
+      return;
+    }
+    if (!pdfDone) { b.hidden = true; b.innerHTML = ''; return; }
+    b.hidden = false;
+    b.innerHTML = '<p>' + esc(X('This tool is free because one person keeps it going. If it helped, a membership from $5 a month keeps it free for the next person.', 'Esta herramienta es gratis porque una persona la mantiene. Si te ayudó, una membresía desde $5 al mes la mantiene gratis para la siguiente persona.')) + '</p><a class="btn btn-support" href="https://www.patreon.com/cw/CliveNgwenya/membership" target="_blank" rel="noopener">&#9829; ' + esc(X('Join from $5 a month', 'Únete desde $5 al mes')) + '</a>';
+  }
+
+  /* ---- share thank-you ---- */
+  var G10_GIFTS = [
+    ['Someone out there may find a calm next step because of you.', 'Alguien por ahí puede encontrar un paso tranquilo gracias a ti.'],
+    ['Small pauses add up. Thank you for helping others start.', 'Las pequeñas pausas se suman. Gracias por ayudar a otras personas a empezar.'],
+    ['Slow breath: in for 4, out for 6. Well done for caring.', 'Respira despacio: 4 al inspirar, 6 al espirar. Bien por preocuparte.'],
+    ['Passing this on is a kind act. Kindness spreads quietly.', 'Compartir esto es un acto amable. La amabilidad se contagia en silencio.'],
+    ['You do not have to be perfect at this. Trying counts.', 'No tienes que hacerlo perfecto. Intentarlo cuenta.'],
+    ['Thank you for helping this free tool reach people who may need it.', 'Gracias por ayudar a que esta herramienta gratuita llegue a quienes la necesiten.'],
+    ['Being heard helps. Thank you for being someone who listens.', 'Que te escuchen ayuda. Gracias por ser alguien que escucha.'],
+    ['Your care counts. Take a moment to rest today.', 'Tu cuidado cuenta. Tómate un momento para descansar hoy.']
+  ];
+  function g10GiftRender() {
+    var box = $('g10Gift'), g = G10.gift; if (!box || !g) return;
+    var s = X(G10_GIFTS[g.idx][0], G10_GIFTS[g.idx][1]);
+    if (g.total && [1, 3, 5, 10, 25].indexOf(g.total) > -1) s += ' ' + X('You have shared this tool ' + g.total + ' times. Thank you.', 'Has compartido esta herramienta ' + g.total + ' veces. Gracias.');
+    box.innerHTML = '<b>' + esc(X('Thank you for sharing', 'Gracias por compartir')) + '</b><br>' + esc(s);
+    box.hidden = false;
+  }
+  function g10Shared() {
+    var total = null;
+    if (g10Pv()) {
+      try {
+        var mine = (parseInt(localStorage.getItem('eidShareGunV1'), 10) || 0) + 1;
+        localStorage.setItem('eidShareGunV1', String(mine));
+        localStorage.setItem('eidShareTotalV1', String((parseInt(localStorage.getItem('eidShareTotalV1'), 10) || 0) + 1));
+        total = mine;
+      } catch (_) {}
+    }
+    G10.session++;
+    G10.gift = { idx: ((total || G10.session) - 1) % G10_GIFTS.length, total: total };
+    g10GiftRender();
+  }
+
+  /* ---- wiring ---- */
+  function g10All() { g10BarText(); g10RenderPriv(); g10RenderWorry(); g10Gate(); g10Render(); g10Support(); if (G10.help) g10RenderHelp(); if (G10.gift) g10GiftRender(); }
+  var _g10sv = saveEntry;
+  saveEntry = function () {
+    if (g10priv !== 'safe') { showToast(X('Not saved. Choose "Only me" at the top of part 1 to save on this device.', 'No se guardó. Elige "Solo yo" al inicio de la parte 1 para guardar en este dispositivo.')); return; }
+    _g10sv();
+  };
+  var _g10ra = renderAfterPdf;
+  renderAfterPdf = function () { _g10ra(); g10Support(); };
+  var _g10rf = renderFlow;
+  renderFlow = function () { _g10rf(); g10Support(); };
+  var _g10al = applyLang;
+  applyLang = function (l) { _g10al(l); g10All(); };
+  var _g10rs = resetAll;
+  resetAll = function () { _g10rs(); g10Render(); g10Support(); };
+  var _g10rh = renderWorried;
+  renderWorried = function () { _g10rh(); g10Support(); };
+  $('g10Priv').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-g10priv]');
+    if (b) {
+      g10priv = b.getAttribute('data-g10priv');
+      if (g10priv !== 'safe') G10.saveOn = false; else g10Load();
+      g10RenderPriv(); g10Gate(); g10Render(); return;
+    }
+    if (e.target.id === 'g10Wipe') g10Wipe();
+  });
+  $('g10Priv').addEventListener('change', function (e) {
+    if (e.target.id === 'g10SaveOn') { G10.saveOn = e.target.checked; g10Save(); g10Render(); }
+  });
+  $('g10Bar').addEventListener('click', function (e) {
+    if (e.target.id === 'g10Quit') g10QuitNow();
+    else if (e.target.id === 'g10BarHelp') g10OpenHelp();
+  });
+  $('g10Help').addEventListener('click', function (e) { if (e.target.id === 'g10HelpDone') g10CloseHelp(); else if (e.target.id === 'g10HelpQuit') g10QuitNow(); });
+  $('g10Help').addEventListener('change', function (e) { if (e.target.id === 'g10HelpCountry') { G10.country = e.target.value; g10RenderHelp(); g10Render(); g10Save(); var s = $('g10HelpCountry'); if (s) s.focus(); } });
+  $('g10Worry').addEventListener('click', function (e) {
+    if (e.target.getAttribute('data-g10') === 'copyworry') copyText($('g10WMsg').textContent, X('Message copied.', 'Mensaje copiado.'));
+  });
+  var g10box = $('g10Box');
+  g10box.addEventListener('toggle', function (e) { if (e.target && e.target.id && e.target.id.indexOf('g10-') === 0) G10.open[e.target.id.slice(4)] = e.target.open; }, true);
+  g10box.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-g10]'); if (!b || b.tagName !== 'BUTTON') return;
+    var a = b.getAttribute('data-g10');
+    if (a === 'copycard') copyText(g10CardText(false), X('Copied!', '¡Copiado!'));
+    else if (a === 'ics') g10Ics();
+  });
+  g10box.addEventListener('change', function (e) {
+    var id = e.target.id, a = e.target.getAttribute('data-g10');
+    if (id === 'g10Country') { G10.country = e.target.value; $('g10CardPrev').innerHTML = g10CardPreviewHtml(); g10Save(); }
+    else if (a === 'pdfCard') { G10.pdfCard = e.target.checked; g10Save(); }
+    else if (a === 'pdfTalk') { G10.pdfTalk = e.target.checked; g10Save(); }
+    else if (a === 'pdfHelp') { G10.pdfHelp = e.target.checked; g10Save(); }
+  });
+  ['stepPlace', 'stepPerson', 'stepDo'].forEach(function (id) { $(id).addEventListener('input', function () { var p = $('g10CardPrev'); if (p) p.innerHTML = g10CardPreviewHtml(); g10Support(); }); });
+  $('heavyOther').addEventListener('input', g10Support);
+  document.querySelectorAll('.scale input').forEach(function (i) { i.addEventListener('change', g10Support); });
+  ['copyLinkBtn', 'waShare', 'fbShare', 'xShare', 'tgShare', 'mailShare', 'nativeShare'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('click', g10Shared); });
+  var g10esc = 0, g10escT = 0;
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    g10esc++; clearTimeout(g10escT); g10escT = setTimeout(function () { g10esc = 0; }, 1500);
+    if (g10esc >= 3) g10QuitNow();
+    else if (G10.help && g10esc === 1) g10CloseHelp();
+  });
+  window.addEventListener('pagehide', g10Save);
+  g10All();
 
   // Events
   $('nameInput').addEventListener('input', () => { state.name = $('nameInput').value.trim(); togglePanels(); });

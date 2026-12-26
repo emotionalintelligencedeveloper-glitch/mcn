@@ -712,6 +712,9 @@
     .a17-blank{border-bottom:1px solid var(--muted);height:26px;max-width:320px}
     .a17-ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
     .a17-ck input{width:22px;height:22px;flex-shrink:0}
+    .a17-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+    #a17BringPrev p{margin:0 0 10px}
+    #a17BringPrev p:last-child{margin-bottom:0}
     .a17-priv{margin:12px 0;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:#fff}
     .a17-q{margin-bottom:6px}
     .a17-r{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
@@ -776,6 +779,7 @@
         "Protect your energy",
         "Practise small boundary steps",
         "Cut-out boundary card and calendar reminders",
+        "A short message to bring your practice to someone you trust",
         "English and Spanish"
       ],
       "keywords": "people pleasing, fawn response, saying no, boundaries, self-worth",
@@ -2295,6 +2299,23 @@ document.addEventListener('click',function(ev){
         if (meas[i]) { doc.text(meas[i], margin + 14, ty + 14); ty += 16 + meas[i].length * 13 + 8; }
         else { doc.setDrawColor(80, 96, 80); doc.setLineWidth(0.8); doc.line(margin + 14, ty + 22, margin + cw - 14, ty + 22); ty += 16 + 24 + 8; }
       });
+      (() => {
+        const bt = a17BringText(!disc && a17BringLineOn()).split('\n\n');
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9.4);
+        const bls = bt.map(q => doc.splitTextToSize(clean(q), W - 24));
+        let bh = 40; bls.forEach(l => { bh += l.length * 12 + 5; });
+        y += h + 16; curKey = 'card';
+        need(bh + 12);
+        doc.setFillColor(237, 243, 232); doc.roundedRect(margin, y, W, bh, 5, 5, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(74, 104, 48);
+        doc.text(clean(L('Bring this to someone', 'Llévalo a alguien')), margin + 12, y + 17);
+        doc.setFont('helvetica', 'italic'); doc.setFontSize(8.6); doc.setTextColor(80, 96, 80);
+        doc.text(clean(L('A message you can send or read out. Choose someone who feels safe.', 'Un mensaje que puedes enviar o leer en voz alta. Elige a alguien con quien te sientas seguro o segura.')), margin + 12, y + 29, { maxWidth: W - 24 });
+        let by = y + 46;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9.4); doc.setTextColor(30, 40, 24);
+        bls.forEach(l => { doc.text(l, margin + 12, by); by += l.length * 12 + 5; });
+        y += bh + 6;
+      })();
       curKey = nextKey; doc.addPage(); y = margin + 16;
     };
 
@@ -2632,7 +2653,7 @@ document.addEventListener('click',function(ev){
 
   /* ===== Tool 17 v5 additions ===== */
   ES['Last reviewed December 2026'] = 'Última revisión: diciembre de 2026';
-  const A17 = { pdfCard: true, remDate: '', open: {}, session: 0, gift: null };
+  const A17 = { pdfCard: true, remDate: '', open: {}, session: 0, gift: null, bAsk: 'respect', bWho: 'trust', bLine: null };
   const a17e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const a17CanSave = () => a17Priv === 'p' && $('saveToggle').checked;
   const a17Disc = () => !!($('discreetPdf') && $('discreetPdf').checked);
@@ -2648,6 +2669,40 @@ document.addEventListener('click',function(ev){
       [L('One person who respects my no', 'Una persona que respeta mi no'), ''],
       [disc ? L('Support', 'Apoyo') : L('If saying no feels unsafe', 'Si decir que no se siente inseguro'), L('Talk to someone you trust, or find a free helpline at findahelpline.com.', 'Habla con alguien de confianza, o busca una línea de ayuda gratuita en findahelpline.com.')]
     ];
+  }
+  /* ---- bring this to someone ---- */
+  const a17BringLineOn = () => (A17.bLine === null ? A17.bAsk === 'practice' : A17.bLine);
+  function a17BringText(withLine) {
+    const pro = A17.bWho === 'pro', ask = A17.bAsk, line = (($('q5') && $('q5').value) || '').trim() || a17Words();
+    const p = [];
+    if (pro) {
+      p.push(L('Hello, I would like to use part of our next session to work on saying no and handling pressure to say yes.', 'Hola, me gustaría usar parte de nuestra próxima sesión para trabajar en decir que no y en manejar la presión de decir que sí.'));
+      if (ask === 'practice') p.push(L('Could we practise saying no once, so I can try my words out loud?', '¿Podemos practicar decir que no una vez, para probar mis palabras en voz alta?'));
+      else if (ask === 'after') p.push(L('Could we also plan a check-in after I try it, to talk about how it went?', '¿Podemos también planear un seguimiento después de intentarlo, para hablar de cómo fue?'));
+      else if (ask === 'respect') p.push(L('I would like to plan who in my life I can ask to respect my no.', 'Me gustaría planear a quién de mi vida puedo pedirle que respete mi no.'));
+      else p.push(L('I would like to talk through how it feels when I say no.', 'Me gustaría hablar de cómo me siento cuando digo que no.'));
+    } else {
+      p.push(L('Hi, I am practising saying no without over-explaining, and it is not easy for me.', 'Hola, estoy practicando decir que no sin dar demasiadas explicaciones, y no me resulta fácil.'));
+      if (ask === 'practice') p.push(L('Could we practise together for 10 minutes? I will say my words for a no, and you can answer the way someone might who does not like hearing it. Please keep it kind, and stop if I ask.', '¿Podemos practicar juntos 10 minutos? Diré mis palabras para un no y tú respondes como lo haría alguien a quien no le gusta oírlo. Por favor, sé amable y para si te lo pido.'));
+      else if (ask === 'after') p.push(L('Could I tell you when I manage to say no? A short reply like "well done" or "that is okay" would help.', '¿Puedo contarte cuando logre decir que no? Una respuesta corta como "bien hecho" o "está bien" me ayudaría.'));
+      else if (ask === 'respect') p.push(L('Would you be one of the people who respects my no? It means not pushing back when I say it kindly.', '¿Serías una de las personas que respeta mi no? Significa no insistir cuando lo digo con amabilidad.'));
+      else p.push(L('Could you give me 10 minutes just to listen? I do not need advice, only someone to hear me out.', '¿Podrías darme 10 minutos solo para escuchar? No necesito consejos, solo que alguien me escuche.'));
+    }
+    if (withLine && line) p.push(L('My words for a no are: "', 'Mis palabras para un no son: "') + line + '"');
+    p.push(pro ? L('Thank you.', 'Gracias.') : L('You are allowed to say no to this too. Thank you for being there.', 'Tú también puedes decir que no a esto. Gracias por estar.'));
+    return p.join('\n\n');
+  }
+  const a17BringHtml = () => '<p>' + a17e(a17BringText(a17BringLineOn())).replace(/\n\n/g, '</p><p>') + '</p>';
+  function a17BringRefresh() { const p = $('a17BringPrev'); if (p) p.innerHTML = a17BringHtml(); }
+  function a17BringOpen(kind) {
+    const txt = a17BringText(a17BringLineOn());
+    if (kind === 'wa') { try { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener'); } catch (_) {} }
+    else window.location.href = 'mailto:?subject=' + encodeURIComponent(L('A small favour', 'Un pequeño favor')) + '&body=' + encodeURIComponent(txt);
+  }
+  function a17Copy(text) {
+    const ok = () => showToast(L('Copied!', '¡Copiado!'));
+    const fb = () => { const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (_) {} t.remove(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fb); else fb();
   }
   function a17Det(id, title, inner) {
     return '<details class="a17d" id="a17-' + id + '"' + (A17.open[id] ? ' open' : '') + '><summary>' + a17e(title) + '</summary><div class="a17in">' + inner + '</div></details>';
@@ -2673,6 +2728,18 @@ document.addEventListener('click',function(ev){
     let h = a17Det('card', L('My boundary card', 'Mi tarjeta de límites'),
       '<p class="a17-p">' + a17e(L('A small card to cut out and keep. It holds your words, a steady breath for the moment before you say yes, and one person who respects your no.', 'Una tarjeta para recortar y guardar. Reúne tus palabras, una respiración tranquila para el momento antes de decir que sí, y una persona que respeta tu no.')) + '</p>' + prev +
       '<label class="a17-ck"><input type="checkbox" data-a17="pdfCard"' + (A17.pdfCard ? ' checked' : '') + '> ' + a17e(L('Put the cut-out card in my PDF', 'Poner la tarjeta recortable en mi PDF')) + '</label>');
+    h += a17Det('bring', L('Bring this to someone', 'Llévalo a alguien'),
+      '<p class="a17-p">' + a17e(L('Saying no is easier with a real person on your side. This is a short message you can send or read out. Nothing is saved or sent from here.', 'Decir que no es más fácil con una persona real de tu lado. Es un mensaje corto que puedes enviar o leer en voz alta. Aquí no se guarda ni se envía nada.')) + '</p>' +
+      '<label class="a17-lb" for="a17BringWho">' + a17e(L('Who is it for?', '¿Para quién es?')) + '</label><select id="a17BringWho" class="a17-sel">' +
+      [['trust', 'Someone I trust', 'Alguien de confianza'], ['pro', 'A counsellor or therapist', 'Terapeuta o consejero/a']].map(o => '<option value="' + o[0] + '"' + (o[0] === A17.bWho ? ' selected' : '') + '>' + a17e(L(o[1], o[2])) + '</option>').join('') + '</select>' +
+      '<label class="a17-lb" for="a17BringAsk">' + a17e(L('What would help most?', '¿Qué te ayudaría más?')) + '</label><select id="a17BringAsk" class="a17-sel">' +
+      [['respect', 'Someone who respects my no', 'Alguien que respete mi no'], ['listen', 'Someone to listen', 'Alguien que me escuche'], ['practice', 'Someone to practise with', 'Alguien con quien practicar'], ['after', 'Someone to tell afterwards', 'Alguien a quien contarle después']].map(o => '<option value="' + o[0] + '"' + (o[0] === A17.bAsk ? ' selected' : '') + '>' + a17e(L(o[1], o[2])) + '</option>').join('') + '</select>' +
+      '<label class="a17-ck"><input type="checkbox" data-a17="bringLine"' + (a17BringLineOn() ? ' checked' : '') + '> ' + a17e(L('Include my words for a no', 'Incluir mis palabras para un no')) + '</label>' +
+      '<div class="a17-card" id="a17BringPrev" aria-live="polite">' + a17BringHtml() + '</div>' +
+      '<div class="a17-btns"><button type="button" class="btn btn-outline" data-a17="bringcopy">' + a17e(L('Copy message', 'Copiar mensaje')) + '</button>' +
+      '<button type="button" class="btn btn-outline" data-a17="bringwa">' + a17e(L('Send on WhatsApp', 'Enviar por WhatsApp')) + '</button>' +
+      '<button type="button" class="btn btn-outline" data-a17="bringmail">' + a17e(L('Write an email', 'Escribir un correo')) + '</button></div>' +
+      '<p class="a17-p">' + a17e(L('Choose someone who feels safe. You do not have to tell anyone. If telling someone could put you at risk, find a free helpline first: findahelpline.com', 'Elige a alguien con quien te sientas seguro o segura. No tienes que contárselo a nadie. Si contarlo podría ponerte en riesgo, busca primero una línea de ayuda gratuita: findahelpline.com')) + '</p>');
     h += a17Det('rem', L('Reminders', 'Recordatorios'),
       '<p class="a17-p">' + a17e(L('Save three gentle reminders to your calendar: tomorrow, in 3 days, and in a week. The file stays on this device.', 'Guarda tres recordatorios amables en tu calendario: mañana, en 3 días y en una semana. El archivo se queda en este dispositivo.')) + '</p>' +
       '<label class="a17-lb" for="a17RemDate">' + a17e(L('First day (optional)', 'Primer día (opcional)')) + '</label><input type="date" id="a17RemDate" class="a17-sel" value="' + a17e(A17.remDate) + '">' +
@@ -2779,11 +2846,17 @@ document.addEventListener('click',function(ev){
       const t = e.target; if (!t || !t.closest) return;
       const a = t.closest('[data-a17]');
       if (a && a.getAttribute('data-a17') === 'ics') { a17Ics(); return; }
+      if (a && a.getAttribute('data-a17') === 'bringcopy') { a17Copy(a17BringText(a17BringLineOn())); return; }
+      if (a && a.getAttribute('data-a17') === 'bringwa') { a17BringOpen('wa'); return; }
+      if (a && a.getAttribute('data-a17') === 'bringmail') { a17BringOpen('mail'); return; }
       if (t.closest('#copyLinkBtn,#waShare,#fbShare,#xShare,#liShare,#tgShare,#mailShare')) a17Shared();
     });
     document.addEventListener('change', e => {
       const t = e.target; if (!t) return;
       if (t.id === 'a17RemDate') A17.remDate = t.value;
+      else if (t.id === 'a17BringWho') { A17.bWho = t.value; a17BringRefresh(); }
+      else if (t.id === 'a17BringAsk') { A17.bAsk = t.value; A17.bLine = null; const bl = document.querySelector('[data-a17="bringLine"]'); if (bl) bl.checked = a17BringLineOn(); a17BringRefresh(); }
+      else if (t.getAttribute && t.getAttribute('data-a17') === 'bringLine') { A17.bLine = t.checked; a17BringRefresh(); }
       else if (t.getAttribute && t.getAttribute('data-a17') === 'pdfCard') A17.pdfCard = t.checked;
       else if (t.name === 'a17dev') {
         a17Priv = t.value;
@@ -2792,6 +2865,7 @@ document.addEventListener('click',function(ev){
         if (a17Priv === 'p' && !lastOutput) { try { if (localStorage.getItem(STORAGE_PREF) === '1') loadLocal(); } catch (_) {} }
       }
     });
+    if ($('q5')) $('q5').addEventListener('input', a17BringRefresh);
     document.addEventListener('toggle', e => { if (e.target && e.target.id && e.target.id.indexOf('a17-') === 0) A17.open[e.target.id.slice(4)] = e.target.open; }, true);
   })();
 

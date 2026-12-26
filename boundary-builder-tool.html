@@ -373,6 +373,14 @@
     .v5-spin-res p{margin:0;font-size:1.02rem;color:var(--text);line-height:1.45}
     .v5-st{width:64px;height:76px;flex:none;color:var(--text);display:block}.v5-st svg{width:100%;height:100%}
     .v5src a{color:var(--brand)}
+    .v5det{border:1.5px solid var(--brand-mid);border-radius:12px;background:#fff;margin-top:14px}
+    .v5det>summary{padding:12px 14px;font-weight:700;cursor:pointer;color:var(--text);min-height:44px;display:flex;align-items:center}
+    .v5det-in{padding:0 14px 14px}
+    .v5-lb{display:block;font-size:.9rem;color:var(--muted);margin:10px 0 4px}
+    .v5-sel{display:block;width:100%;max-width:340px;min-height:46px;padding:8px 12px;border:1.5px solid var(--brand-mid);border-radius:10px;font:inherit;background:#fff;color:var(--text)}
+    .v5-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+    #v5BringPrev p{margin:0 0 10px;color:var(--text)}
+    #v5BringPrev p:last-child{margin-bottom:0}
     #v5Time{min-height:44px;border:1.5px solid var(--brand-mid);border-radius:10px;padding:0 10px;font:inherit;background:#fff;color:var(--text)}
     .pill[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
     .starters{margin-top:14px}
@@ -500,6 +508,7 @@
         "Ready-to-use boundary wording",
         "Practice prompts",
         "Downloadable PDF",
+        "A short message to bring your plan to someone you trust",
         "Quick exit and helpline button",
         "English and Spanish"
       ],
@@ -2827,7 +2836,7 @@ $('changeBtn').addEventListener('click', function () { showStep(1, true); });
 /* ================= UPGRADE v5: boundary card, hold the line, limits, spin, reminders, PDF strips ================= */
 var V5_PT = 'https://www.psychologytoday.com/us/blog/presence-of-mind/202208/what-to-do-when-someone-pushes-your-boundaries';
 var V5_WM = 'https://www.wondermind.com/?p=15433';
-function v5Fresh() { return { limits: {}, rounds: 0, spun: -1, rot: 0, spinning: false, rem: '18:00', safe: {}, opt: { card: null, resp: null, respSentence: true, spin: null } }; }
+function v5Fresh() { return { limits: {}, rounds: 0, spun: -1, rot: 0, spinning: false, rem: '18:00', bAsk: 'plan', bWho: 'trust', bLine: null, bOpen: false, safe: {}, opt: { card: null, resp: null, respSentence: true, spin: null } }; }
 var V5 = v5Fresh();
 var V5_LIMITS = [
   ['I will end the call or chat if it turns unkind', 'Terminaré la llamada o el chat si se vuelve poco amable'],
@@ -2873,6 +2882,48 @@ function v5CardRows() {
   return rows;
 }
 function v5CardText() { return v5CardRows().map(function (r) { return r[0] + ': ' + r[1]; }).join('\n'); }
+/* ---------- bring this to someone ---------- */
+function v5BringLineOn() { return V5.bLine === null ? V5.bAsk === 'practice' : V5.bLine; }
+function v5BringText(withLine) {
+  var pro = V5.bWho === 'pro', ask = V5.bAsk, line = v5Script(), p = [];
+  if (pro) {
+    p.push(L('Hello, I would like to use part of our next session to prepare to set a boundary with someone.', 'Hola, me gustaría usar parte de nuestra próxima sesión para prepararme para poner un límite a alguien.'));
+    if (ask === 'practice') p.push(L('Could we practise saying it once, so I can try my words out loud?', '¿Podemos practicar decirlo una vez, para probar mis palabras en voz alta?'));
+    else if (ask === 'after') p.push(L('Could we also plan a check-in after I say it, to talk about how it went?', '¿Podemos también planear un seguimiento después de decirlo, para hablar de cómo fue?'));
+    else if (ask === 'listen') p.push(L('I would like to talk through how I feel about it.', 'Me gustaría hablar de cómo me siento al respecto.'));
+    else p.push(L('Could we go through my plan, including what I will do if it is not respected?', '¿Podemos repasar mi plan, incluido lo que haré si no se respeta?'));
+  } else {
+    p.push(L('Hi, I am about to set a boundary with someone and it is not easy for me.', 'Hola, estoy a punto de poner un límite a alguien y no me resulta fácil.'));
+    if (ask === 'practice') p.push(L('Could we practise together for 10 minutes? I will say my boundary, and you can push back a little, the way they might. Please keep it kind, and stop if I ask.', '¿Podemos practicar juntos 10 minutos? Diré mi límite y tú insistes un poco, como lo haría la otra persona. Por favor, sé amable y para si te lo pido.'));
+    else if (ask === 'after') p.push(L('Could I tell you how it went afterwards? Even a short reply would help. You do not have to give advice.', '¿Puedo contarte después cómo fue? Una respuesta corta me ayudaría. No tienes que darme consejos.'));
+    else if (ask === 'listen') p.push(L('Could you give me 10 minutes just to listen? I do not need advice, only someone to hear me out.', '¿Podrías darme 10 minutos solo para escuchar? No necesito consejos, solo que alguien me escuche.'));
+    else p.push(L('Could I tell you what I am going to say, and what I will do if it is not respected? You do not need to do anything. I just want one person to know my plan.', '¿Puedo contarte lo que voy a decir y lo que haré si no se respeta? No tienes que hacer nada. Solo quiero que una persona conozca mi plan.'));
+  }
+  if (withLine && line) p.push(L('My boundary sentence is: "', 'Mi frase de límite es: "') + line + '"');
+  p.push(pro ? L('Thank you.', 'Gracias.') : L('If now is not a good time, that is okay. Thank you for caring.', 'Si ahora no es buen momento, no pasa nada. Gracias por estar.'));
+  return p.join('\n\n');
+}
+function v5BringHtml() { return '<p>' + esc(v5BringText(v5BringLineOn())).replace(/\n\n/g, '</p><p>') + '</p>'; }
+function v5BringRefresh() { var p = $('v5BringPrev'); if (p) p.innerHTML = v5BringHtml(); }
+function v5BringOpen(kind) {
+  var txt = v5BringText(v5BringLineOn());
+  if (kind === 'wa') { try { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener'); } catch (_) {} }
+  else window.location.href = 'mailto:?subject=' + encodeURIComponent(L('A small favour', 'Un pequeño favor')) + '&body=' + encodeURIComponent(txt);
+}
+function v5BringSection() {
+  function opts(list, cur) { return list.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(L(o[1], o[2])) + '</option>'; }).join(''); }
+  return '<details class="v5det v5sec" id="v5Bring"' + (V5.bOpen ? ' open' : '') + '><summary>' + esc(L('Bring this to someone', 'Llévalo a alguien')) + '</summary><div class="v5det-in">'
+    + '<p class="question-hint">' + esc(L('Setting a boundary is easier when one person knows your plan. This is a short message you can send or read out. Nothing is saved or sent from here.', 'Poner un límite es más fácil cuando una persona conoce tu plan. Es un mensaje corto que puedes enviar o leer en voz alta. Aquí no se guarda ni se envía nada.')) + '</p>'
+    + '<label class="v5-lb" for="v5BringWho">' + esc(L('Who is it for?', '¿Para quién es?')) + '</label><select id="v5BringWho" class="v5-sel">' + opts([['trust', 'Someone I trust', 'Alguien de confianza'], ['pro', 'A counsellor or therapist', 'Terapeuta o consejero/a']], V5.bWho) + '</select>'
+    + '<label class="v5-lb" for="v5BringAsk">' + esc(L('What would help most?', '¿Qué te ayudaría más?')) + '</label><select id="v5BringAsk" class="v5-sel">' + opts([['plan', 'Someone who knows my plan', 'Alguien que conozca mi plan'], ['listen', 'Someone to listen', 'Alguien que me escuche'], ['practice', 'Someone to practise with', 'Alguien con quien practicar'], ['after', 'Someone to tell afterwards', 'Alguien a quien contarle después']], V5.bAsk) + '</select>'
+    + '<label class="save-row"><input type="checkbox" id="v5BringLine"' + (v5BringLineOn() ? ' checked' : '') + '> ' + esc(L('Include my boundary sentence', 'Incluir mi frase de límite')) + '</label>'
+    + '<div class="v5card" id="v5BringPrev" aria-live="polite">' + v5BringHtml() + '</div>'
+    + '<div class="v5-btns"><button type="button" class="btn btn-outline" id="v5BringCopy">' + esc(L('Copy message', 'Copiar mensaje')) + '</button>'
+    + '<button type="button" class="btn btn-outline" id="v5BringWa">' + esc(L('Send on WhatsApp', 'Enviar por WhatsApp')) + '</button>'
+    + '<button type="button" class="btn btn-outline" id="v5BringMail">' + esc(L('Write an email', 'Escribir un correo')) + '</button></div>'
+    + '<p class="question-hint">' + esc(L('Choose someone who feels safe. You do not have to tell anyone. If telling someone could put you at risk, find a free helpline first: findahelpline.com', 'Elige a alguien con quien te sientas seguro o segura. No tienes que contárselo a nadie. Si contarlo podría ponerte en riesgo, busca primero una línea de ayuda gratuita: findahelpline.com')) + '</p>'
+    + '</div></details>';
+}
 function v5Opt(k) {
   if (V5.opt[k] !== null && V5.opt[k] !== undefined) return V5.opt[k];
   if (k === 'card') return priv === 'p' && v5CardRows().length > 0;
@@ -2921,6 +2972,7 @@ function v5Render() {
       + '<div class="btn-row"><button type="button" class="btn btn-outline" id="v5CopyCard">' + esc(L('Copy my card', 'Copiar mi tarjeta')) + '</button></div>';
   } else h += '<p class="question-hint">' + esc(L('Add your boundary sentence in the earlier steps and your card will appear here.', 'Añade tu frase de límite en los pasos anteriores y tu tarjeta aparecerá aquí.')) + '</p>';
   h += '</div>';
+  h += v5BringSection();
   /* 2 limits */
   h += '<div class="practice-card v5sec"><div class="question-label" id="v5LimLbl">' + esc(L('Limits I will keep', 'Límites que mantendré')) + '</div>'
     + '<p class="question-hint">' + esc(L('Clear limits on time and topics are easier to hold. Pick the ones that fit you.', 'Los límites claros de tiempo y temas son más fáciles de mantener. Elige los que te sirvan.')) + '</p>'
@@ -2950,6 +3002,13 @@ function v5Render() {
 }
 function v5Bind(box) {
   box.querySelectorAll('[data-v5s]').forEach(function (cb) { cb.addEventListener('change', function () { V5.safe[+cb.dataset.v5s] = cb.checked; cb.closest('.plan-item').classList.toggle('done', cb.checked); }); });
+  var bd = $('v5Bring'); if (bd) bd.addEventListener('toggle', function () { V5.bOpen = bd.open; });
+  var bw = $('v5BringWho'); if (bw) bw.addEventListener('change', function () { V5.bWho = bw.value; v5BringRefresh(); });
+  var ba = $('v5BringAsk'); if (ba) ba.addEventListener('change', function () { V5.bAsk = ba.value; V5.bLine = null; var bl = $('v5BringLine'); if (bl) bl.checked = v5BringLineOn(); v5BringRefresh(); });
+  var bl2 = $('v5BringLine'); if (bl2) bl2.addEventListener('change', function () { V5.bLine = bl2.checked; v5BringRefresh(); });
+  var bc = $('v5BringCopy'); if (bc) bc.addEventListener('click', function () { copyText(v5BringText(v5BringLineOn()), L('Copied!', '¡Copiado!')); });
+  var bwa = $('v5BringWa'); if (bwa) bwa.addEventListener('click', function () { v5BringOpen('wa'); });
+  var bm = $('v5BringMail'); if (bm) bm.addEventListener('click', function () { v5BringOpen('mail'); });
   var cc = $('v5CopyCard'); if (cc) cc.addEventListener('click', function () { copyText(v5CardText(), L('Card copied.', 'Tarjeta copiada.')); });
   box.querySelectorAll('[data-v5l]').forEach(function (b) { b.addEventListener('click', function () { var i = +b.dataset.v5l; V5.limits[i] = !V5.limits[i]; b.setAttribute('aria-pressed', String(!!V5.limits[i])); v5Render(); var nb = $('v5Card').querySelector('[data-v5l="' + i + '"]'); if (nb) nb.focus(); }); });
   var p = $('v5Push'); if (p) p.addEventListener('click', function () { V5.rounds = Math.min(4, V5.rounds + 1); v5Render(); var np = $('v5Push'); if (np) np.focus(); });
@@ -3021,6 +3080,7 @@ function v5RenderOpts() {
   Object.keys(map).forEach(function (id) { var e = $(id); if (e) e.addEventListener('change', function () { V5.opt[map[id]] = e.checked; if (id === 'v5oResp') v5RenderOpts(); }); });
   var rs = $('v5oRS'); if (rs) rs.addEventListener('change', function () { V5.opt.respSentence = rs.checked; });
 }
+if ($('script')) $('script').addEventListener('input', v5BringRefresh);
 var _v5ShowStep = showStep; showStep = function (n, u) { _v5ShowStep(n, u); v5Render(); };
 var _v5OnLang = onLang; onLang = function () { _v5OnLang(); v5Render(); };
 var _v5Reset = resetTool; resetTool = function () { _v5Reset.apply(this, arguments); V5 = v5Fresh(); v5Render(); };
@@ -3090,6 +3150,23 @@ function v5PdfPages(doc, st) {
       doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(30, 26, 46); doc.text(b[1], x + 14, y); y += b[1].length * 12 + 6;
     });
     st.y = top + ch + 14;
+    (function () {
+      var disc = !!($('discreetPdf') && $('discreetPdf').checked);
+      var bt = v5BringText(!disc && priv === 'p' && v5BringLineOn()).split('\n\n');
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.4);
+      var bls = bt.map(function (q) { return doc.splitTextToSize(pdfSafe(q), w - 24); });
+      var bh = 40; bls.forEach(function (l) { bh += l.length * 12 + 5; });
+      if (st.y > st.pageH - 128 - bh) { doc.addPage(); st.y = st.margin; }
+      doc.setFillColor(240, 234, 247); doc.roundedRect(st.margin, st.y, w, bh, 5, 5, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(111, 82, 144);
+      doc.text(pdfSafe(L('Bring this to someone', 'Llévalo a alguien')), st.margin + 12, st.y + 17);
+      doc.setFont('helvetica', 'italic'); doc.setFontSize(8.6); doc.setTextColor(90, 80, 110);
+      doc.text(pdfSafe(L('A message you can send or read out. Choose someone who feels safe.', 'Un mensaje que puedes enviar o leer en voz alta. Elige a alguien con quien te sientas seguro o segura.')), st.margin + 12, st.y + 29, { maxWidth: w - 24 });
+      var by = st.y + 46;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.4); doc.setTextColor(30, 26, 46);
+      bls.forEach(function (l) { doc.text(l, st.margin + 12, by); by += l.length * 12 + 5; });
+      st.y += bh + 14;
+    })();
   }
   if (v5Opt('resp')) {
     v5Mark('respect'); doc.addPage(); st.y = st.margin; added = true;

@@ -22,6 +22,9 @@
 .eid-wj .a25-blank{border-bottom:1px solid var(--muted);height:26px;max-width:320px}
 .eid-wj .a25-ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
 .eid-wj .a25-ck input{width:22px;height:22px;flex-shrink:0;accent-color:var(--brand)}
+.eid-wj .a25-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.eid-wj #a25BringPrev p{margin:0 0 10px}
+.eid-wj #a25BringPrev p:last-child{margin-bottom:0}
 .eid-wj .a25-sup{margin:14px 0;padding:14px;border:1px solid #e0be96;background:#fdf3e8;border-radius:14px;text-align:center}
 .eid-wj .a25-sup p{font-size:14px;color:#5c300a;margin:0 0 10px}
 .eid-wj .a25-gift{text-align:center;font-size:14px;color:var(--brand);margin:10px 0;font-style:italic}
@@ -81,6 +84,7 @@
         "7-day micro-plan",
         "Downloadable PDF",
         "Cut-out reset card and calendar reminders",
+        "A short message to bring your reset to someone you trust",
         "English and Spanish"
       ],
       "keywords": "wellbeing check, mental wellbeing, 7 day plan, self-care, reset",
@@ -1611,6 +1615,22 @@ async function wjDownloadPdf() {
       if (meas[i]) { doc.text(meas[i], margin + 14, ty + 14); ty += 16 + meas[i].length * 13 + 8; }
       else { doc.setDrawColor(MUTED[0], MUTED[1], MUTED[2]); doc.setLineWidth(0.8); doc.line(margin + 14, ty + 22, margin + cw2 - 14, ty + 22); ty += 16 + 24 + 8; }
     });
+    (function () {
+      var bt = a25BringText(!a25Disc() && a25BringLineOn()).split('\n\n');
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.4);
+      var bls = bt.map(function (q) { return doc.splitTextToSize(q, cw - 24); });
+      var bh = 40; bls.forEach(function (l) { bh += l.length * 12 + 5; });
+      y += h + 16; need(bh + 12);
+      doc.setFillColor(LIGHT[0], LIGHT[1], LIGHT[2]); doc.roundedRect(margin, y, cw, bh, 5, 5, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(GREEN[0], GREEN[1], GREEN[2]);
+      doc.text(X('Bring this to someone', 'Llévalo a alguien'), margin + 12, y + 17);
+      doc.setFont('helvetica', 'italic'); doc.setFontSize(8.6); doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
+      doc.text(X('A message you can send or read out. Choose someone who feels safe.', 'Un mensaje que puedes enviar o leer en voz alta. Elige a alguien con quien te sientas seguro o segura.'), margin + 12, y + 29, { maxWidth: cw - 24 });
+      var by = y + 46;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.4); doc.setTextColor(INK[0], INK[1], INK[2]);
+      bls.forEach(function (l) { doc.text(l, margin + 12, by); by += l.length * 12 + 5; });
+      y += bh + 6;
+    })();
     curKey = 'learn'; doc.addPage(); y = margin;
   }
   function rule() { doc.setDrawColor(RULE[0], RULE[1], RULE[2]); doc.line(margin, y, pageW - margin, y); y += 16; }
@@ -1837,7 +1857,7 @@ async function wjDownloadPdf() {
 /* ===== Tool 20 v5 additions ===== */
 function X(en, es) { return wjLang === 'es' ? es : en; }
 Object.assign(WJ_ES, { 'Last reviewed December 2026': 'Última revisión: diciembre de 2026', 'Sources last checked December 2026.': 'Fuentes revisadas por última vez en diciembre de 2026.' });
-var A25 = { pdfCard: true, remDate: '', open: {}, session: 0, gift: null };
+var A25 = { pdfCard: true, remDate: '', open: {}, session: 0, gift: null, bAsk: 'message', bWho: 'trust', bLine: null };
 function a25e(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function a25Disc() { return wjDiscOn() || wjSafer(); }
 function a25Can() { return !wjSafer() && wjSaveOn; }
@@ -1855,6 +1875,39 @@ function a25CardRows() {
   rows.push([X('If today feels heavy', 'Si hoy se siente pesado'), X('Talk to someone you trust, or find a free helpline at findahelpline.com.', 'Habla con alguien de confianza, o busca una línea de ayuda gratuita en findahelpline.com.')]);
   return rows;
 }
+/* ---- bring this to someone ---- */
+function a25BringLineOn() { return A25.bLine === null ? false : A25.bLine; }
+function a25BringText(withLine) {
+  var pro = A25.bWho === 'pro', ask = A25.bAsk, step = a25Disc() ? '' : a25Action(), p = [];
+  if (pro) {
+    p.push(X('Hello, I would like to use part of our next session to talk about how I have been feeling and my plan for the week.', 'Hola, me gustaría usar parte de nuestra próxima sesión para hablar de cómo me he sentido y de mi plan para la semana.'));
+    if (ask === 'check') p.push(X('Could we also plan a check-in after the week, to talk about how it went?', '¿Podemos también planear un seguimiento al terminar la semana, para hablar de cómo fue?'));
+    else if (ask === 'together') p.push(X('Could we plan some small steps I can do between sessions?', '¿Podemos planear unos pasos pequeños que pueda hacer entre sesiones?'));
+    else if (ask === 'listen') p.push(X('I would like to talk through how I am feeling.', 'Me gustaría hablar de cómo me siento.'));
+    else p.push(X('Could we agree how I can reach you or the practice if I have a rough day?', '¿Podemos acordar cómo puedo contactarte a ti o a la consulta si tengo un mal día?'));
+  } else {
+    p.push(X('Hi, I am doing a small wellbeing reset this week and I would like one person on my side.', 'Hola, estoy haciendo un pequeño reinicio de bienestar esta semana y me gustaría tener a una persona de mi lado.'));
+    if (ask === 'check') p.push(X('Could you check in on me in about a week? A short message asking how I am would help.', '¿Podrías preguntarme cómo estoy dentro de una semana más o menos? Un mensaje corto me ayudaría.'));
+    else if (ask === 'together') p.push(X('Could we do my small step together, like a short walk or a cup of tea? It would make it easier to start.', '¿Podemos hacer juntos mi pequeño paso, como un paseo corto o una taza de té? Me ayudaría a empezar.'));
+    else if (ask === 'listen') p.push(X('Could you give me 10 minutes just to listen? I do not need advice, only someone to hear me out.', '¿Podrías darme 10 minutos solo para escuchar? No necesito consejos, solo que alguien me escuche.'));
+    else p.push(X('Could I message you on a rough day? You do not have to fix anything. A short reply is enough.', '¿Puedo escribirte en un mal día? No tienes que arreglar nada. Una respuesta corta es suficiente.'));
+  }
+  if (withLine && step) p.push(X('My one small step is: "', 'Mi pequeño paso es: "') + step + '"');
+  p.push(pro ? X('Thank you.', 'Gracias.') : X('If now is not a good time, that is okay. Thank you for caring.', 'Si ahora no es buen momento, no pasa nada. Gracias por estar.'));
+  return p.join('\n\n');
+}
+function a25BringHtml() { return '<p>' + a25e(a25BringText(a25BringLineOn() && !a25Disc())).replace(/\n\n/g, '</p><p>') + '</p>'; }
+function a25BringRefresh() { var p = wjEl('a25BringPrev'); if (p) p.innerHTML = a25BringHtml(); }
+function a25BringOpen(kind) {
+  var txt = a25BringText(a25BringLineOn() && !a25Disc());
+  if (kind === 'wa') { try { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener'); } catch (_) {} }
+  else window.location.href = 'mailto:?subject=' + encodeURIComponent(X('A small favour', 'Un pequeño favor')) + '&body=' + encodeURIComponent(txt);
+}
+function a25Copy(text) {
+  function ok() { wjToast(X('Copied!', '¡Copiado!')); }
+  function fb() { var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (_) {} t.remove(); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fb); else fb();
+}
 function a25Det(id, title, inner) {
   return '<details class="a25d" id="a25-' + id + '"' + (A25.open[id] ? ' open' : '') + '><summary>' + a25e(title) + '</summary><div class="a25in">' + inner + '</div></details>';
 }
@@ -1866,6 +1919,18 @@ function a25Render() {
   var h = a25Det('card', X('My reset card', 'Mi tarjeta de reinicio'),
     '<p class="a25-p">' + a25e(X('A small card to cut out and keep. It holds one small step and a steady breath for when things feel like too much.', 'Una tarjeta para recortar y guardar. Reúne un pequeño paso y una respiración tranquila para cuando todo se sienta demasiado.')) + '</p>' + prev +
     '<label class="a25-ck"><input type="checkbox" data-a25="pdfCard"' + (A25.pdfCard ? ' checked' : '') + '> ' + a25e(X('Put the cut-out card in my PDF', 'Poner la tarjeta recortable en mi PDF')) + '</label>');
+  h += a25Det('bring', X('Bring this to someone', 'Llévalo a alguien'),
+    '<p class="a25-p">' + a25e(X('A small reset is easier with one person on your side. This is a short message you can send or read out. Nothing is saved or sent from here.', 'Un pequeño reinicio es más fácil con una persona de tu lado. Es un mensaje corto que puedes enviar o leer en voz alta. Aquí no se guarda ni se envía nada.')) + '</p>' +
+    '<label class="a25-lb" for="a25BringWho">' + a25e(X('Who is it for?', '¿Para quién es?')) + '</label><select id="a25BringWho" class="a25-sel">' +
+    [['trust', 'Someone I trust', 'Alguien de confianza'], ['pro', 'A counsellor or therapist', 'Terapeuta o consejero/a']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === A25.bWho ? ' selected' : '') + '>' + a25e(X(o[1], o[2])) + '</option>'; }).join('') + '</select>' +
+    '<label class="a25-lb" for="a25BringAsk">' + a25e(X('What would help most?', '¿Qué te ayudaría más?')) + '</label><select id="a25BringAsk" class="a25-sel">' +
+    [['message', 'Someone I can message', 'Alguien a quien pueda escribir'], ['listen', 'Someone to listen', 'Alguien que me escuche'], ['check', 'Someone to check on me in a week', 'Alguien que me pregunte en una semana'], ['together', 'Someone to do my small step with', 'Alguien con quien hacer mi pequeño paso']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === A25.bAsk ? ' selected' : '') + '>' + a25e(X(o[1], o[2])) + '</option>'; }).join('') + '</select>' +
+    (a25Disc() ? '' : '<label class="a25-ck"><input type="checkbox" data-a25="bringLine"' + (a25BringLineOn() ? ' checked' : '') + '> ' + a25e(X('Include my one small step', 'Incluir mi pequeño paso')) + '</label>') +
+    '<div class="a25-card" id="a25BringPrev" aria-live="polite">' + a25BringHtml() + '</div>' +
+    '<div class="a25-btns"><button type="button" class="eid-btn eid-btn-outline" data-a25="bringcopy">' + a25e(X('Copy message', 'Copiar mensaje')) + '</button>' +
+    '<button type="button" class="eid-btn eid-btn-outline" data-a25="bringwa">' + a25e(X('Send on WhatsApp', 'Enviar por WhatsApp')) + '</button>' +
+    '<button type="button" class="eid-btn eid-btn-outline" data-a25="bringmail">' + a25e(X('Write an email', 'Escribir un correo')) + '</button></div>' +
+    '<p class="a25-p">' + a25e(X('Choose someone who feels safe. You do not have to tell anyone. If telling someone could put you at risk, find a free helpline first: findahelpline.com', 'Elige a alguien con quien te sientas seguro o segura. No tienes que contárselo a nadie. Si contarlo podría ponerte en riesgo, busca primero una línea de ayuda gratuita: findahelpline.com')) + '</p>');
   h += a25Det('rem', X('Reminders', 'Recordatorios'),
     '<p class="a25-p">' + a25e(X('Save three gentle reminders to your calendar: tomorrow, in 3 days, and in a week. The file stays on this device.', 'Guarda tres recordatorios amables en tu calendario: mañana, en 3 días y en una semana. El archivo se queda en este dispositivo.')) + '</p>' +
     '<label class="a25-lb" for="a25RemDate">' + a25e(X('First day (optional)', 'Primer día (opcional)')) + '</label><input type="date" id="a25RemDate" class="a25-sel" value="' + a25e(A25.remDate) + '">' +
@@ -1960,11 +2025,17 @@ function a25Shared() {
     var t = e.target; if (!t || !t.closest) return;
     var a = t.closest('[data-a25]');
     if (a && a.getAttribute('data-a25') === 'ics') { a25Ics(); return; }
+    if (a && a.getAttribute('data-a25') === 'bringcopy') { a25Copy(a25BringText(a25BringLineOn() && !a25Disc())); return; }
+    if (a && a.getAttribute('data-a25') === 'bringwa') { a25BringOpen('wa'); return; }
+    if (a && a.getAttribute('data-a25') === 'bringmail') { a25BringOpen('mail'); return; }
     if (t.closest('#eidWjCopy,#eidWjWa,#eidWjFb2,#eidWjX,#eidWjLi,#eidWjTg,#eidWjEm')) a25Shared();
   });
   document.addEventListener('change', function (e) {
     var t = e.target; if (!t) return;
     if (t.id === 'a25RemDate') A25.remDate = t.value;
+    else if (t.id === 'a25BringWho') { A25.bWho = t.value; a25BringRefresh(); }
+    else if (t.id === 'a25BringAsk') { A25.bAsk = t.value; a25BringRefresh(); }
+    else if (t.getAttribute && t.getAttribute('data-a25') === 'bringLine') { A25.bLine = t.checked; a25BringRefresh(); }
     else if (t.getAttribute && t.getAttribute('data-a25') === 'pdfCard') A25.pdfCard = t.checked;
     else if (t.id === 'wjDisc') a25Render();
   });

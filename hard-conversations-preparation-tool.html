@@ -324,6 +324,7 @@
     .g12-save { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--text); margin: 8px 0; text-align: left; }
     .g12-save input { margin-top: 3px; accent-color: var(--brand); }
     .g12-note { font-size: 13px; color: var(--muted); margin: 8px 0; }
+    .g12-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
     .g12-ol, .g12-ul { margin: 6px 0 10px 20px; padding: 0; font-size: 14.5px; line-height: 1.5; }
     .g12-intro { font-size: 14px; color: var(--muted); margin: 14px 0 6px; }
     .g12d { border: 1px solid var(--border); background: var(--brand-light); border-radius: 12px; padding: 4px 12px; margin: 8px 0; }
@@ -393,6 +394,7 @@
         "A plan you can keep",
         "Downloadable PDF, private or discreet",
         "Conversation card and calendar reminders",
+        "A short message to bring your preparation to someone you trust",
         "Quick exit and free helplines page",
         "English and Spanish"
       ],
@@ -1757,6 +1759,23 @@ document.addEventListener('click',function(ev){
         y += chh + 18;
         doc.setFont('helvetica', 'italic'); doc.setFontSize(9); doc.setTextColor(C.muted[0], C.muted[1], C.muted[2]);
         var nl = doc.splitTextToSize(pdfSafe(L('Do not memorise a script. A few anchor words on your card are enough.', 'No memorices un guion. Unas pocas palabras clave en tu tarjeta son suficientes.')), W); doc.text(nl, margin, y); y += nl.length * 12 + 6;
+        (function () {
+          var bt = pdfSafe(g12BringText(!disc && g12BringLineOn())).split('\n\n');
+          if (disc) bt = bt.map(g12Dsc);
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(9.4);
+          var bls = bt.map(function (q) { return doc.splitTextToSize(q, W - 24); });
+          var bh = 40; bls.forEach(function (l) { bh += l.length * 12 + 5; });
+          ensure(bh + 12); y += 8;
+          doc.setFillColor(C.light[0], C.light[1], C.light[2]); doc.roundedRect(margin, y, W, bh, 5, 5, 'F');
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(C.brand[0], C.brand[1], C.brand[2]);
+          doc.text(L('Bring this to someone', 'Llévalo a alguien'), margin + 12, y + 17);
+          doc.setFont('helvetica', 'italic'); doc.setFontSize(8.6); doc.setTextColor(C.muted[0], C.muted[1], C.muted[2]);
+          doc.text(pdfSafe(L('A message you can send or read out. Choose someone who feels safe.', 'Un mensaje que puedes enviar o leer en voz alta. Elige a alguien con quien te sientas seguro o segura.')), margin + 12, y + 29, { maxWidth: W - 24 });
+          var by = y + 46;
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(9.4); doc.setTextColor(C.text[0], C.text[1], C.text[2]);
+          bls.forEach(function (l) { doc.text(l, margin + 12, by); by += l.length * 12 + 5; });
+          y += bh + 6;
+        })();
         curKey = nextKey; doc.addPage(); y = margin;
       }
       function heading(txt) {
@@ -2194,7 +2213,7 @@ document.addEventListener('click',function(ev){
   var G12_DSC_ON = false;
   var G12_KEY = 'eidHardConv2G12V1';
   var g12priv = null;
-  var G12 = { open: {}, country: null, pdfCard: null, saveOn: false, session: 0, gift: null, help: false, remDate: '' };
+  var G12 = { open: {}, country: null, pdfCard: null, saveOn: false, session: 0, gift: null, help: false, remDate: '', bAsk: 'listen', bWho: 'trust', bLine: null };
   function X(en, es) { return lang === 'es' ? es : en; }
   function g12e(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function g12s(s) { return String(s == null ? '' : s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...'); }
@@ -2313,6 +2332,34 @@ document.addEventListener('click',function(ev){
   function g12CardText(disc) {
     return [disc ? X('My card', 'Mi tarjeta') : X('My conversation card', 'Mi tarjeta de conversación')].concat(g12CardRows(disc).map(function (r) { return r[0] + ': ' + (r[1] || '____'); })).join('\n');
   }
+  /* ---- bring this to someone ---- */
+  function g12BringLineOn() { return G12.bLine === null ? G12.bAsk === 'practice' : G12.bLine; }
+  function g12BringText(withLine) {
+    var pro = G12.bWho === 'pro', ask = G12.bAsk, line = '';
+    try { line = String(opener() || '').trim(); } catch (_) {}
+    var p = [];
+    if (pro) {
+      p.push(X('Hello, I would like to use part of our next session to prepare for a hard conversation I have coming up.', 'Hola, me gustaría usar parte de nuestra próxima sesión para prepararme para una conversación difícil que tengo por delante.'));
+      if (ask === 'practice') p.push(X('Could we practise it once, so I can try my words out loud?', '¿Podemos practicarla una vez, para probar mis palabras en voz alta?'));
+      else if (ask === 'after') p.push(X('Could we also plan a check-in after it, to talk about how it went?', '¿Podemos también planear un seguimiento después, para hablar de cómo fue?'));
+      else p.push(X('I would like to talk through how I am feeling about it.', 'Me gustaría hablar de cómo me siento al respecto.'));
+    } else {
+      p.push(X('Hi, I have a hard conversation coming up and it is on my mind.', 'Hola, tengo una conversación difícil por delante y me da vueltas en la cabeza.'));
+      if (ask === 'practice') p.push(X('Could we practise it together for 10 minutes? I will say my opening line, and you can answer the way you think they might. Please keep it kind, and stop if I ask.', '¿Podemos practicarla tú y yo durante 10 minutos? Diré mi frase de apertura y tú me respondes como crees que lo haría la otra persona. Por favor, sé amable y para si te lo pido.'));
+      else if (ask === 'after') p.push(X('Could I check in with you afterwards? Even a short message to say how it went would help. You do not have to give advice.', '¿Puedo escribirte después para contarte cómo fue? Un mensaje corto me ayudaría. No tienes que darme consejos.'));
+      else p.push(X('Could you give me 10 minutes just to listen? I do not need advice or a fix. I only need someone to hear me say it out loud.', '¿Podrías darme 10 minutos solo para escuchar? No necesito consejos ni que lo arregles. Solo necesito que alguien me oiga decirlo en voz alta.'));
+    }
+    if (withLine && line) p.push(X('My opening line is: "', 'Mi frase de apertura es: "') + line + '"');
+    p.push(pro ? X('Thank you.', 'Gracias.') : X('If now is not a good time, that is okay. Thank you for caring.', 'Si ahora no es buen momento, no pasa nada. Gracias por estar.'));
+    return p.join('\n\n');
+  }
+  function g12BringHtml() { return '<p>' + g12e(g12BringText(g12BringLineOn())).replace(/\n\n/g, '</p><p>') + '</p>'; }
+  function g12BringRefresh() { var p = $('g12BringPrev'); if (p) p.innerHTML = g12BringHtml(); }
+  function g12BringOpen(kind) {
+    var txt = g12BringText(g12BringLineOn()), url;
+    if (kind === 'wa') { url = 'https://wa.me/?text=' + encodeURIComponent(txt); try { window.open(url, '_blank', 'noopener'); } catch (_) {} }
+    else { url = 'mailto:?subject=' + encodeURIComponent(X('A small favour', 'Un pequeño favor')) + '&body=' + encodeURIComponent(txt); window.location.href = url; }
+  }
   function g12CardPreviewHtml() {
     return g12CardRows(false).map(function (r) { return '<p><b>' + g12e(r[0]) + '</b><br>' + g12e(r[1] || '____') + '</p>'; }).join('');
   }
@@ -2388,6 +2435,18 @@ document.addEventListener('click',function(ev){
       '<div class="g12card" id="g12CardPrev">' + g12CardPreviewHtml() + '</div>' +
       '<p class="g12-note">' + g12e(X('It also comes as a cut-out card in your PDF. Nothing on it is saved.', 'También viene como tarjeta para recortar en tu PDF. Nada de lo que contiene se guarda.')) + '</p>' +
       '<button type="button" class="btn btn-outline" data-g12="copycard">' + g12e(X('Copy my card', 'Copiar mi tarjeta')) + '</button>');
+    h += g12Det('bring', X('Bring this to someone', 'Llévalo a alguien'),
+      '<p class="g12-note">' + g12e(X('Talking it through with a real person can make it easier. This is a short message you can send or read out. Nothing is saved or sent from here.', 'Hablarlo con una persona real puede hacerlo más fácil. Es un mensaje corto que puedes enviar o leer en voz alta. Aquí no se guarda ni se envía nada.')) + '</p>' +
+      '<label class="field-label" for="g12BringWho">' + g12e(X('Who is it for?', '¿Para quién es?')) + '</label><select id="g12BringWho" class="g12-sel">' +
+      [['trust', 'Someone I trust', 'Alguien de confianza'], ['pro', 'A counsellor or therapist', 'Terapeuta o consejero/a']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === G12.bWho ? ' selected' : '') + '>' + g12e(X(o[1], o[2])) + '</option>'; }).join('') + '</select>' +
+      '<label class="field-label" for="g12BringAsk">' + g12e(X('What would help most?', '¿Qué te ayudaría más?')) + '</label><select id="g12BringAsk" class="g12-sel">' +
+      [['listen', 'Someone to listen', 'Alguien que me escuche'], ['practice', 'Someone to practise with', 'Alguien con quien practicar'], ['after', 'Someone to check in with afterwards', 'Alguien con quien hablar después']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === G12.bAsk ? ' selected' : '') + '>' + g12e(X(o[1], o[2])) + '</option>'; }).join('') + '</select>' +
+      '<label class="g12-save"><input type="checkbox" data-g12="bringLine"' + (g12BringLineOn() ? ' checked' : '') + ' /> <span>' + g12e(X('Include my opening line', 'Incluir mi frase de apertura')) + '</span></label>' +
+      '<div class="g12card" id="g12BringPrev" aria-live="polite">' + g12BringHtml() + '</div>' +
+      '<div class="g12-btns"><button type="button" class="btn btn-outline" data-g12="bringcopy">' + g12e(X('Copy message', 'Copiar mensaje')) + '</button>' +
+      '<button type="button" class="btn btn-outline" data-g12="bringwa">' + g12e(X('Send on WhatsApp', 'Enviar por WhatsApp')) + '</button>' +
+      '<button type="button" class="btn btn-outline" data-g12="bringmail">' + g12e(X('Write an email', 'Escribir un correo')) + '</button></div>' +
+      '<p class="g12-note">' + g12e(X('Choose someone who feels safe. You do not have to tell anyone. If telling someone could put you at risk, call a free helpline first: ', 'Elige a alguien con quien te sientas seguro o segura. No tienes que contárselo a nadie. Si contarlo podría ponerte en riesgo, llama primero a una línea de ayuda gratuita: ')) + g12e(g12Line(false)) + '</p>');
     h += g12Det('rem', X('Reminders', 'Recordatorios'),
       '<p class="g12-note">' + g12e(g12Pv() ? X('Three calendar reminders: the evening before (read your card), the day itself, and a short check-in the day after. They include your opening line and a link.', 'Tres recordatorios de calendario: la noche anterior (lee tu tarjeta), el mismo día, y un breve chequeo al día siguiente. Incluyen tu frase de apertura y un enlace.') : X('Three calendar reminders: the evening before, the day itself, and a short check-in the day after. The text is kept plain and private, with nothing about your answers.', 'Tres recordatorios de calendario: la noche anterior, el mismo día, y un breve chequeo al día siguiente. El texto es sencillo y privado, sin nada de tus respuestas.')) + '</p>' +
       '<label class="field-label" for="g12RemDate">' + g12e(X('Day of the conversation (optional)', 'Día de la conversación (opcional)')) + '</label><input type="date" id="g12RemDate" class="g12-sel" min="' + g12Today() + '" value="' + g12e(G12.remDate || '') + '" />' +
@@ -2489,12 +2548,18 @@ document.addEventListener('click',function(ev){
     var b = e.target.closest && e.target.closest('[data-g12]'); if (!b || b.tagName !== 'BUTTON') return;
     var a = b.getAttribute('data-g12');
     if (a === 'copycard') g12Copy(g12CardText(false), X('Copied!', '¡Copiado!'));
+    else if (a === 'bringcopy') g12Copy(g12BringText(g12BringLineOn()), X('Copied!', '¡Copiado!'));
+    else if (a === 'bringwa') g12BringOpen('wa');
+    else if (a === 'bringmail') g12BringOpen('mail');
     else if (a === 'ics') g12Ics();
   });
   document.addEventListener('change', function (e) {
     var id = e.target.id, a = e.target.getAttribute && e.target.getAttribute('data-g12');
     if (id === 'g12Country') { G12.country = e.target.value; $('g12CardPrev').innerHTML = g12CardPreviewHtml(); g12Save(); }
     else if (id === 'g12RemDate') G12.remDate = e.target.value;
+    else if (id === 'g12BringWho') { G12.bWho = e.target.value; g12BringRefresh(); }
+    else if (id === 'g12BringAsk') { G12.bAsk = e.target.value; G12.bLine = null; var bl = document.querySelector('[data-g12="bringLine"]'); if (bl) bl.checked = g12BringLineOn(); g12BringRefresh(); }
+    else if (a === 'bringLine') { G12.bLine = e.target.checked; g12BringRefresh(); }
     else if (a === 'pdfCard') { G12.pdfCard = e.target.checked; g12Save(); }
     else if (a === 'disc') { S.discreet = e.target.checked; save(); }
   });

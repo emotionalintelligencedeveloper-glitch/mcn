@@ -783,6 +783,7 @@
     .g11-save { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--text); margin: 8px 0; text-align: left; }
     .g11-save input { margin-top: 3px; accent-color: var(--brand); }
     .g11-note { font-size: 13px; color: var(--muted); margin: 8px 0; }
+    .g11-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
     .g11-ol, .g11-ul { margin: 6px 0 10px 20px; padding: 0; font-size: 14.5px; line-height: 1.5; }
     .g11-intro { font-size: 14px; color: var(--muted); margin: 14px 0 6px; }
     .g11d { border: 1px solid var(--border); background: var(--brand-light); border-radius: 12px; padding: 4px 12px; margin: 8px 0; }
@@ -848,6 +849,7 @@
         "Plan next steps",
         "Downloadable PDF, private or discreet",
         "Pocket card and calendar reminders",
+        "A short message to bring your preparation to someone you trust",
         "Quick exit and free helplines page",
         "English and Spanish"
       ],
@@ -2351,6 +2353,22 @@ document.addEventListener('click',function(ev){
       G11_FIX.slice(0, 3).forEach(function (w) { const ls = doc.splitTextToSize('- ' + g11s(L(w[0], w[1])), W); ensure(ls.length * 12 + 4); doc.text(ls, margin, y); y += ls.length * 12 + 3; });
       doc.setFont('helvetica', 'italic'); doc.setFontSize(9); doc.setTextColor(...C.muted);
       const nl = doc.splitTextToSize(g11s(L('Do not memorise a script. Keep a few anchor words on your card.', 'No memorices un guion. Guarda unas pocas palabras clave en tu tarjeta.')), W); doc.text(nl, margin, y + 2); y += nl.length * 12 + 6;
+      (function () {
+        const bt = dsc(g11s(g11BringText(!disc && g11BringLineOn()))).split('\n\n');
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9.4);
+        const bls = bt.map(function (q) { return doc.splitTextToSize(q, W - 24); });
+        let bh = 40; bls.forEach(function (l) { bh += l.length * 12 + 5; });
+        ensure(bh + 12); y += 8;
+        doc.setFillColor(...C.tealLight); doc.roundedRect(margin, y, W, bh, 5, 5, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(...C.teal);
+        doc.text(L('Bring this to someone', 'Llévalo a alguien'), margin + 12, y + 17);
+        doc.setFont('helvetica', 'italic'); doc.setFontSize(8.6); doc.setTextColor(...C.muted);
+        doc.text(L('A message you can send or read out. Choose someone who feels safe.', 'Un mensaje que puedes enviar o leer en voz alta. Elige a alguien con quien te sientas seguro o segura.'), margin + 12, y + 29, { maxWidth: W - 24 });
+        let by = y + 46;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9.4); doc.setTextColor(...C.text);
+        bls.forEach(function (l) { doc.text(l, margin + 12, by); by += l.length * 12 + 5; });
+        y += bh + 6;
+      })();
     }
     const heading = txt => {
       ensure(86); y += 4;
@@ -2644,7 +2662,7 @@ document.addEventListener('click',function(ev){
   /* ======== v5 additions: privacy first, Quick exit and helplines, pocket card, "If I freeze", reminders, PDF strip and options, share thank-you, support line ======== */
   var G11_KEY = 'hardConvG11V1';
   var g11priv = null;
-  var G11 = { open: {}, country: null, pdfCard: null, disc: false, saveOn: false, session: 0, gift: null, help: false, remDate: '' };
+  var G11 = { open: {}, country: null, pdfCard: null, disc: false, saveOn: false, session: 0, gift: null, help: false, remDate: '', bAsk: 'listen', bWho: 'trust', bLine: null };
   function X(en, es) { return lang === 'es' ? es : en; }
   function g11e(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function g11s(s) { return String(s == null ? '' : s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...'); }
@@ -2768,6 +2786,36 @@ document.addEventListener('click',function(ev){
     return g11CardRows(false).map(function (r) { return '<p><b>' + g11e(r[0]) + '</b><br>' + g11e(r[1] || '____') + '</p>'; }).join('');
   }
 
+  /* ---- bring this to someone ---- */
+  function g11BringLineOn() { return G11.bLine === null ? G11.bAsk === 'practice' : G11.bLine; }
+  function g11BringText(withLine) {
+    var pro = G11.bWho === 'pro', ask = G11.bAsk, line = '';
+    try { line = $('openingLine').value.trim(); } catch (_) {}
+    var p = [];
+    if (pro) {
+      p.push(X('Hello, I would like to use part of our next session to prepare for a hard conversation I have coming up.', 'Hola, me gustaría usar parte de nuestra próxima sesión para prepararme para una conversación difícil que tengo por delante.'));
+      if (ask === 'practice') p.push(X('Could we practise it once, so I can try my words out loud?', '¿Podemos practicarla una vez, para probar mis palabras en voz alta?'));
+      else if (ask === 'after') p.push(X('Could we also plan a check-in after it, to talk about how it went?', '¿Podemos también planear un seguimiento después, para hablar de cómo fue?'));
+      else p.push(X('I would like to talk through how I am feeling about it.', 'Me gustaría hablar de cómo me siento al respecto.'));
+    } else {
+      p.push(X('Hi, I have a hard conversation coming up and it is on my mind.', 'Hola, tengo una conversación difícil por delante y me da vueltas en la cabeza.'));
+      if (ask === 'practice') p.push(X('Could we practise it together for 10 minutes? I will say my opening line, and you can answer the way you think they might. Please keep it kind, and stop if I ask.', '¿Podemos practicarla tú y yo durante 10 minutos? Diré mi frase de apertura y tú me respondes como crees que lo haría la otra persona. Por favor, sé amable y para si te lo pido.'));
+      else if (ask === 'after') p.push(X('Could I check in with you afterwards? Even a short message to say how it went would help. You do not have to give advice.', '¿Puedo escribirte después para contarte cómo fue? Un mensaje corto me ayudaría. No tienes que darme consejos.'));
+      else p.push(X('Could you give me 10 minutes just to listen? I do not need advice or a fix. I only need someone to hear me say it out loud.', '¿Podrías darme 10 minutos solo para escuchar? No necesito consejos ni que lo arregles. Solo necesito que alguien me oiga decirlo en voz alta.'));
+    }
+    if (withLine && line) p.push(X('My opening line is: "', 'Mi frase de apertura es: "') + line + '"');
+    p.push(pro ? X('Thank you.', 'Gracias.') : X('If now is not a good time, that is okay. Thank you for caring.', 'Si ahora no es buen momento, no pasa nada. Gracias por estar.'));
+    return p.join('\n\n');
+  }
+  function g11BringHtml() { return '<p>' + g11e(g11BringText(g11BringLineOn())).replace(/\n\n/g, '</p><p>') + '</p>'; }
+  function g11BringRefresh() { var p = $('g11BringPrev'); if (p) p.innerHTML = g11BringHtml(); }
+  function g11BringOpen(kind) {
+    var txt = g11BringText(g11BringLineOn()), url;
+    if (kind === 'wa') url = 'https://wa.me/?text=' + encodeURIComponent(txt);
+    else url = 'mailto:?subject=' + encodeURIComponent(X('A small favour', 'Un pequeño favor')) + '&body=' + encodeURIComponent(txt);
+    if (kind === 'wa') { try { window.open(url, '_blank', 'noopener'); } catch (_) {} } else { window.location.href = url; }
+  }
+
   /* ---- If I freeze ---- */
   var G11_WHY = [
     ['Your body reads it as a threat, and stress can make words hard to reach for a moment.', 'Tu cuerpo lo lee como una amenaza, y el estrés puede hacer que las palabras sean difíciles de alcanzar por un momento.'],
@@ -2863,6 +2911,18 @@ document.addEventListener('click',function(ev){
       '<div class="g11card" id="g11CardPrev">' + g11CardPreviewHtml() + '</div>' +
       '<p class="g11-note">' + g11e(X('It also comes as a cut-out card in your PDF. Nothing on it is saved.', 'También viene como tarjeta para recortar en tu PDF. Nada de lo que contiene se guarda.')) + '</p>' +
       '<button type="button" class="btn btn-outline" data-g11="copycard">' + g11e(X('Copy my card', 'Copiar mi tarjeta')) + '</button>');
+    h += g11Det('bring', X('Bring this to someone', 'Llévalo a alguien'),
+      '<p class="g11-note">' + g11e(X('Talking it through with a real person can make it easier. This is a short message you can send or read out. Nothing is saved or sent from here.', 'Hablarlo con una persona real puede hacerlo más fácil. Es un mensaje corto que puedes enviar o leer en voz alta. Aquí no se guarda ni se envía nada.')) + '</p>' +
+      '<label class="field-label" for="g11BringWho">' + g11e(X('Who is it for?', '¿Para quién es?')) + '</label><select id="g11BringWho" class="g11-sel">' +
+      [['trust', 'Someone I trust', 'Alguien de confianza'], ['pro', 'A counsellor or therapist', 'Terapeuta o consejero/a']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === G11.bWho ? ' selected' : '') + '>' + g11e(X(o[1], o[2])) + '</option>'; }).join('') + '</select>' +
+      '<label class="field-label" for="g11BringAsk">' + g11e(X('What would help most?', '¿Qué te ayudaría más?')) + '</label><select id="g11BringAsk" class="g11-sel">' +
+      [['listen', 'Someone to listen', 'Alguien que me escuche'], ['practice', 'Someone to practise with', 'Alguien con quien practicar'], ['after', 'Someone to check in with afterwards', 'Alguien con quien hablar después']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === G11.bAsk ? ' selected' : '') + '>' + g11e(X(o[1], o[2])) + '</option>'; }).join('') + '</select>' +
+      '<label class="g11-save"><input type="checkbox" data-g11="bringLine"' + (g11BringLineOn() ? ' checked' : '') + ' /> <span>' + g11e(X('Include my opening line', 'Incluir mi frase de apertura')) + '</span></label>' +
+      '<div class="g11card" id="g11BringPrev" aria-live="polite">' + g11BringHtml() + '</div>' +
+      '<div class="g11-btns"><button type="button" class="btn btn-outline" data-g11="bringcopy">' + g11e(X('Copy message', 'Copiar mensaje')) + '</button>' +
+      '<button type="button" class="btn btn-outline" data-g11="bringwa">' + g11e(X('Send on WhatsApp', 'Enviar por WhatsApp')) + '</button>' +
+      '<button type="button" class="btn btn-outline" data-g11="bringmail">' + g11e(X('Write an email', 'Escribir un correo')) + '</button></div>' +
+      '<p class="g11-note">' + g11e(X('Choose someone who feels safe. You do not have to tell anyone. If telling someone could put you at risk, call a free helpline first: ', 'Elige a alguien con quien te sientas seguro o segura. No tienes que contárselo a nadie. Si contarlo podría ponerte en riesgo, llama primero a una línea de ayuda gratuita: ')) + g11e(g11Line(false)) + '</p>');
     h += g11Det('rem', X('Reminders', 'Recordatorios'),
       '<p class="g11-note">' + g11e(g11Pv() ? X('Three calendar reminders: the evening before (read your card), the day itself, and a short check-in the day after. They include your opening line and a link.', 'Tres recordatorios de calendario: la noche anterior (lee tu tarjeta), el mismo día, y un breve chequeo al día siguiente. Incluyen tu frase de apertura y un enlace.') : X('Three calendar reminders: the evening before, the day itself, and a short check-in the day after. The text is neutral so nobody can tell what it is about.', 'Tres recordatorios de calendario: la noche anterior, el mismo día, y un breve chequeo al día siguiente. El texto es neutro para que nadie sepa de qué trata.')) + '</p>' +
       '<label class="field-label" for="g11RemDate">' + g11e(X('Day of the conversation (optional)', 'Día de la conversación (opcional)')) + '</label><input type="date" id="g11RemDate" class="g11-sel" min="' + g11Today() + '" value="' + g11e(G11.remDate || '') + '" />' +
@@ -2933,7 +2993,7 @@ document.addEventListener('click',function(ev){
   var _g11ra = renderAfterPdf;
   renderAfterPdf = function () { _g11ra(); g11Support(); };
   var _g11ge = goToExtra;
-  goToExtra = function () { _g11ge(); g11Support(); var p = $('g11CardPrev'); if (p) p.innerHTML = g11CardPreviewHtml(); };
+  goToExtra = function () { _g11ge(); g11Support(); var p = $('g11CardPrev'); if (p) p.innerHTML = g11CardPreviewHtml(); g11BringRefresh(); };
   var _g11al = applyLang;
   applyLang = function (l) { _g11al(l); g11All(); };
   var _g11rs = resetAll;
@@ -2966,16 +3026,22 @@ document.addEventListener('click',function(ev){
     var b = e.target.closest('[data-g11]'); if (!b || b.tagName !== 'BUTTON') return;
     var a = b.getAttribute('data-g11');
     if (a === 'copycard') g11Copy(g11CardText(false), X('Copied!', '¡Copiado!'));
+    else if (a === 'bringcopy') g11Copy(g11BringText(g11BringLineOn()), X('Copied!', '¡Copiado!'));
+    else if (a === 'bringwa') g11BringOpen('wa');
+    else if (a === 'bringmail') g11BringOpen('mail');
     else if (a === 'ics') g11Ics();
   });
   g11box.addEventListener('change', function (e) {
     var id = e.target.id, a = e.target.getAttribute('data-g11');
     if (id === 'g11Country') { G11.country = e.target.value; $('g11CardPrev').innerHTML = g11CardPreviewHtml(); g11Save(); }
     else if (id === 'g11RemDate') G11.remDate = e.target.value;
+    else if (id === 'g11BringWho') { G11.bWho = e.target.value; g11BringRefresh(); }
+    else if (id === 'g11BringAsk') { G11.bAsk = e.target.value; G11.bLine = null; var bl = document.querySelector('[data-g11="bringLine"]'); if (bl) bl.checked = g11BringLineOn(); g11BringRefresh(); }
+    else if (a === 'bringLine') { G11.bLine = e.target.checked; g11BringRefresh(); }
     else if (a === 'pdfCard') { G11.pdfCard = e.target.checked; g11Save(); }
     else if (a === 'disc') { G11.disc = e.target.checked; g11Save(); }
   });
-  G11_FIELDS.forEach(function (id) { var el = $(id); if (el) el.addEventListener('input', function () { var p = $('g11CardPrev'); if (p) p.innerHTML = g11CardPreviewHtml(); g11Support(); }); });
+  G11_FIELDS.forEach(function (id) { var el = $(id); if (el) el.addEventListener('input', function () { var p = $('g11CardPrev'); if (p) p.innerHTML = g11CardPreviewHtml(); g11BringRefresh(); g11Support(); }); });
   $('safetyQ').addEventListener('change', g11Support);
   ['copyLinkBtn', 'waShare', 'fbShare', 'xShare', 'liShare', 'tgShare', 'mailShare'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('click', g11Shared); });
   var g11esc = 0, g11escT = 0;

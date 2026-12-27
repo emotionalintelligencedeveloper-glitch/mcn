@@ -85,6 +85,7 @@
         "Downloadable PDF",
         "Cut-out reset card and calendar reminders",
         "A short message to bring your reset to someone you trust",
+        "A private journey of your last check-ins, kept on your device",
         "English and Spanish"
       ],
       "keywords": "wellbeing check, mental wellbeing, 7 day plan, self-care, reset",
@@ -407,6 +408,13 @@ document.addEventListener('click',function(ev){
 .eid-wj .eid-day.done{background:var(--brand-light);border-color:var(--brand-mid)}
 .eid-wj .wj-tick{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);flex-shrink:0}
 .eid-wj .wj-tick input{width:20px;height:20px;accent-color:var(--brand)}
+.eid-wj .wj-jn{margin:12px 0;padding:12px 14px;background:#fff;border:1px solid var(--border);border-radius:var(--r-md)}
+.eid-wj .wj-jn h4{margin:0 0 4px;font-size:15px;color:var(--brand)}
+.eid-wj .wj-jn-sum{margin:0 0 6px;font-size:14px}
+.eid-wj .wj-jn ol{margin:0 0 4px;padding-left:20px;font-size:14px;line-height:1.6}
+.eid-wj .wj-jn-d{font-weight:bold;margin-right:4px}
+.eid-wj .wj-jn em{color:#4a5a50}
+.eid-wj .wj-jn-note{margin:8px 0;font-size:14.5px}
 .eid-wj .wj-days-chk{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
 .eid-wj .wj-days-chk label{display:flex;align-items:center;gap:4px;font-size:13.5px;cursor:pointer}
 .eid-wj .wj-opt{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--border);border-radius:var(--r-md);padding:12px 16px;margin:10px 0;font-size:14.5px;cursor:pointer}
@@ -1143,7 +1151,45 @@ function wjLoadSaved() {
 function wjWriteSaved(o) { try { localStorage.setItem(WJ_KEY5, JSON.stringify(o)); } catch (e) {} }
 function wjSave() {
   if (!wjSaveOn || wjSafer() || wjStep < 7) return;
-  wjWriteSaved({ a: wjAnswers, n: wjEl('eidWjName').value, iso: wjIso, date: wjFormatDate(), plan: wjPlan, deb: '' });
+  var old = wjLoadSaved();
+  wjWriteSaved({ a: wjAnswers, n: wjEl('eidWjName').value, iso: wjIso, date: wjFormatDate(), plan: wjPlan, deb: (old && old.iso === wjIso && old.deb) ? old.deb : '' });
+  wjJnNote();
+}
+/* ---- my journey: a small private history on this device ---- */
+var WJ_JN_KEY = 'eidWjJourneyV1';
+function wjJnRead() {
+  try { var a = JSON.parse(localStorage.getItem(WJ_JN_KEY) || '[]'); if (Array.isArray(a)) return a.filter(function (x) { return x && x.t && /^[ABC]$/.test(x.p); }); } catch (e) {}
+  return [];
+}
+function wjJnWrite(a) { try { localStorage.setItem(WJ_JN_KEY, JSON.stringify(a.slice(-12))); } catch (e) {} }
+function wjJnClear() { try { localStorage.removeItem(WJ_JN_KEY); } catch (e) {} }
+function wjJnNote() {
+  if (!wjIso || wjSafer() || !wjSaveOn || wjStep < 7 || !wjEnough()) return;
+  var a = wjJnRead(), p = wjRanked()[0], hit = null;
+  a.forEach(function (x) { if (x.t === wjIso) hit = x; });
+  if (hit) hit.p = p; else a.push({ t: wjIso, p: p, d: '' });
+  wjJnWrite(a);
+}
+function wjJnDeb(iso, v) {
+  var a = wjJnRead(); a.forEach(function (x) { if (x.t === iso) x.d = v; }); wjJnWrite(a);
+}
+function wjJnHtml(d) {
+  var a = wjJnRead(), h = '';
+  var note = { better: ['That is good to hear. Notice what helped, and keep a little of it.', 'Me alegra oírlo. Fíjate en lo que ayudó y conserva un poco.'],
+    same: ['Steady is okay. Pick one small thing from your plan and try it again.', 'Estar igual también está bien. Elige una cosa pequeña de tu plan y vuelve a intentarla.'],
+    harder: ['Hard weeks happen. Go gently. One slow breath, in for 4 and out for 6, is enough for today.', 'Hay semanas difíciles. Ve con calma. Una respiración lenta, inhalando 4 y exhalando 6, es suficiente por hoy.'] }[d.deb];
+  if (note) h += '<p class="wj-jn-note">' + wjH(X(note[0], note[1])) + '</p>';
+  if (a.length >= 2) {
+    var loc = wjLang === 'es' ? 'es-ES' : 'en-GB';
+    var dw = { better: X('felt better', 'me sentí mejor'), same: X('about the same', 'más o menos igual'), harder: X('felt harder', 'fue más difícil') };
+    h += '<div class="wj-jn"><h4>' + wjH(X('My journey', 'Mi recorrido')) + '</h4><p class="wj-jn-sum">' +
+      wjH(X('You have checked in ' + a.length + ' times since ' + new Date(a[0].t).toLocaleDateString(loc, { day: 'numeric', month: 'long' }) + '.', 'Has hecho ' + a.length + ' chequeos desde el ' + new Date(a[0].t).toLocaleDateString(loc, { day: 'numeric', month: 'long' }) + '.')) + '</p><ol>';
+    a.slice(-5).forEach(function (x) {
+      h += '<li><span class="wj-jn-d">' + wjH(new Date(x.t).toLocaleDateString(loc, { day: 'numeric', month: 'short' })) + '</span> ' + wjH(wjTr(WJ_PLANS[x.p].title)) + (dw[x.d] ? ' <em>(' + wjH(dw[x.d]) + ')</em>' : '') + '</li>';
+    });
+    h += '</ol><button type="button" class="wj-link" id="wjJnClear">' + wjH(X('Clear my journey', 'Borrar mi recorrido')) + '</button></div>';
+  }
+  return h;
 }
 
 /* ---- scoring: only questions 1, 2, 3 and 5 build the pattern ---- */
@@ -1217,7 +1263,7 @@ function wjRenderWb() {
   [['better', 'Better'], ['same', 'About the same'], ['harder', 'Harder']].forEach(function (o) {
     h += '<button type="button" class="wj-pill' + (d.deb === o[0] ? ' on' : '') + '" data-deb="' + o[0] + '">' + wjH(wjTr(o[1])) + '</button>';
   });
-  h += '</div><p>' + wjH(wjTr('Days you used your plan:')) + '</p><div class="wj-days-chk">';
+  h += '</div>' + wjJnHtml(d) + '<p>' + wjH(wjTr('Days you used your plan:')) + '</p><div class="wj-days-chk">';
   for (var i = 0; i < 7; i++) h += '<label><input type="checkbox" data-wbd="' + i + '"' + (plans[i] ? ' checked' : '') + '> ' + (i + 1) + '</label>';
   h += '</div><div class="eid-row"><button type="button" class="eid-btn eid-btn-primary" id="wjWbSee">' + wjH(wjTr('See my last result')) + '</button>' +
     '<button type="button" class="eid-btn eid-btn-outline" id="wjWbNew">' + wjH(wjTr('Start a new check-in')) + '</button></div>' +
@@ -2075,19 +2121,20 @@ function wjInit() {
   on('wjDisc', 'change', wjRenderNext);
   on('wjSaveOn', 'change', function () {
     wjSaveOn = wjEl('wjSaveOn').checked;
-    if (wjSaveOn) wjSave(); else { try { localStorage.removeItem(WJ_KEY5); } catch (e) {} }
+    if (wjSaveOn) wjSave(); else { try { localStorage.removeItem(WJ_KEY5); } catch (e) {} wjJnClear(); }
   });
   var wb = wjEl('wjWb');
   wb.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !wjSavedRec) return;
     var d = wjSavedRec;
-    if (b.hasAttribute('data-deb')) { wjStoredUpdate(function (x) { x.deb = b.getAttribute('data-deb'); }); wjRenderWb(); return; }
+    if (b.hasAttribute('data-deb')) { wjStoredUpdate(function (x) { x.deb = b.getAttribute('data-deb'); }); wjJnDeb(d.iso, b.getAttribute('data-deb')); wjRenderWb(); return; }
+    if (b.id === 'wjJnClear') { wjJnClear(); wjRenderWb(); wjToast(X('Journey cleared.', 'Recorrido borrado.')); return; }
     if (b.id === 'wjWbSee') {
       wjAnswers = d.a.slice(); wjEl('eidWjName').value = d.n || ''; wjIso = d.iso || ''; wjPlan = Array.isArray(d.plan) ? d.plan.slice() : [0, 0, 0, 0, 0, 0, 0];
       wjPrev = null; wjSaveOn = true; wjEl('wjSaveOn').checked = true; wjPrivSeen = true; wjGo(7); return;
     }
     if (b.id === 'wjWbNew') { wjPrev = d; wjAnswers = [null, null, null, null, null, null]; wjPlan = [0, 0, 0, 0, 0, 0, 0]; wjIso = ''; wjGo(1); return; }
-    if (b.id === 'wjWbClear') { try { localStorage.removeItem(WJ_KEY5); } catch (e2) {} wjSavedRec = null; wjPrev = null; wjRenderWb(); wjToast(wjTr('Saved result cleared.')); }
+    if (b.id === 'wjWbClear') { try { localStorage.removeItem(WJ_KEY5); } catch (e2) {} wjJnClear(); wjSavedRec = null; wjPrev = null; wjRenderWb(); wjToast(wjTr('Saved result cleared.')); }
   });
   wb.addEventListener('change', function (e) {
     var i = e.target.getAttribute && e.target.getAttribute('data-wbd'); if (i === null || i === undefined) return;

@@ -398,6 +398,10 @@
     .wb { background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 16px; }
     .wb-title { color: var(--brand); font-size: 1.1rem; font-weight: normal; margin-bottom: 4px; }
     .wb-text { font-size: 15px; color: var(--muted); margin-bottom: 8px; }
+    .jn { margin: 12px 0 4px; padding: 12px 14px; background: #fff; border: 1px solid var(--border, #d8e2dc); border-radius: 12px; }
+    .jn h4 { margin: 0 0 4px; font-size: 15px; color: var(--brand); font-weight: bold; }
+    .jn ol { margin: 0 0 6px; padding-left: 20px; font-size: 14px; line-height: 1.6; color: var(--text, #222); }
+    .jn em { color: var(--muted); }
     .wb-row .btn { padding: 10px 18px; min-height: 44px; font-size: 15px; }
     .rdots { display: flex; gap: 6px; margin-bottom: 6px; }
     .rdot { flex: 1; height: 6px; border-radius: 99px; background: var(--brand-light); }
@@ -521,6 +525,7 @@
         "A simple plan",
         "Easy science explained",
         "Cut-out reset card and calendar reminders",
+        "A private journey of your last results, kept on your device",
         "English and Spanish"
       ],
       "keywords": "inner peace, stress reset, calm quiz, relaxation, wellbeing quiz",
@@ -1622,6 +1627,7 @@ function ipqRenderStart() {
       (pick ? '<p class="wb-text">' + ipqTp('Your starting step was: {x}', { x: '&quot;' + ipqEsc(ipqTr(pick)) + '&quot;' }) + '</p>' : '');
     if (ipqPrev.outcome && IPQ_WB_REPLY[ipqPrev.outcome]) {
       h += '<p class="wb-text">' + ipqTr(IPQ_WB_REPLY[ipqPrev.outcome]) + '</p>';
+      h += ipqJnHtml();
     } else {
       h += '<p class="wb-text"><b>' + ipqTr('How did it go?') + '</b></p><div class="btn-row wb-row">' +
         '<button type="button" class="btn btn-outline" data-out="did">' + ipqTr('I did it') + '</button>' +
@@ -1658,16 +1664,19 @@ function ipqRenderStart() {
     ipqCurrent = 0; ipqScreenTo('quiz'); ipqRenderQuestion(); ipqTop();
   });
   var wp = ipqEl('wipeBtn'); if (wp) wp.addEventListener('click', ipqWipe);
+  var jc = ipqEl('jnClear'); if (jc) jc.addEventListener('click', function () { ipqJnClear(); ipqRenderStart(); ipqToast(ipqX('Journey cleared.', 'Recorrido borrado.')); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-out]'), function (b) {
     b.addEventListener('click', function () {
       ipqPrev.outcome = b.getAttribute('data-out');
       ipqWriteLast(ipqPrev);
+      ipqJnOutcome(ipqPrev.ts, ipqPrev.outcome);
       ipqRenderStart();
     });
   });
 }
 function ipqWipe() {
   try { localStorage.removeItem(IPQ_LAST_KEY); } catch (e) {}
+  ipqJnClear();
   ipqPrev = null; ipqSnapTs = null; ipqSave = false;
   ipqRenderStart();
   if (ipqScreen === 'results') ipqShowResults(true);
@@ -1781,6 +1790,35 @@ function ipqWriteSnap() {
   var o = { ts: ipqSnapTs, key: ipqResultKey(), counts: [c.A, c.B, c.C], tiny: ipqTiny };
   if (ipqPrev && ipqPrev.ts === ipqSnapTs && ipqPrev.outcome) o.outcome = ipqPrev.outcome;
   ipqWriteLast(o);
+  ipqJnNote(o);
+}
+/* ---------- My journey: a small private history on this device ---------- */
+var IPQ_JN_KEY = 'eid_inner_peace_journey_v1';
+function ipqX(en, es) { return ipqLang === 'es' ? es : en; }
+function ipqJnRead() {
+  try { var a = JSON.parse(localStorage.getItem(IPQ_JN_KEY) || '[]'); if (Array.isArray(a)) return a.filter(function (x) { return x && x.t && IPQ_TYPE_LABELS[x.k]; }); } catch (e) {}
+  return [];
+}
+function ipqJnWrite(a) { try { localStorage.setItem(IPQ_JN_KEY, JSON.stringify(a.slice(-12))); } catch (e) {} }
+function ipqJnClear() { try { localStorage.removeItem(IPQ_JN_KEY); } catch (e) {} }
+function ipqJnNote(o) {
+  var a = ipqJnRead(), hit = null;
+  a.forEach(function (x) { if (x.t === o.ts) hit = x; });
+  if (hit) { hit.k = o.key; if (o.outcome) hit.o = o.outcome; } else a.push({ t: o.ts, k: o.key, o: o.outcome || '' });
+  ipqJnWrite(a);
+}
+function ipqJnOutcome(ts, v) { var a = ipqJnRead(); a.forEach(function (x) { if (x.t === ts) x.o = v; }); ipqJnWrite(a); }
+function ipqJnHtml() {
+  var a = ipqJnRead(); if (a.length < 2) return '';
+  var loc = ipqLang === 'es' ? 'es-ES' : 'en-GB';
+  function dt(t, f) { try { return new Date(t).toLocaleDateString(loc, f); } catch (e) { return ''; } }
+  var ow = { did: ipqX('did my step', 'hice mi paso'), tried: ipqX('tried my step', 'lo intenté'), not: ipqX('not yet', 'todavía no') };
+  var h = '<div class="jn"><h4>' + ipqEsc(ipqX('My journey', 'Mi recorrido')) + '</h4><p class="wb-text">' +
+    ipqEsc(ipqX('You have taken the quiz ' + a.length + ' times since ' + dt(a[0].t, { day: 'numeric', month: 'long' }) + '.', 'Has hecho el cuestionario ' + a.length + ' veces desde el ' + dt(a[0].t, { day: 'numeric', month: 'long' }) + '.')) + '</p><ol>';
+  a.slice(-5).forEach(function (x) {
+    h += '<li><b>' + ipqEsc(dt(x.t, { day: 'numeric', month: 'short' })) + '</b> ' + ipqEsc(ipqTr(IPQ_TYPE_LABELS[x.k])) + (ow[x.o] ? ' <em>(' + ipqEsc(ow[x.o]) + ')</em>' : '') + '</li>';
+  });
+  return h + '</ol><button type="button" class="skip" id="jnClear">' + ipqEsc(ipqX('Clear my journey', 'Borrar mi recorrido')) + '</button></div>';
 }
 function ipqThenNowHtml() {
   var p = ipqPrev;

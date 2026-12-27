@@ -254,6 +254,10 @@
     .eid-welcome[hidden], .eid-next-tools[hidden], .eid-then[hidden] { display: none; }
     .eid-welcome-title { font-size: 1.05rem; color: var(--eid-teal); margin-bottom: 4px; }
     .eid-welcome p { font-size: 14.5px; color: var(--eid-muted); margin-bottom: 8px; }
+    .eid-jn { margin: 10px 0; padding: 12px 14px; background: #fff; border: 1px solid var(--eid-teal-mid); border-radius: 12px; }
+    .eid-jn h4 { margin: 0 0 4px; font-size: 15px; color: var(--eid-teal); }
+    .eid-jn ol { margin: 0 0 6px; padding-left: 20px; font-size: 14px; line-height: 1.6; color: var(--eid-muted); }
+    .eid-jn em { color: var(--eid-hint); }
     .eid-link-btn { background: none; border: none; color: var(--eid-hint); text-decoration: underline; font-family: "Georgia", serif; font-size: 13px; cursor: pointer; padding: 8px 4px; min-height: 40px; }
     .eid-scorelist { list-style: none; margin: 4px 0 16px; padding: 0; display: grid; gap: 4px 18px; grid-template-columns: 1fr; font-size: 14px; }
     @media (min-width: 520px) { .eid-scorelist { grid-template-columns: 1fr 1fr 1fr; } }
@@ -368,6 +372,7 @@
         "Charts and clear insights",
         "PDF report",
         "Cut-out strengths card and calendar reminders",
+        "A private journey of your last results, kept on your device",
         "About 3 minutes",
         "English and Spanish"
       ],
@@ -1307,11 +1312,46 @@ function eidLoadSaved() {
   } catch (e) {}
   return null;
 }
+var eidJnId = '';
 function eidStoreSaved() {
   if (!eidSaveOn || !eidResult) return;
+  if (!eidJnId) eidJnId = String(Date.now());
   try {
-    localStorage.setItem(EID_SAVE_KEY, JSON.stringify({ v: 1, date: new Date().toISOString(), answers: eidAnswers, name: eidGetName(), ticks: eidTicks, chal: eidChalS }));
+    localStorage.setItem(EID_SAVE_KEY, JSON.stringify({ v: 1, date: new Date().toISOString(), answers: eidAnswers, name: eidGetName(), ticks: eidTicks, chal: eidChalS, jn: eidJnId }));
   } catch (e) {}
+  eidJnNote();
+}
+/* My journey: a small private history on this device */
+var EID_JN_KEY = 'eid_positive_strengths_journey_v1';
+function eidX(en, es) { return eidLang === 'es' ? es : en; }
+function eidJnRead() {
+  try { var a = JSON.parse(localStorage.getItem(EID_JN_KEY) || '[]'); if (Array.isArray(a)) return a.filter(function (x) { return x && x.id && x.d && typeof x.n === 'string' && x.n; }); } catch (e) {}
+  return [];
+}
+function eidJnWrite(a) { try { localStorage.setItem(EID_JN_KEY, JSON.stringify(a.slice(-12))); } catch (e) {} }
+function eidJnClear() { try { localStorage.removeItem(EID_JN_KEY); } catch (e) {} }
+function eidJnNote() {
+  try {
+    var c = eidCompute(eidAnswers); if (!c.top || !c.top.length) return;
+    var chal = eidChalS && c.scores[eidChalS] !== undefined ? eidChalS : c.top[0];
+    var tk = (eidTicks && eidTicks[chal]) ? eidTicks[chal].filter(Boolean).length : 0;
+    var a = eidJnRead(), hit = null;
+    a.forEach(function (x) { if (x.id === eidJnId) hit = x; });
+    if (hit) { hit.n = c.top[0]; hit.k = tk; } else a.push({ id: eidJnId, d: new Date().toISOString(), n: c.top[0], k: tk });
+    eidJnWrite(a);
+  } catch (e) {}
+}
+function eidJnHtml() {
+  var a = eidJnRead(); if (a.length < 2) return '';
+  var loc = eidLang === 'es' ? 'es-ES' : 'en-GB';
+  function dt(t, f) { try { return new Date(t).toLocaleDateString(loc, f); } catch (e) { return ''; } }
+  function esc(z) { return String(z).replace(/[<>&"]/g, ''); }
+  var h = '<div class="eid-jn"><h4>' + esc(eidX('My journey', 'Mi recorrido')) + '</h4><p>' +
+    esc(eidX('You have taken the map ' + a.length + ' times since ' + dt(a[0].d, { day: 'numeric', month: 'long' }) + '.', 'Has hecho el mapa ' + a.length + ' veces desde el ' + dt(a[0].d, { day: 'numeric', month: 'long' }) + '.')) + '</p><ol>';
+  a.slice(-5).forEach(function (x) {
+    h += '<li><b>' + esc(dt(x.d, { day: 'numeric', month: 'short' })) + '</b> ' + esc(eidX('Top strength: ', 'Fortaleza principal: ')) + esc(eidTr(x.n)) + (x.k > 0 ? ' <em>(' + esc(eidX('challenge: ' + x.k + ' of 7 days', 'reto: ' + x.k + ' de 7 días')) + ')</em>' : '') + '</li>';
+  });
+  return h + '</ol><button type="button" class="eid-link-btn" id="eidJnClear">' + esc(eidX('Clear my journey', 'Borrar mi recorrido')) + '</button></div>';
 }
 function eidClearSaved() {
   eidSaveOn = false;
@@ -1335,6 +1375,7 @@ function eidRenderWelcome() {
   var h = '<div class="eid-welcome-title">' + (nm ? eidTp('Welcome back, {x}', { x: nm.replace(/[<>&"]/g, '') }) : eidTr('Welcome back')) + '</div>' +
     '<p>' + eidTp('Last time ({d}) your top strengths were {t}.', { d: eidDateStr(s.date), t: c.top.map(eidTr).join(', ') }) + '</p>';
   if (chal) h += '<p>' + eidTp('Your challenge: {n} of 7 days ticked for {s}.', { n: tk, s: eidTr(chal) }) + '</p>';
+  h += eidJnHtml();
   h += '<div class="eid-btn-row"><button type="button" class="eid-btn eid-btn-primary" id="eidWbChal">' + eidTr('Continue my challenge') + '</button>' +
        '<button type="button" class="eid-btn eid-btn-outline" id="eidWbAgain">' + eidTr('Take it again to see what changed') + '</button></div>' +
        '<button type="button" class="eid-link-btn" id="eidWbClear">' + eidTr('Clear what is saved') + '</button>';
@@ -1346,14 +1387,17 @@ function eidRenderWelcome() {
     eidPrev = eidSnapshot(sv.answers, sv.date);
     eidSaveOn = true;
     eidAnswers = new Array(EID_QUESTIONS.length).fill(-1);
+    eidJnId = '';
     eidTicks = {}; eidChalS = '';
     eidPhase = 'quiz'; eidQ = 0; eidShowNeed = false; eidRender(true);
   });
-  eidEl('eidWbClear').addEventListener('click', function () { eidClearSaved(); eidRenderWelcome(); eidToast('Saved data cleared.'); });
+  eidEl('eidWbClear').addEventListener('click', function () { eidClearSaved(); eidJnClear(); eidRenderWelcome(); eidToast('Saved data cleared.'); });
+  var jc = eidEl('eidJnClear'); if (jc) jc.addEventListener('click', function () { eidJnClear(); eidRenderWelcome(); eidToast(eidX('Journey cleared.', 'Recorrido borrado.')); });
 }
 function eidOpenSaved(toChallenge) {
   var s = eidLoadSaved(); if (!s) return;
   eidAnswers = s.answers.slice();
+  eidJnId = s.jn || 'old';
   eidTicks = s.ticks && typeof s.ticks === 'object' ? s.ticks : {};
   eidChalS = s.chal || '';
   eidSaveOn = true;
@@ -2195,6 +2239,7 @@ function eidRetake() {
   ['pie', 'radar', 'bar'].forEach(function (k) { if (eidCharts[k]) { eidCharts[k].destroy(); eidCharts[k] = null; } });
   eidAnswers = new Array(EID_QUESTIONS.length).fill(-1);
   eidQ = 0; eidR = 0; eidPages = []; eidResult = null;
+  eidJnId = '';
   eidTicks = {}; eidChalS = ''; eidPdfDone = false; eidShowNeed = false;
   eidEl('eidResults').innerHTML = '';
   eidPhase = 'start';

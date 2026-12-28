@@ -295,6 +295,20 @@
 
     /* BUTTONS */
     .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .teen-gate, .teen-panel { background: #eaf0fb; border: 1.5px solid #b4c6ec; }
+    .teen-gate .card-title, .teen-panel .card-title, .teen-panel h3 { color: #3d5a99; }
+    .btn-teen { background: #3d5a99; color: #fff; border-color: #3d5a99; }
+    .teen-panel h3 { font-size: 1.05rem; font-weight: normal; margin: 0 0 8px; }
+    .teen-panel p { font-size: 15px; line-height: 1.65; margin: 0 0 12px; }
+    .teen-panel details { background: #fff; border: 1px solid #b4c6ec; border-radius: var(--radius-md); margin: 0 0 14px; }
+    .teen-panel summary { cursor: pointer; padding: 14px 16px; font-size: 16px; color: #3d5a99; min-height: 44px; }
+    .teen-panel .t-body { padding: 0 16px 16px; }
+    .teen-panel ol, .teen-panel ul { margin: 0 0 12px; padding-left: 22px; font-size: 15px; line-height: 1.65; }
+    .teen-panel li { margin-bottom: 6px; }
+    .teen-panel .t-say { background: #f6f8fd; border-left: 4px solid #3d5a99; border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; font-style: italic; }
+    .teen-panel .t-help { background: #fff; border: 1px dashed #b4c6ec; border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; font-size: 15px; line-height: 1.7; }
+    .teen-panel .t-urgent { background: #fff3f0; border: 1px solid #e8b8ae; border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; }
+    .teen-panel .t-note { font-size: 13px; color: var(--muted); font-style: italic; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 20px;
       border-radius: 99px; font-family: "Georgia", serif; font-size: 14px; cursor: pointer; text-decoration: none;
@@ -509,6 +523,7 @@
         "Practice prompts",
         "Downloadable PDF",
         "A short message to bring your plan to someone you trust",
+        "A teen side with help for bullying, asking for help, peer pressure and hard feelings",
         "Quick exit and helpline button",
         "English and Spanish"
       ],
@@ -697,8 +712,19 @@ document.addEventListener('click',function(ev){
     <p class="tool-note">Setting a boundary is an act of self-respect. You are allowed to protect your energy.</p>
   </header>
 
+  <!-- TEEN GATE AND TEEN SIDE -->
+  <section class="card teen-gate" id="teenGate" aria-labelledby="teenGateTitle">
+    <p class="card-title" id="teenGateTitle">Are you a teen (13 to 19)?</p>
+    <p class="question-hint" id="teenGateHint">There is a space made just for you, with help for bullying, pressure from friends and hard feelings. You can come back to the main tool at any time.</p>
+    <div class="btn-row">
+      <button type="button" class="btn btn-teen" id="teenYes">Yes, show me the teen side</button>
+      <button type="button" class="btn btn-outline" id="teenNo">No, carry on</button>
+    </div>
+  </section>
+  <section class="card teen-panel" id="teenPanel" aria-labelledby="teenTitle" hidden></section>
+
   <!-- MAIN CARD -->
-  <section class="card" aria-labelledby="reflect-heading">
+  <section class="card" id="mainTool" aria-labelledby="reflect-heading">
     <p class="card-title" id="reflect-heading">Your reflection</p>
 
     <div class="safety-note" id="safetyNote" role="note">
@@ -1723,6 +1749,7 @@ function setLanguage(lang, remember) {
   checkStatement();
   updateAll();
   onLang();
+  if (typeof teenRender === 'function') teenRender();
 }
 
 function initLanguage() {
@@ -2826,6 +2853,88 @@ $('copyOutput').addEventListener('click', function () { copyText($('result').tex
 $('copyLink').addEventListener('click', function () { copyText(window.location.href, 'Link copied.', onShared); });
 ['waShare', 'fbShare', 'xShare', 'liShare', 'tgShare', 'mailShare'].forEach(function (id) { $(id).addEventListener('click', onShared); });
 
+/* ---------- teen side (nothing here is saved, sent or added to the PDF) ---------- */
+var teenOn = false;
+function teenSay(i) {
+  return [
+    L('Hi, I need your help with something that is happening to me. It is hard to say, so can you listen first? Someone is bullying me and I want it to stop.', 'Hola, necesito tu ayuda con algo que me está pasando. Es difícil de decir, así que ¿puedes escucharme primero? Alguien me está acosando y quiero que pare.'),
+    L('Can we talk? Something is bothering me and I do not know what to do.', '¿Podemos hablar? Algo me está molestando y no sé qué hacer.'),
+    L('I do not need you to fix it right away. I just need you to listen first.', 'No necesito que lo arregles ya. Solo necesito que me escuches primero.'),
+    L('I would like to talk to the school counsellor. Can you help me set that up?', 'Me gustaría hablar con el orientador o la orientadora de la escuela. ¿Me ayudas a pedir una cita?')
+  ][i];
+}
+function teenCopyBtn(i) { return '<button type="button" class="btn btn-teen" data-tcopy="' + i + '">' + esc(L('Copy this message', 'Copiar este mensaje')) + '</button>'; }
+function teenRender() {
+  var p = $('teenPanel'); if (!p) return;
+  var g = $('teenGate');
+  if ($('teenGateTitle')) { $('teenGateTitle').textContent = L('Are you a teen (13 to 19)?', '¿Eres adolescente (de 13 a 19 años)?'); }
+  if ($('teenGateHint')) { $('teenGateHint').textContent = L('There is a space made just for you, with help for bullying, pressure from friends and hard feelings. You can come back to the main tool at any time.', 'Hay un espacio hecho para ti, con ayuda para el acoso, la presión de los amigos y los sentimientos difíciles. Puedes volver a la herramienta principal cuando quieras.'); }
+  if ($('teenYes')) { $('teenYes').textContent = L('Yes, show me the teen side', 'Sí, muéstrame la parte para adolescentes'); }
+  if ($('teenNo')) { $('teenNo').textContent = L('No, carry on', 'No, continuar'); }
+  var openIds = []; p.querySelectorAll('details[open]').forEach(function (d) { openIds.push(d.id); });
+  if (!teenOn) { p.hidden = true; p.innerHTML = ''; return; }
+  var back = '<button type="button" class="btn btn-outline" data-tback="1">' + esc(L('Back to the main tool', 'Volver a la herramienta principal')) + '</button>';
+  var h = '<p class="card-title" id="teenTitle" tabindex="-1">' + esc(L('Teen side: you do not have to handle this alone', 'Para adolescentes: no tienes que pasar por esto solo o sola')) + '</p>'
+    + '<p>' + esc(L('Setting boundaries is hard when friends, school and family all pull on you. Wanting to feel safe and respected is normal. Asking for help is a strong move, not a weak one.', 'Poner límites es difícil cuando los amigos, la escuela y la familia te piden cosas a la vez. Querer sentirte seguro o segura y respetada o respetado es normal. Pedir ayuda es una decisión fuerte, no débil.')) + '</p>'
+    + '<div class="btn-row" style="margin-bottom:16px">' + back + '</div>'
+    // bullying
+    + '<details id="tdBully"><summary>' + esc(L('If you are being bullied', 'Si te están acosando')) + '</summary><div class="t-body">'
+    + '<p>' + esc(L('It is not your fault, and you do not have to put up with it. Bullying can happen at school, online, in games or in group chats.', 'No es tu culpa y no tienes que aguantarlo. El acoso puede pasar en la escuela, en internet, en los juegos o en los chats de grupo.')) + '</p>'
+    + '<ol><li>' + esc(L('Tell one adult you trust: a parent or carer, a teacher, the school counsellor or a coach. Say "this is happening" and ask them to help.', 'Cuéntaselo a un adulto de confianza: tu madre, padre o cuidador, un profesor, el orientador de la escuela o un entrenador. Di "esto me está pasando" y pídele que te ayude.')) + '</li>'
+    + '<li>' + esc(L('Keep proof: screenshots, dates and names. Do not reply with threats.', 'Guarda pruebas: capturas de pantalla, fechas y nombres. No respondas con amenazas.')) + '</li>'
+    + '<li>' + esc(L('Block the person and report them on the app or game.', 'Bloquea a la persona y repórtala en la aplicación o el juego.')) + '</li>'
+    + '<li>' + esc(L('Stay close to people who are kind to you.', 'Mantente cerca de las personas que te tratan bien.')) + '</li>'
+    + '<li>' + esc(L('If someone threatens you, hurts you, or shares private pictures of you, tell an adult straight away. That is serious, and you deserve help.', 'Si alguien te amenaza, te hace daño o comparte fotos privadas tuyas, díselo enseguida a un adulto. Es algo grave y mereces ayuda.')) + '</li></ol>'
+    + '<div class="t-say">' + esc(teenSay(0)) + '</div>' + teenCopyBtn(0) + '</div></details>'
+    // ask for help
+    + '<details id="tdAsk"><summary>' + esc(L('How to ask for help', 'Cómo pedir ayuda')) + '</summary><div class="t-body">'
+    + '<p>' + esc(L('It is much easier with the words ready. Pick a calm moment, and start with the first line.', 'Es mucho más fácil con las palabras listas. Elige un momento tranquilo y empieza con la primera frase.')) + '</p>'
+    + [1, 2, 3].map(function (i) { return '<div class="t-say">' + esc(teenSay(i)) + '</div>' + teenCopyBtn(i); }).join('<div style="height:10px"></div>')
+    + '<p style="margin-top:12px">' + esc(L('If the first adult does not help, try another one. Keep asking until someone does.', 'Si el primer adulto no te ayuda, prueba con otro. Sigue pidiendo hasta que alguien te ayude.')) + '</p></div></details>'
+    // peer pressure
+    + '<details id="tdPeer"><summary>' + esc(L('Pressure from friends', 'La presión de los amigos')) + '</summary><div class="t-body">'
+    + '<p>' + esc(L('Saying no to people you want to like you is hard. Here are lines that work:', 'Decir que no a personas que quieres que te aprecien es difícil. Estas frases funcionan:')) + '</p>'
+    + '<ul><li>' + esc(L('Simple: "No thanks, not for me."', 'Simple: "No, gracias, no es lo mío."')) + '</li>'
+    + '<li>' + esc(L('With a laugh: "Nah, my mum would know in five minutes."', 'Con humor: "Nah, mi mamá se enteraría en cinco minutos."')) + '</li>'
+    + '<li>' + esc(L('Change the subject: "I am out. Are you coming to the game?"', 'Cambiar de tema: "Yo paso. ¿Vienes al partido?"')) + '</li>'
+    + '<li>' + esc(L('Leave: "I have got to be home." Then go.', 'Irte: "Tengo que estar en casa." Y te vas.')) + '</li>'
+    + '<li>' + esc(L('Exit plan: agree a code word with a trusted adult or sibling. If you text it, they call and say you need to come home. No questions asked.', 'Plan de salida: acuerda una palabra clave con un adulto de confianza o un hermano. Si se la envías, te llaman y dicen que debes volver a casa. Sin preguntas.')) + '</li></ul>'
+    + '<p>' + esc(L('A real friend accepts your no. If someone keeps pushing, that says something about them, not about you.', 'Un amigo de verdad acepta tu no. Si alguien insiste, eso dice algo de esa persona, no de ti.')) + '</p>'
+    + '<div class="t-urgent"><strong>' + esc(L('Leave and tell an adult if it involves:', 'Vete y díselo a un adulto si se trata de:')) + '</strong> ' + esc(L('drugs or alcohol, weapons, hurting someone, or sending private pictures. Your safety comes first.', 'drogas o alcohol, armas, hacer daño a alguien o enviar fotos privadas. Tu seguridad es lo primero.')) + '</div></div></details>'
+    // life feels heavy
+    + '<details id="tdHeavy"><summary>' + esc(L('When life feels like too much', 'Cuando la vida se siente demasiado')) + '</summary><div class="t-body">'
+    + '<p>' + esc(L('Feeling things deeply is not a flaw. It can make you caring and wise, and it can also hurt. If everything feels heavy, you are not broken.', 'Sentir las cosas con intensidad no es un defecto. Te puede hacer cariñoso y sabio, y también puede doler. Si todo se siente pesado, no estás roto ni rota.')) + '</p>'
+    + '<ul><li>' + esc(L('Name it: "I feel ___ because ___."', 'Ponle nombre: "Me siento ___ porque ___."')) + '</li>'
+    + '<li>' + esc(L('Tell one person, even in a short message.', 'Cuéntaselo a una persona, aunque sea con un mensaje corto.')) + '</li>'
+    + '<li>' + esc(L('Look after the basics: sleep, water, food, a walk, music, time with someone kind.', 'Cuida lo básico: dormir, agua, comida, caminar, música, tiempo con alguien amable.')) + '</li></ul>'
+    + '<div class="t-urgent"><strong>' + esc(L('If you feel hopeless, think about hurting yourself, or are not safe right now, please reach out today.', 'Si te sientes sin esperanza, piensas en hacerte daño o no estás a salvo ahora, por favor busca ayuda hoy.')) + '</strong> ' + esc(L('Tell any adult you trust, or contact a helpline below. If you are in danger right now, call your local emergency number.', 'Díselo a cualquier adulto de confianza o contacta una línea de ayuda. Si estás en peligro ahora mismo, llama a tu número de emergencias.')) + '</div>'
+    + '<div class="t-help">'
+    + '<strong>' + esc(L('United States', 'Estados Unidos')) + ':</strong> ' + esc(L('call or text 988. Childhelp 1-800-422-4453. Emergency 911.', 'llama o envía un mensaje al 988. Childhelp 1-800-422-4453. Emergencias 911.')) + '<br>'
+    + '<strong>' + esc(L('United Kingdom', 'Reino Unido')) + ':</strong> ' + esc(L('Childline 0800 1111 (free). Samaritans 116 123. Emergency 999.', 'Childline 0800 1111 (gratis). Samaritans 116 123. Emergencias 999.')) + '<br>'
+    + '<strong>' + esc(L('Australia', 'Australia')) + ':</strong> ' + esc(L('Kids Helpline 1800 55 1800. Lifeline 13 11 14. Emergency 000.', 'Kids Helpline 1800 55 1800. Lifeline 13 11 14. Emergencias 000.')) + '<br>'
+    + '<strong>' + esc(L('South Africa', 'Sudáfrica')) + ':</strong> ' + esc(L('Childline 116. LifeLine 0861 322 322. Police 10111 or 112.', 'Childline 116. LifeLine 0861 322 322. Policía 10111 o 112.')) + '<br>'
+    + esc(L('Anywhere else: ', 'En cualquier otro lugar: ')) + '<a href="https://findahelpline.com/" target="_blank" rel="noopener noreferrer">findahelpline.com</a></div></div></details>'
+    + '<p class="t-note">' + esc(L('Nothing on this teen side is saved, sent or added to your PDF. It is support information, not professional advice.', 'Nada de esta parte para adolescentes se guarda, se envía ni se añade a tu PDF. Es información de apoyo, no consejo profesional.')) + '</p>'
+    + '<div class="btn-row">' + back + '</div>';
+  p.innerHTML = h; p.hidden = false;
+  openIds.forEach(function (id) { var d = $(id); if (d) d.open = true; });
+}
+function teenShow(on) {
+  teenOn = on;
+  $('teenPanel').hidden = !on;
+  $('mainTool').hidden = on;
+  $('teenGate').hidden = on;
+  teenRender();
+  if (on) { var t = $('teenTitle'); if (t) { t.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
+  else { $('teenGate').hidden = false; window.scrollTo(0, 0); }
+}
+$('teenYes').addEventListener('click', function () { teenShow(true); });
+$('teenNo').addEventListener('click', function () { $('teenGate').hidden = true; });
+$('teenPanel').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-tback')) { teenShow(false); return; }
+  if (b.hasAttribute('data-tcopy')) { copyText(teenSay(+b.getAttribute('data-tcopy')), L('Copied', 'Copiado')); }
+});
 $('langSelect').addEventListener('change', function () { setLanguage($('langSelect').value, true); });
 
 $('nextBtn').addEventListener('click', function () { if (step === 0 && !priv) { $('navMsg').textContent = L('Please choose one option above so I know what to keep.', 'Elige una opción arriba para saber qué guardar.'); return; } if (step >= TOTAL) showStep(SUMMARY, true); else showStep(step + 1, true); });

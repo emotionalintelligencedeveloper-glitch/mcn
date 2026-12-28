@@ -679,6 +679,10 @@
     .welcome{background:var(--accent-light);border:1px solid var(--brand-mid);border-radius:var(--radius-md);padding:16px 18px;margin-bottom:18px}
     .welcome-title{font-weight:700;font-size:18px;margin-bottom:4px}
     .welcome textarea{margin:6px 0 12px}
+    .jn{margin:10px 0;padding:12px 14px;background:#fff;border:1px solid var(--brand-mid);border-radius:12px}
+    .jn h4{margin:0 0 4px;font-size:15px;color:var(--brand)}
+    .jn ol{margin:0 0 6px;padding-left:20px;font-size:14px;line-height:1.6}
+    .jn em{opacity:.8}
     .db-msg{min-height:22px;margin:8px 0;font-size:15px;color:var(--brand);font-weight:600}
     .next-tools{margin-top:22px;border:1px solid var(--brand-mid);background:var(--brand-light);border-radius:var(--radius-md);padding:16px 18px}
     .next-title{font-weight:700;margin-bottom:4px}
@@ -780,6 +784,7 @@
         "Practise small boundary steps",
         "Cut-out boundary card and calendar reminders",
         "A short message to bring your practice to someone you trust",
+        "A private journey of how your boundaries went, kept on your device",
         "English and Spanish"
       ],
       "keywords": "people pleasing, fawn response, saying no, boundaries, self-worth",
@@ -1836,6 +1841,39 @@ document.addEventListener('click',function(ev){
     : o === 'notyet' ? L('Not yet is okay. Pick the smallest moment and try again when you are ready.', 'Todavía no está bien. Elige el momento más pequeño e inténtalo cuando estés lista o listo.') : '';
   const dbOutcomeLabel = o => o === 'used' ? L('I used it', 'Lo usé') : o === 'tried' ? L('I tried', 'Lo intenté') : L('Not yet', 'Todavía no');
 
+  /* ---------- my journey: a small private log of how each boundary went ---------- */
+  const JN_KEY = 'ppJourneyV1';
+  function jnRead() { try { const a = JSON.parse(localStorage.getItem(JN_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id && x.d) : []; } catch (_) { return []; } }
+  function jnWrite(a) { try { localStorage.setItem(JN_KEY, JSON.stringify(a.slice(-12))); } catch (_) {} }
+  function jnClear() { try { localStorage.removeItem(JN_KEY); } catch (_) {} }
+  function jnLog() {
+    if (a17Priv !== 'p') return;
+    if (!debrief.outcome && !debrief.win) return;
+    if (!debrief.jn) { debrief.jn = String(Date.now()); saveDebrief(); }
+    const a = jnRead(); let hit = null;
+    a.forEach(x => { if (x.id === debrief.jn) hit = x; });
+    const w = (debrief.win || '').slice(0, 80);
+    if (hit) { hit.o = debrief.outcome || ''; hit.w = w; } else a.push({ id: debrief.jn, d: new Date().toISOString(), o: debrief.outcome || '', w });
+    jnWrite(a);
+  }
+  function jnHtml() {
+    const a = jnRead(); if (a.length < 2 || a17Priv !== 'p') return '';
+    const loc = lang === 'es' ? 'es-ES' : 'en-GB';
+    const dt = (t, f) => { try { return new Date(t).toLocaleDateString(loc, f); } catch (_) { return ''; } };
+    let h = '<div class="jn"><h4>' + esc(L('My journey', 'Mi recorrido')) + '</h4><p>'
+      + esc(L('You have checked in ' + a.length + ' times since ' + dt(a[0].d, { day: 'numeric', month: 'long' }) + '.', 'Has hecho ' + a.length + ' chequeos desde el ' + dt(a[0].d, { day: 'numeric', month: 'long' }) + '.')) + '</p><ol>';
+    a.slice(-5).forEach(x => {
+      h += '<li><b>' + esc(dt(x.d, { day: 'numeric', month: 'short' })) + '</b> ' + esc(x.o ? dbOutcomeLabel(x.o) : L('Check-in', 'Chequeo')) + (x.w ? ' <em>(' + esc(x.w) + ')</em>' : '') + '</li>';
+    });
+    return h + '</ol><button type="button" class="btn-link" id="jnClear">' + esc(L('Clear my journey', 'Borrar mi recorrido')) + '</button></div>';
+  }
+  function paintJourney() {
+    const box = $('jnBox'); if (!box) return;
+    box.innerHTML = jnHtml();
+    const c = $('jnClear');
+    if (c) c.addEventListener('click', () => { jnClear(); paintJourney(); showToast(L('Journey cleared.', 'Recorrido borrado.')); });
+  }
+
   function renderWelcome() {
     const w = $('welcome');
     if (!hasDone() || step !== 0 || welcomeDismissed) { w.hidden = true; return; }
@@ -1845,7 +1883,7 @@ document.addEventListener('click',function(ev){
       + '<p>' + esc(L('How did your boundary go? There is no wrong answer.', '¿Cómo te fue con tu límite? No hay respuesta incorrecta.')) + '</p>'
       + '<div class="pill-row" role="group">'
       + ['used', 'tried', 'notyet'].map(o => '<button type="button" class="pill" data-dbo="' + o + '" aria-pressed="' + (debrief.outcome === o) + '">' + esc(dbOutcomeLabel(o)) + '</button>').join('')
-      + '</div><p class="db-msg" id="dbMsg">' + esc(dbMsgText(debrief.outcome)) + '</p>'
+      + '</div><p class="db-msg" id="dbMsg">' + esc(dbMsgText(debrief.outcome)) + '</p><div id="jnBox"></div>'
       + '<label class="question-label" for="dbWin">' + esc(L('One small win, however small', 'Un pequeño logro, por pequeño que sea')) + '</label>'
       + '<textarea id="dbWin" maxlength="300"></textarea>'
       + '<label class="question-label" for="dbNext">' + esc(L('My next small step', 'Mi próximo paso pequeño')) + '</label>'
@@ -1855,16 +1893,17 @@ document.addEventListener('click',function(ev){
       + '<button type="button" class="btn btn-outline" id="wbFresh">' + esc(L('Start a new reflection', 'Empezar una nueva reflexión')) + '</button></div>';
     $('dbWin').value = debrief.win || '';
     $('dbNext').value = debrief.next || '';
+    paintJourney();
     w.querySelectorAll('[data-dbo]').forEach(b => b.addEventListener('click', () => {
       debrief.outcome = b.dataset.dbo;
       w.querySelectorAll('[data-dbo]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       $('dbMsg').textContent = dbMsgText(debrief.outcome);
-      saveDebrief();
+      saveDebrief(); jnLog(); paintJourney();
     }));
-    $('dbWin').addEventListener('input', () => { debrief.win = $('dbWin').value.trim(); saveDebrief(); });
+    $('dbWin').addEventListener('input', () => { debrief.win = $('dbWin').value.trim(); saveDebrief(); jnLog(); paintJourney(); });
     $('dbNext').addEventListener('input', () => { debrief.next = $('dbNext').value.trim(); saveDebrief(); });
     if ($('wbSummary')) $('wbSummary').addEventListener('click', () => showStep(9, true));
-    $('wbFresh').addEventListener('click', () => { welcomeDismissed = true; w.hidden = true; });
+    $('wbFresh').addEventListener('click', () => { debrief.jn = ''; saveDebrief(); welcomeDismissed = true; w.hidden = true; });
   }
 
   function renderDebriefLine() {
@@ -2059,7 +2098,7 @@ document.addEventListener('click',function(ev){
     $('resultBox').style.display = 'none';
     updateIntensity();
     updateConf();
-    try { [STORAGE_KEY, STORAGE_PREF, DONE_KEY, DEBRIEF_KEY].forEach(k => localStorage.removeItem(k)); } catch (_) {}
+    try { [STORAGE_KEY, STORAGE_PREF, DONE_KEY, DEBRIEF_KEY, JN_KEY].forEach(k => localStorage.removeItem(k)); } catch (_) {}
     showStep(0, false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     showToast('Tool reset.');

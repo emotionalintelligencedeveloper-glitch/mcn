@@ -185,6 +185,10 @@
   .cft-mile { font-size: 14px; color: #8a5f10; font-style: italic; margin-top: 8px; }
   .cft-wb { background: var(--brand-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 16px; }
   .cft-wb-title { color: var(--brand); font-size: 1.1rem; margin-bottom: 4px; }
+  .cft-jn { margin: 0 0 12px; padding: 12px 14px; background: #fff; border: 1px solid var(--brand-mid); border-radius: 12px; }
+  .cft-jn h4 { margin: 0 0 4px; font-size: 15px; color: var(--brand); }
+  .cft-jn p { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
+  .cft-jn ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
   .cft-wb-text, .cft-wb-reply { font-size: 16px; color: var(--muted); margin: 0 0 10px; }
   .cft-wb-reply { color: var(--text); font-style: italic; }
   .cft-wb-btns { display: grid; gap: 8px; grid-template-columns: 1fr; margin-top: 8px; }
@@ -347,6 +351,7 @@
       ],
       "featureList": [
         "Guided reflection on a fear",
+        "A private journey of your reflections and courage steps, kept on your device",
         "Finding your own strengths",
         "One kind next step",
         "English and Spanish"
@@ -555,6 +560,7 @@ document.addEventListener('click',function(ev){
     <div class="cft-wb" id="cftWb" hidden>
       <div class="cft-wb-title" data-i18n="wb_h">Welcome back</div>
       <p class="cft-wb-text" id="cftWbText"></p>
+      <div class="cft-jn" id="cftJn" hidden></div>
       <div class="cft-wb-btns" id="cftWbBtns" hidden>
         <button type="button" class="cft-btn cft-btn-outline" data-out="did" data-i18n="wb_did">I did it</button>
         <button type="button" class="cft-btn cft-btn-outline" data-out="tried" data-i18n="wb_tried">I tried part of it</button>
@@ -1244,6 +1250,33 @@ var CFT_REPLY = {
   tried: ['Trying counts. A part of a step is still a real step. What would make the next try a little easier?', 'Intentarlo cuenta. Una parte de un paso sigue siendo un paso de verdad. ¿Qué haría el próximo intento un poco más fácil?'],
   not: ['That is okay. Fear is not a deadline. Make the step smaller until it feels doable, and try again when you are ready.', 'Está bien. El miedo no es una fecha límite. Haz el paso más pequeño hasta que se sienta posible, e inténtalo de nuevo cuando estés listo/a.']
 };
+/* ---------- my journey: your reflections over time, only on this private device ---------- */
+function cftJnLabel(o) { return o === 'did' ? cftL('I did it', 'Lo hice') : o === 'tried' ? cftL('I tried part of it', 'Intenté una parte') : o === 'not' ? cftL('Not yet', 'Todavía no') : cftL('Planned', 'Planeado'); }
+function cftRenderJourney(h) {
+  var box = cftEl('cftJn');
+  if (!box) return;
+  box.innerHTML = '';
+  if (cftPriv !== 'private' || h.length < 2) { box.hidden = true; return; }
+  var loc = cftLang === 'es' ? 'es-ES' : 'en-GB';
+  function sd(t, f) { try { return new Date(t).toLocaleDateString(loc, f); } catch (e) { return ''; } }
+  var did = 0; h.forEach(function (x) { if (x.out === 'did') did++; });
+  var since = sd(h[0].t, { day: 'numeric', month: 'long' });
+  var line = cftL('You have reflected ' + h.length + ' times since ' + since + '.', 'Has reflexionado ' + h.length + ' veces desde el ' + since + '.')
+    + ' ' + (did > 0 ? cftL(did === 1 ? 'You have done 1 courage step.' : 'You have done ' + did + ' courage steps.', did === 1 ? 'Has dado 1 paso de valentía.' : 'Has dado ' + did + ' pasos de valentía.') : cftL('Every reflection is already a step toward courage.', 'Cada reflexión ya es un paso hacia la valentía.'));
+  var t = document.createElement('h4'); t.textContent = cftL('My journey', 'Mi recorrido'); box.appendChild(t);
+  var p = document.createElement('p'); p.textContent = line; box.appendChild(p);
+  var ol = document.createElement('ol');
+  h.slice(-5).forEach(function (x) {
+    var li = document.createElement('li');
+    var b = document.createElement('b'); b.textContent = sd(x.t, { day: 'numeric', month: 'short' }); li.appendChild(b);
+    var fear = (typeof x.i0 === 'number') ? ' ' + cftL('Fear ' + x.i0 + '/10', 'Miedo ' + x.i0 + '/10') + (typeof x.i1 === 'number' ? cftL(' to ' + x.i1 + '/10', ' a ' + x.i1 + '/10') : '') + '.' : '';
+    li.appendChild(document.createTextNode(fear + ' ' + cftJnLabel(x.out)));
+    ol.appendChild(li);
+  });
+  box.appendChild(ol);
+  box.hidden = false;
+}
+
 function cftRenderWelcome() {
   var card = cftEl('cftWb');
   var show = false, text = '';
@@ -1279,6 +1312,7 @@ function cftRenderWelcome() {
   }
   card.hidden = !show;
   cftEl('cftWbText').textContent = text;
+  cftRenderJourney(show ? cftReadHist() : []);
 }
 function cftSetOutcome(out) {
   var h = cftReadHist();

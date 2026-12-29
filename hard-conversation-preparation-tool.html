@@ -754,6 +754,10 @@
     .next-link:hover { border-color: var(--teal); }
     .next-quiet { font-size: 13px; color: var(--muted); margin-top: 10px; }
     .next-quiet a { color: var(--brand); }
+    .jn { margin: 10px 0; padding: 12px 14px; background: #fff; border: 1px solid var(--brand-mid); border-radius: 12px; }
+    .jn h4 { margin: 0 0 4px; font-size: 15px; color: var(--brand); }
+    .jn ol { margin: 0 0 8px; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+    .jn em { opacity: .8; }
     .debrief-reply { font-size: 14px; color: var(--teal); font-style: italic; margin: 8px 0 12px; }
     .card-title-sm { font-size: 1.05rem; color: var(--teal); margin-bottom: 6px; }
     .step-card, .header { scroll-margin-top: 20px; }
@@ -845,6 +849,7 @@
       ],
       "featureList": [
         "Prepare your words",
+        "A private journey of how your conversations went, kept on your device",
         "Set clear limits",
         "Plan next steps",
         "Downloadable PDF, private or discreet",
@@ -1065,6 +1070,7 @@ div.container > header.header,div.container > div.step-card{margin-bottom:28px!i
         </select>
       </div>
       <p class="debrief-reply" id="debriefReply" style="display:none;"></p>
+      <div id="jnBox"></div>
       <div class="field">
         <label class="field-label" for="debriefWorked" data-i18n>What worked, or what I am proud of</label>
         <textarea id="debriefWorked" maxlength="500" placeholder="Example: I stayed calm and said my opening line." data-i18n-attr="placeholder"></textarea>
@@ -2745,7 +2751,7 @@ div.container > header.header,div.container > div.step-card{margin-bottom:28px!i
     box.innerHTML = h;
   }
   function g11Wipe() {
-    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(DONE_KEY); localStorage.removeItem(NOSAVE_KEY); localStorage.removeItem(G11_KEY); } catch (_) {}
+    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(DONE_KEY); localStorage.removeItem(NOSAVE_KEY); localStorage.removeItem(G11_KEY); localStorage.removeItem('hardConvJourneyV1'); } catch (_) {}
     G11.country = null; G11.pdfCard = null; G11.disc = false; G11.saveOn = false; G11.remDate = '';
     g11RenderPriv(); g11Render(); g11Support(); goToExtra();
     showToast(X('Everything saved on this device was cleared.', 'Se borró todo lo guardado en este dispositivo.'));
@@ -2761,7 +2767,7 @@ div.container > header.header,div.container > div.step-card{margin-bottom:28px!i
     } catch (_) {}
   }
   function g11Forget() {
-    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(DONE_KEY); localStorage.removeItem(NOSAVE_KEY); localStorage.removeItem(G11_KEY); } catch (_) {}
+    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(DONE_KEY); localStorage.removeItem(NOSAVE_KEY); localStorage.removeItem(G11_KEY); localStorage.removeItem('hardConvJourneyV1'); } catch (_) {}
   }
   function g11Resume() {
     var raw = null; try { raw = localStorage.getItem(STORAGE_KEY); } catch (_) {}
@@ -3296,6 +3302,42 @@ div.container > header.header,div.container > div.step-card{margin-bottom:28px!i
     box.innerHTML = h; box.style.display = 'block';
   }
 
+  // ---------- my journey: a small private log of how each conversation went ----------
+  const JN_KEY = 'hardConvJourneyV1';
+  const jnLabel = o => o === 'went well' ? L('It went well', 'Salió bien') : o === 'partly' ? L('Partly well', 'En parte bien') : o === 'hard' ? L('It was hard', 'Fue difícil') : o === 'not yet' ? L('Not had it yet', 'Aún no la tengo') : L('Check-in', 'Chequeo');
+  function jnOn() { return g11Pv() && !noSaveOn(); }
+  function jnRead() { try { const a = JSON.parse(localStorage.getItem(JN_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id && x.d) : []; } catch (_) { return []; } }
+  function jnWrite(a) { try { localStorage.setItem(JN_KEY, JSON.stringify(a.slice(-12))); } catch (_) {} }
+  function jnClear() { try { localStorage.removeItem(JN_KEY); } catch (_) {} }
+  function jnClose() { if (!jnOn()) return; const a = jnRead(); if (a.length && a[a.length - 1].open) { a[a.length - 1].open = false; jnWrite(a); } }
+  function jnLog() {
+    if (!jnOn()) return;
+    const o = $('debriefHow').value, w = $('debriefWorked').value.trim().slice(0, 80);
+    if (!o && !w) return;
+    const a = jnRead(); let last = a.length ? a[a.length - 1] : null;
+    if (last && last.open) { last.o = o; last.w = w; }
+    else a.push({ id: String(Date.now()), d: new Date().toISOString(), o: o, w: w, open: true });
+    jnWrite(a);
+  }
+  function jnHtml() {
+    const a = jnRead(); if (a.length < 2 || !jnOn()) return '';
+    const loc = lang === 'es' ? 'es-ES' : 'en-GB';
+    const dt = (t, f) => { try { return new Date(t).toLocaleDateString(loc, f); } catch (_) { return ''; } };
+    const since = dt(a[0].d, { day: 'numeric', month: 'long' });
+    let h = '<div class="jn"><h4>' + g11e(L('My journey', 'Mi recorrido')) + '</h4><p>'
+      + g11e(L('You have checked in ' + a.length + ' times since ' + since + '.', 'Has hecho ' + a.length + ' chequeos desde el ' + since + '.')) + '</p><ol>';
+    a.slice(-5).forEach(x => {
+      h += '<li><b>' + g11e(dt(x.d, { day: 'numeric', month: 'short' })) + '</b> ' + g11e(jnLabel(x.o)) + (x.w ? ' <em>(' + g11e(x.w) + ')</em>' : '') + '</li>';
+    });
+    return h + '</ol><button type="button" class="btn btn-outline btn-small" id="jnClear">' + g11e(L('Clear my journey', 'Borrar mi recorrido')) + '</button></div>';
+  }
+  function paintJourney() {
+    const box = $('jnBox'); if (!box) return;
+    box.innerHTML = jnHtml();
+    const c = $('jnClear');
+    if (c) c.addEventListener('click', () => { jnClear(); paintJourney(); showToast(L('Journey cleared.', 'Recorrido borrado.')); });
+  }
+
   // ---------- Welcome back debrief ----------
   function updateDebriefReply() {
     const v = $('debriefHow').value, el = $('debriefReply');
@@ -3306,6 +3348,7 @@ div.container > header.header,div.container > div.step-card{margin-bottom:28px!i
       'not yet': L('No rush. Come back when you are ready. Your preparation will be here.', 'Sin prisa. Vuelve cuando estés listo o lista. Tu preparación seguirá aquí.')
     };
     el.textContent = m[v] || ''; el.style.display = m[v] ? '' : 'none';
+    paintJourney();
   }
   function debriefFilled() { return $('debriefHow').value || $('debriefWorked').value.trim() || $('debriefNext').value.trim(); }
 
@@ -3326,7 +3369,8 @@ div.container > header.header,div.container > div.step-card{margin-bottom:28px!i
     buildReady(); renderStick();
     if (isDone() && !noSaveOn() && currentStep !== 1) currentStep = 1;
     ['who', 'convType', 'safetyQ'].forEach(id => $(id).addEventListener('change', () => { refreshSafety(); renderAfterPdf(); }));
-    $('debriefHow').addEventListener('change', updateDebriefReply);
+    $('debriefHow').addEventListener('change', () => { updateDebriefReply(); jnLog(); paintJourney(); });
+    $('debriefWorked').addEventListener('input', () => { jnLog(); paintJourney(); });
     $('noSave').addEventListener('change', onNoSaveChange);
     document.querySelectorAll('.scenario-check').forEach(c => c.addEventListener('change', () => { practiceIdx = 0; renderPractice(); }));
     $('practiceShow').addEventListener('click', showPracticeReply);
@@ -3335,9 +3379,9 @@ div.container > header.header,div.container > div.step-card{margin-bottom:28px!i
       practiced++; practiceIdx++; renderPractice(); saveState();
       showToast(L('Well done. Try saying it again in your own words.', 'Bien hecho. Prueba a decirlo de nuevo con tus palabras.'));
     });
-    $('debriefSave').addEventListener('click', () => { debriefDismissed = true; goTo(8); downloadPDF(); });
-    $('debriefLater').addEventListener('click', () => { debriefDismissed = true; goTo(8); });
-    $('debriefNew').addEventListener('click', () => { resetAll(true); });
+    $('debriefSave').addEventListener('click', () => { jnClose(); debriefDismissed = true; goTo(8); downloadPDF(); });
+    $('debriefLater').addEventListener('click', () => { jnClose(); debriefDismissed = true; goTo(8); });
+    $('debriefNew').addEventListener('click', () => { jnClose(); resetAll(true); });
   }
 
   // INIT

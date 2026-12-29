@@ -289,6 +289,10 @@
     .debrief .db-title { font-size: 1.05rem; color: var(--brand-dark); margin-bottom: 6px; }
     .debrief select, .debrief textarea { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-family: inherit; font-size: 16px; color: var(--text); background: #fff; min-height: 46px; }
     .debrief textarea { min-height: 70px; resize: vertical; }
+    .jn { margin: 10px 0; padding: 12px 14px; background: #fff; border: 1px solid var(--brand-mid); border-radius: 12px; }
+    .jn h4 { margin: 0 0 4px; font-size: 15px; color: var(--brand-dark); }
+    .jn ol { margin: 0 0 8px; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+    .jn em { opacity: .8; }
     .debrief-reply { font-size: 14px; color: var(--brand-dark); font-style: italic; margin: 8px 0 12px; }
     .after-pdf { display: none; background: var(--accent-light); border: 1px solid var(--brand-mid); border-radius: var(--radius-md); padding: 16px; margin-bottom: 16px; }
     .after-pdf .ap-title { font-size: 15px; color: var(--brand-dark); font-weight: bold; margin-bottom: 4px; }
@@ -389,6 +393,7 @@
       ],
       "featureList": [
         "One question at a time",
+        "A private journey of how your conversations went, kept on your device",
         "Helpful words after each answer",
         "Short lessons",
         "A plan you can keep",
@@ -2115,6 +2120,41 @@ div.container > header.header,div.container > #safety,div.container > #g12Priv,d
     return '';
   }
 
+  /* ---------- my journey: a small private log of how each conversation went ---------- */
+  var JN_KEY = 'eid_hard_conversations_journey_v1';
+  function jnLabel(o) { return o === 'well' ? L('It went well', 'Fue bien') : o === 'partly' ? L('Partly well', 'En parte bien') : o === 'hard' ? L('It was hard', 'Fue difícil') : o === 'notyet' ? L('Not had it yet', 'Aún no la tengo') : L('Check-in', 'Chequeo'); }
+  function jnRead() { try { var a = JSON.parse(localStorage.getItem(JN_KEY) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && x.id && x.d; }) : []; } catch (e) { return []; } }
+  function jnWrite(a) { try { localStorage.setItem(JN_KEY, JSON.stringify(a.slice(-12))); } catch (e) {} }
+  function jnClear() { try { localStorage.removeItem(JN_KEY); } catch (e) {} }
+  function jnClose() { if (!g12Pv()) return; var a = jnRead(); if (a.length && a[a.length - 1].open) { a[a.length - 1].open = false; jnWrite(a); } }
+  function jnLog() {
+    if (!g12Pv()) return;
+    var d = S.db || {}, o = d.how || '', w = (d.worked || '').trim().slice(0, 80);
+    if (!o && !w) return;
+    var a = jnRead(), last = a.length ? a[a.length - 1] : null;
+    if (last && last.open) { last.o = o; last.w = w; }
+    else a.push({ id: String(Date.now()), d: new Date().toISOString(), o: o, w: w, open: true });
+    jnWrite(a);
+  }
+  function jnHtml() {
+    var a = jnRead(); if (a.length < 2 || !g12Pv()) return '';
+    var loc = lang === 'es' ? 'es-ES' : 'en-GB';
+    function dt(t, f) { try { return new Date(t).toLocaleDateString(loc, f); } catch (e) { return ''; } }
+    var since = dt(a[0].d, { day: 'numeric', month: 'long' });
+    var h = '<div class="jn"><h4>' + esc(L('My journey', 'Mi recorrido')) + '</h4><p>'
+      + esc(L('You have checked in ' + a.length + ' times since ' + since + '.', 'Has hecho ' + a.length + ' chequeos desde el ' + since + '.')) + '</p><ol>';
+    a.slice(-5).forEach(function (x) {
+      h += '<li><b>' + esc(dt(x.d, { day: 'numeric', month: 'short' })) + '</b> ' + esc(jnLabel(x.o)) + (x.w ? ' <em>(' + esc(x.w) + ')</em>' : '') + '</li>';
+    });
+    return h + '</ol><button type="button" class="btn btn-outline" id="jnClear">' + esc(L('Clear my journey', 'Borrar mi recorrido')) + '</button></div>';
+  }
+  function paintJourney() {
+    var box = $('jnBox'); if (!box) return;
+    box.innerHTML = jnHtml();
+    var c = $('jnClear');
+    if (c) c.addEventListener('click', function () { jnClear(); paintJourney(); showToast(L('Journey cleared.', 'Recorrido borrado.')); });
+  }
+
   /* ---------- intro: welcome back and readiness ---------- */
   function welcomeBackHtml() {
     if (!isDone() || debriefDismissed) return '';
@@ -2128,7 +2168,7 @@ div.container > header.header,div.container > #safety,div.container > #g12Priv,d
       + '<option value="partly"' + sel('partly') + '>' + esc(L('It went partly well', 'Fue más o menos bien')) + '</option>'
       + '<option value="hard"' + sel('hard') + '>' + esc(L('It was hard', 'Fue difícil')) + '</option>'
       + '<option value="notyet"' + sel('notyet') + '>' + esc(L('I have not had it yet', 'Todavía no la he tenido')) + '</option></select></div>'
-      + '<p class="debrief-reply" id="dbReply"></p>'
+      + '<p class="debrief-reply" id="dbReply"></p><div id="jnBox"></div>'
       + '<div class="field"><label class="field-label" for="dbWorked">' + esc(L('What worked, or what I am proud of', 'Lo que funcionó, o de lo que me siento orgulloso u orgullosa')) + '</label><textarea id="dbWorked" maxlength="500">' + esc(db.worked || '') + '</textarea></div>'
       + '<div class="field"><label class="field-label" for="dbNext">' + esc(L('What I will do next', 'Lo que haré a continuación')) + '</label><textarea id="dbNext" maxlength="500">' + esc(db.next || '') + '</textarea></div>'
       + '<div class="btn-row"><button type="button" class="btn btn-primary" id="dbSave">' + esc(L('Save and update my PDF', 'Guardar y actualizar mi PDF')) + '</button>'
@@ -2148,13 +2188,14 @@ div.container > header.header,div.container > #safety,div.container > #g12Priv,d
     var c = $('debriefCard'); if (!c) return;
     S.db = S.db || {};
     var upd = function () { $('dbReply').textContent = dbReplyText($('dbHow').value); };
-    $('dbHow').addEventListener('change', function () { S.db.how = $('dbHow').value; save(); upd(); });
-    $('dbWorked').addEventListener('input', function () { S.db.worked = $('dbWorked').value; save(); });
+    $('dbHow').addEventListener('change', function () { S.db.how = $('dbHow').value; save(); upd(); jnLog(); paintJourney(); });
+    $('dbWorked').addEventListener('input', function () { S.db.worked = $('dbWorked').value; save(); jnLog(); paintJourney(); });
     $('dbNext').addEventListener('input', function () { S.db.next = $('dbNext').value; save(); });
-    upd();
-    $('dbSave').addEventListener('click', function () { debriefDismissed = true; go(STEPS.length + 1); downloadPDF(); });
-    $('dbLater').addEventListener('click', function () { debriefDismissed = true; go(STEPS.length + 1); });
+    upd(); paintJourney();
+    $('dbSave').addEventListener('click', function () { jnClose(); debriefDismissed = true; go(STEPS.length + 1); downloadPDF(); });
+    $('dbLater').addEventListener('click', function () { jnClose(); debriefDismissed = true; go(STEPS.length + 1); });
     $('dbNew').addEventListener('click', function () {
+      jnClose();
       S = fresh(); debriefDismissed = false; pdfDone = false;
       try { localStorage.removeItem(DONE_KEY); } catch (e) {}
       save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2262,7 +2303,7 @@ div.container > header.header,div.container > #safety,div.container > #g12Priv,d
     } catch (_) {}
   }
   function g12Forget() {
-    try { localStorage.removeItem(KEY); localStorage.removeItem(DONE_KEY); localStorage.removeItem(G12_KEY); } catch (_) {}
+    try { localStorage.removeItem(KEY); localStorage.removeItem(DONE_KEY); localStorage.removeItem(G12_KEY); localStorage.removeItem('eid_hard_conversations_journey_v1'); } catch (_) {}
   }
   function g12Pristine() {
     return S.view === 0 && !Object.keys(S.a).length && !Object.keys(S.f).some(function (k) { return (S.f[k] || '').trim(); }) && S.rb == null && S.ra == null;

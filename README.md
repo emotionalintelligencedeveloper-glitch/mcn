@@ -18,9 +18,9 @@ This repository contains tools designed to help people pause, reflect, regulate 
 
 Every day, people visit our platform looking for clarity, calm, and emotional strength. We keep these tools accessible to everyone, regardless of income or background.
 
-🌍 **Website:** https://www.patreon.com/c/clivengwenya
+🌍 **Website:** https://emotionalintelligencedeveloper-glitch.github.io/mcn/gun-violence-awareness-support-tool.html
 
-🧰 **All tools, live:** https://www.patreon.com/c/clivengwenya
+🧰 **All tools, live:** https://emotionalintelligencedeveloper-glitch.github.io/mcn/start-here.html
 
 🤝 **Community Support:** https://www.patreon.com/c/clivengwenya
 
